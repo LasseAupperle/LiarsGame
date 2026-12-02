@@ -92,6 +92,30 @@ When a direction is chosen and the user wants it finished:
 5. **Present** with the scores, what changed, and the honest remaining weaknesses. Ask what to
    change; repeat the loop on their notes until they say it is done.
 
+### Scene inventory (before every check)
+
+Before looking for problems, write down what is (or should be) in the picture. Build it fresh
+for each final picture from its own context – a jazz club, a train, a UI screen each have
+different contents – rather than reusing a fixed checklist:
+
+1. **List every visible thing, grouped into classes**: people (split by role: players, staff,
+   performers, guests), furniture, props, drinks, lights, labels/UI, architecture.
+   Also list what *should* be there for the setting and is missing (a bar needs a
+   bartender, stools need floors under them, a light needs a source).
+2. **Write the required attributes per class**, derived from the scene's own rules: the style
+   decisions in the decision log, the light list, the camera, how members of that class are
+   built (e.g. people: head size, neck, shoulders, arms/hands, legs or what hides them, contact
+   shadow, rim light from the nearest light, fill style).
+3. **Locate every member** (a box per item) and save it as an inventory file
+   (`references/example-inventory-jazz.json` shows the format).
+4. **Render a contact sheet per class** with `scripts/contact_sheet.js` – all members side by
+   side, the required attributes printed on top.
+5. **Check each member against each attribute**, then **compare members across the class**
+   (same build, same size at the same distance, same lighting treatment). Every miss is a
+   finding.
+6. Keep the inventory with the scene and update it whenever things are added, moved or
+   removed, so the next check starts from it.
+
 ### The done gate (never skip)
 
 Self-review fails when you look at the whole frame, check only what you just changed, and score
@@ -140,6 +164,8 @@ Read it before the first quality pass on any scene or illustration.
 
 - `scripts/render_check.js` – render an HTML page and save full-frame or zoomed-crop PNGs
   (each with a fresh tag in the file name) for the inspect step.
+- `scripts/contact_sheet.js` – one labelled sheet per class from a scene inventory, for
+  checking and comparing every member side by side.
 - `scripts/dc_to_html.py` – turn a static design-canvas board into a plain page for rendering.
 - `scripts/scene3d/` – one-camera projection helpers and true-3D props for SVG scenes;
   see its README.
