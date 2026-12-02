@@ -64,3 +64,8 @@
   figure among lit ones reads as a mistake, and flat black figures merge with each other.
 - Labels belong to the scene (plaques on the table rail) or to the UI layer, never floating
   over faces; check the UI layer (sidebar width, padding) for overlap with the artwork.
+- Completeness check per figure: count arms and legs on every person. Visible limbs are drawn,
+  hidden ones must be hidden by something in front (counter, table), never just missing. A bust
+  icon used behind a counter floats; use a full standing figure and let the counter hide the legs.
+- When the user's remark is ambiguous about *which* figures ("arms", "lower body"), confirm the
+  target before changing; fixing the wrong group costs a round.
