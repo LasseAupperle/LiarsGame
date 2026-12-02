@@ -67,6 +67,8 @@ The plan is a short table, one row per change:
   instead of guessing and re-rendering.
 - After executing, walk the plan row by row and tick each check; anything that fails goes
   back into the plan, not into a quick patch.
+- Put each new round next to the previous one ("what was" / "fixes") instead of overwriting
+  it, so the user can compare and nothing approved is silently lost.
 
 ## 2. Converge and finish (the quality loop)
 
