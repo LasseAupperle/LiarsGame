@@ -79,12 +79,16 @@ def bentwood_chair(cam, rid, x, z, back_dir=(0, 1), col='#2A170C', seat='#4A1C12
 
 def bar_stool(cam, rid, x, z):
     s = shadow(cam, rid, x, z, .26, .7)
-    s += cylinder(cam, x, z, .2, 0, .025, '#3A2C14', '#6A5226', n=32)
-    s += pole(cam, x, z, .022, .02, .7, '#B08A48')
+    s += cylinder(cam, x, z, .2, 0, .025, '#2A2010', '#4A3A1C', n=32)
+    s += pole(cam, x, z, .022, .02, .7, '#8A6A38')
     s += pole(cam, x - .006, z, .006, .03, .69, '#F0D9A0', 'opacity=".6"')
+    for k in range(3):
+        t = math.radians(90 + k * 120)
+        a_ = cam.pt(x + .16 * math.cos(t), .3, z + .16 * math.sin(t)); b_ = cam.pt(x + .02 * math.cos(t), .38, z + .02 * math.sin(t))
+        s += f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#8A6A38" stroke-width="{max(1.2, cam.scale(x, .3, z) * .012):.1f}"/>'
     ringp = proj(cam, ring(cam, x, z, .16, 0, 32), .3)
     s += f'<polygon points="{P(ringp)}" fill="none" stroke="#B08A48" stroke-width="{max(1.5, cam.scale(x, .3, z) * .015):.1f}"/>'
-    s += cylinder(cam, x, z, .19, .7, .78, '#3A0E12', '#6A1E22', n=32)
+    s += cylinder(cam, x, z, .19, .7, .78, '#2A0A0E', '#4E161A', n=32)
     s += f'<polygon points="{P(proj(cam, ring(cam, x, z, .19, 0, 32), .781))}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.2"/>'
     hx, hy = cam.pt(x - .06, .782, z - .06)
     s += f'<ellipse cx="{hx:.0f}" cy="{hy:.0f}" rx="{cam.scale(x, .78, z)*.08:.0f}" ry="{cam.scale(x, .78, z)*.025:.0f}" fill="#FFD9C0" opacity=".18"/>'
@@ -148,7 +152,9 @@ def poker_table(cam, rid, a, b, r, y, felt=('#6E2230', '#4E1722', '#36101A')):
 <linearGradient id="{rid}apron" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A2614"/><stop offset="1" stop-color="#140904"/></linearGradient>
 <linearGradient id="{rid}track" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6A3418"/><stop offset="1" stop-color="#3A1A0C"/></linearGradient></defs>'''
     # floor shadow
-    s += poly(rrect(cam, a + .25, b + .25, r + .25, .002), '#000', f'opacity=".6" filter="url(#{rid}blur)"')
+    # shadow straight under the table (lamps hang above it): soft wide + tight dark core
+    s += poly(rrect(cam, a + .08, b + .04, r + .08, .002), '#000', f'opacity=".45" filter="url(#{rid}blur)"')
+    s += poly(rrect(cam, a - .25, b - .2, max(.1, r - .25), .003), '#000', f'opacity=".7" filter="url(#{rid}blur)"')
     # apron (wood) and rail side, front faces
     s += poly(rrect_front_band(cam, a - .05, b - .05, r - .05, y - .13, y - .03), f'url(#{rid}apron)')
     s += poly(rrect_front_band(cam, a, b, r, y - .03, y + .035), f'url(#{rid}leatherrail)')
@@ -187,10 +193,10 @@ def pendant(cam, rid, x, y, z):
     cx_, cy_ = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     top = cam.pt(x, 4.0, z)
-    s += f'<line x1="{top[0]:.1f}" y1="-20" x2="{cx_:.1f}" y2="{cy_ - sc*.2:.1f}" stroke="#0E0806" stroke-width="{max(1, sc*.008):.1f}"/>'
+    s += f'<line x1="{cx_:.1f}" y1="{cy_ - sc*.75:.1f}" x2="{cx_:.1f}" y2="{cy_ - sc*.2:.1f}" stroke="url(#{rid}cordfade)" stroke-width="{max(1, sc*.008):.1f}"/>'
     s += f'<circle cx="{cx_:.1f}" cy="{cy_ + sc*.02:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}glow)" opacity=".55"/>'
     # shade: bell shape
-    w, h = sc * .2, sc * .2
+    w, h = sc * .17, sc * .17
     s += (f'<path d="M{cx_ - w*.18:.1f} {cy_ - h:.1f} L{cx_ + w*.18:.1f} {cy_ - h:.1f} Q{cx_ + w*.3:.1f} {cy_ - h*.55:.1f} {cx_ + w:.1f} {cy_:.1f} '
           f'L{cx_ - w:.1f} {cy_:.1f} Q{cx_ - w*.3:.1f} {cy_ - h*.55:.1f} {cx_ - w*.18:.1f} {cy_ - h:.1f}Z" fill="url(#{rid}shade)"/>')
     s += f'<path d="M{cx_ - w*.55:.1f} {cy_ - h*.3:.1f} Q{cx_:.1f} {cy_ - h*.42:.1f} {cx_ + w*.55:.1f} {cy_ - h*.3:.1f}" stroke="#C9A15A" stroke-width="{max(1, sc*.008):.1f}" fill="none" opacity=".8"/>'

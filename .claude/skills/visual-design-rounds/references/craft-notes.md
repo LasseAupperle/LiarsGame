@@ -49,3 +49,18 @@
 - Non-uniform scaling (preserveAspectRatio="none") stretches figures; keep artwork boxes square
   to their viewBox.
 - On the design canvas (.dc.html): never put sc-if/sc-for inside `<svg>`; wrap whole svgs.
+
+## Lessons from the jazz-club fix pass
+- Keep a list of lights (position, colour) and derive every cast shadow from it with a
+  point-light projection; draw floor shadows before the objects that cast them.
+- Sort everything that stands on the floor in the same area (stools, guests, chairs) by camera
+  depth and draw far-to-near; separate helper functions break this order silently.
+- Objects that stand on other objects must be placed relative to their support, so moving the
+  support moves them too (candelabra on a piano, glasses on a rail).
+- A dark shadow on a dark surface is invisible: an effect only reads when the surface it falls
+  on is lit (footlights must light the curtain before shadows show on it).
+- Hanging-lamp cords: fade them into the darkness above so they never slice through figures.
+- Silhouettes of the same class need the same treatment (lit gradient + rim); one flat-black
+  figure among lit ones reads as a mistake, and flat black figures merge with each other.
+- Labels belong to the scene (plaques on the table rail) or to the UI layer, never floating
+  over faces; check the UI layer (sidebar width, padding) for overlap with the artwork.

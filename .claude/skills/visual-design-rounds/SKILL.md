@@ -49,6 +49,25 @@ finishing quality is your job, and a rubric keeps you honest about it.
 Read `references/process-notes.md` for how real art teams structure this funnel
 (thumbnails → value → colour → final) and how to adapt it.
 
+## Plan before you change anything
+
+Every change pass – a new round, a fix list, an improvement pass – starts with a written plan,
+shown to the user, and only then is executed. Ad-hoc edits are where regressions come from:
+when the piano moved, the candelabra that stood on it was left floating, because nobody had
+written down that it depended on the piano.
+
+The plan is a short table, one row per change:
+
+| # | Change | What it touches / depends on | How it will be verified |
+
+- "Touches" lists every object, layer or UI element that relies on the thing being changed
+  (things standing on it, its shadow, its draw order, labels placed relative to it).
+- "Verified" names the concrete check (which crop, what must be true).
+- Compute positions first when geometry is involved (project the numbers, find the gaps)
+  instead of guessing and re-rendering.
+- After executing, walk the plan row by row and tick each check; anything that fails goes
+  back into the plan, not into a quick patch.
+
 ## 2. Converge and finish (the quality loop)
 
 When a direction is chosen and the user wants it finished:
@@ -67,8 +86,32 @@ When a direction is chosen and the user wants it finished:
    - Fix the lowest categories first; geometry and grounding before polish, value/focal
      point before detail, detail last.
    - Re-render and re-score. Keep a short changelog of what changed per pass.
-4. **Present** with the scores, what changed, and the honest remaining weaknesses. Ask what to
+4. **Pass the done gate** (below) before presenting anything as finished.
+5. **Present** with the scores, what changed, and the honest remaining weaknesses. Ask what to
    change; repeat the loop on their notes until they say it is done.
+
+### The done gate (never skip)
+
+Self-review fails when you look at the whole frame, check only what you just changed, and score
+what you intended rather than what is on screen. The gate prevents that:
+
+1. **Zone sweep.** Split the frame into a fixed grid (about 3×3) and render every zone at 2×.
+   Look at every zone, not only the ones you edited.
+2. **Write the findings list first**, then score. For each object/area ask:
+   - *Support*: does it rest on something (floor, table, stand)? Did what it rests on move?
+   - *Draw order*: is everything nearer to the camera drawn in front of what is behind it?
+   - *Light & shadow*: does every shadow point away from a light that exists? Is every claimed
+     effect (shadow, glow, reflection) actually visible at 2×?
+   - *Style consistency*: do all members of a class (people, props, lights) get the same
+     treatment (lighting, rim, detail level)? No leftovers from an older style.
+   - *Readability*: do dark silhouettes merge? Do labels collide with art or each other?
+   - *Layout*: does any UI (sidebar, header, labels) overlap or crop the artwork?
+   - *Scale & camera*: is every element placed by the same camera, at a believable size?
+   - *Regression*: compare with the previous round – did anything that was fine get worse?
+3. **Grayscale check**: the focal area must win in values.
+4. **Score with the cap rule**: a category with an open finding scores at most 3. Only when the
+   findings list is empty (or the user accepted the leftovers) is the work "done".
+5. Tell the user what you checked, not just the result.
 
 `references/craft-notes.md` holds the concrete technique lessons (one camera, shift lens,
 grounding, value hierarchy, atmospheric perspective, motivated light, materials, precision).
@@ -76,7 +119,9 @@ Read it before the first quality pass on any scene or illustration.
 
 ## 3. Improvement pass (when asked "find further improvements")
 
-1. Run the rubric again with fresh eyes, plus a research check on how comparable work does it.
+1. Run the done gate and the rubric again with fresh eyes, plus a research check on how
+   comparable work does it. If the user asks you to find mistakes, report the findings list
+   first and fix nothing until they confirm.
 2. List candidate improvements grouped by category, each with a one-line why and rough effort.
 3. **Ask which ones to apply** (multi-select, "tick every one you WANT"); do not apply
    unasked-for big changes.
