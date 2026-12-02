@@ -106,6 +106,13 @@ what you intended rather than what is on screen. The gate prevents that:
      effect (shadow, glow, reflection) actually visible at 2×?
    - *Style consistency*: do all members of a class (people, props, lights) get the same
      treatment (lighting, rim, detail level)? No leftovers from an older style.
+   - *Part-by-part comparison*: for every class with several members (people, chairs, glasses),
+     make a small table – one row per member, one column per part (for people: head size, neck,
+     shoulders, arms, hands, legs/feet, rim light) – and fill it in from the zoomed crops.
+     Counting limbs is not enough: a head without a neck, or one head 30 % larger than the
+     rest, only shows up when members are compared side by side.
+   - *Scaled groups*: when part of a drawing is rescaled, every detail that belongs to it
+     (collar, buttons, hands) must move with it.
    - *Readability*: do dark silhouettes merge? Do labels collide with art or each other?
    - *Layout*: does any UI (sidebar, header, labels) overlap or crop the artwork?
    - *Scale & camera*: is every element placed by the same camera, at a believable size?
