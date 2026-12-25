@@ -1,0 +1,16 @@
+# Table scenes (backgrounds)
+
+Python generators for the illustrated table backgrounds on the design canvas
+(artifact "Liars Game — UI directions", row H · 9).
+
+- `lib/cam.py` – one camera for everything (shift lens), floors, walls, projection helpers.
+- `lib/props3d.py` – true-3D props: poker table, stools, café table, bentwood chairs, pendant
+  lamps, glassware.
+- `lib/scene.py` – everything shared by every background: seated opponents, your seat, chip
+  stacks, rail drinks, plaques, light/shadow helpers, standing people, page builder
+  (`page_head.html` / `frame_top.html` are the canvas page chrome).
+- `speakeasy.py` etc. – one file per background; run it to write `out/fd-<name>.dc.html`.
+
+Checks: build a scene inventory (see the visual-design-rounds skill) and render contact
+sheets with `.claude/skills/visual-design-rounds/scripts/contact_sheet.js`.
+The jazz club (board 9d) was made before this folder existed; its final look is the reference.

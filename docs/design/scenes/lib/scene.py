@@ -1,0 +1,360 @@
+"""Shared pieces for the Liars Game table scenes (one camera for everything).
+
+Everything here was settled on the jazz-club board (round 9):
+- camera: 36 deg pitch, shift lens (verticals stay vertical), dist 5.8 m, f 900, table at cy 425
+- poker table 3.9 x 1.8 m with rail, racetrack and felt; opponents seated across the back so the
+  table hides their lower bodies; bodies run into the far rail (no gap, no stripe)
+- every person has a neck; lit gradient fill + rim light; cast shadows come from a light list
+- you are seen from behind in the foreground, shoulders in gold, chair back behind you
+Scene files (e.g. speakeasy.py) add the room, props, staff and guests.
+"""
+import math, re, os, sys
+sys.path.insert(0, os.path.dirname(__file__))
+from cam import *          # noqa: E402,F401
+import props3d as p3       # noqa: E402
+
+HERE = os.path.dirname(__file__)
+CAMP = dict(pitch_deg=36, dist=5.8, f=900, cy=425, vshift=True)
+TAB = dict(a=1.95, b=0.9, r=0.5)
+SEATS_BEHIND = {
+    'left':  (-1.3, TY - 0.02, 0.9 + 0.4),
+    'far':   (0.0, TY - 0.02, 0.9 + 0.4),
+    'right': (1.3, TY - 0.02, 0.9 + 0.4),
+}
+LOOK = {'left': ('#C8414B', 'cloche'), 'far': ('#2E9C93', 'top'), 'right': ('#4A78E0', 'bowler'), 'you': ('#D4A93E', 'fedora')}
+INK = '#0A0506'
+RIM = '#E8B070'
+
+# ---------------------------------------------------------------- hats + silhouettes
+HATS = {
+    'fedora': '<path d="M30 37 Q60 30 90 37 Q60 44 30 37Z" fill="C"/><path d="M43 36 L46 17 Q53 13 60 17 Q67 13 74 17 L77 36 Z" fill="C"/><rect x="44" y="29" width="32" height="5" fill="#000" opacity=".4"/>',
+    'bowler': '<path d="M34 38 Q60 32 86 38 Q60 43 34 38Z" fill="C"/><path d="M42 37 A18 19 0 0 1 78 37 Z" fill="C"/><rect x="42" y="31" width="36" height="5" fill="#000" opacity=".4"/>',
+    'top': '<path d="M33 37 Q60 31 87 37 Q60 42 33 37Z" fill="C"/><path d="M45 36 L46 6 L74 6 L75 36 Z" fill="C"/><rect x="45" y="27" width="30" height="6" fill="#000" opacity=".4"/>',
+    'cloche': '<path d="M37 47 Q36 22 60 21 Q84 22 83 47 Q72 40 60 40 Q48 40 37 47Z" fill="C"/><path d="M39 40 Q60 33 81 40 L81 44 Q60 37 39 44Z" fill="#000" opacity=".35"/><circle cx="74" cy="37" r="4" fill="#F4EAD5"/>',
+    'cap': '<path d="M40 38 Q41 23 60 22 Q76 22 79 32 L95 37 Q85 42 70 40 L40 40Z" fill="C"/><path d="M79 33 L95 37" stroke="#000" stroke-opacity=".35" stroke-width="2"/><circle cx="60" cy="23" r="2.5" fill="#000" opacity=".4"/>',
+    'boater': '<path d="M27 37 Q60 33 93 37 Q60 42 27 37Z" fill="C"/><rect x="43" y="22" width="34" height="15" rx="2" fill="C"/><rect x="43" y="29" width="34" height="5" fill="#0B0607" opacity=".6"/>',
+    'beret': '<ellipse cx="57" cy="31" rx="25" ry="10" transform="rotate(-10 57 31)" fill="C"/><circle cx="57" cy="20" r="3" fill="C"/><path d="M38 37 Q58 41 78 32" stroke="#000" stroke-opacity=".35" stroke-width="2" fill="none"/>',
+    'flapper': '<path d="M41 40 Q60 30 79 40" stroke="C" stroke-width="5" fill="none"/><path d="M76 37 Q93 18 83 0 Q80 16 71 34Z" fill="C"/><circle cx="74" cy="37" r="4" fill="#F4EAD5"/>',
+}
+
+def hat(name, color):
+    return HATS[name].replace('"C"', f'"{color}"')
+
+def fig_flat(color, hatname, x, y, size):
+    """Flat silhouette (used for you, seen from behind)."""
+    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 Z" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>'
+            f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>')
+    return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
+            f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{hat(hatname, color)}</svg>')
+
+def fig_lit(rid, color, hatname, x, y, size):
+    """Lit silhouette for the seated opponents."""
+    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 Z" fill="url(#{rid}figlit)" stroke="{color}" stroke-width="2.5"/>'
+            f'<rect x="51" y="62" width="18" height="22" fill="#0E0809"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="url(#{rid}facelit)" stroke="{color}" stroke-width="2.5"/>'
+            f'<path d="M44 33 Q60 24 76 33" stroke="#FFE2A8" stroke-opacity=".28" stroke-width="2" fill="none"/>'
+            f'<path d="M22 92 Q40 82 60 82" stroke="#FFE2A8" stroke-opacity=".16" stroke-width="2" fill="none"/>')
+    return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
+            f'{body}{hat(hatname, color)}</svg>')
+
+def place_at(cam, key):
+    X, Y, Z = SEATS_BEHIND[key]
+    sx, sy = cam.pt(X, Y, Z)
+    size = cam.scale(X, Y, Z) * FIG_M
+    return sx - size / 2, sy - size * (112 / 120), size
+
+def chair_back(cx, y, s, rid, seat_y, w):
+    top = y + s * .12
+    btn = ''
+    for j in range(3):
+        for i in range(4 - (j % 2)):
+            bx = cx - w * .27 + (i + (j % 2) * .5) * w * .18
+            by = top + w * .32 + j * w * .17
+            btn += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{max(1.2, s/70):.1f}" fill="#1E0A06"/>'
+    return (f'<path d="M{cx - w/2:.0f} {seat_y:.0f} L{cx - w/2:.0f} {top + w*.3:.0f} Q{cx - w/2:.0f} {top - w*.04:.0f} {cx:.0f} {top - w*.06:.0f} Q{cx + w/2:.0f} {top - w*.04:.0f} {cx + w/2:.0f} {top + w*.3:.0f} L{cx + w/2:.0f} {seat_y:.0f}Z" fill="#2A170C"/>'
+            f'<path d="M{cx - w*.42:.0f} {seat_y:.0f} L{cx - w*.42:.0f} {top + w*.3:.0f} Q{cx - w*.42:.0f} {top + w*.03:.0f} {cx:.0f} {top + w*.02:.0f} Q{cx + w*.42:.0f} {top + w*.03:.0f} {cx + w*.42:.0f} {top + w*.3:.0f} L{cx + w*.42:.0f} {seat_y:.0f}Z" fill="url(#{rid}leather)"/>'
+            f'{btn}<path d="M{cx - w*.46:.0f} {top + w*.3:.0f} Q{cx - w*.46:.0f} {top - w*.01:.0f} {cx:.0f} {top - w*.02:.0f} Q{cx + w*.46:.0f} {top - w*.01:.0f} {cx + w*.46:.0f} {top + w*.3:.0f}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="{max(1, s/80):.1f}"/>')
+
+def seated_player(cam, rid, key):
+    """Chair back, lit bust and the body continuing straight down to the table's far rail."""
+    color, hatname = LOOK[key]
+    X, Y, Z = SEATS_BEHIND[key]
+    x, y, s = place_at(cam, key)
+    cx = x + s / 2
+    seat_y = cam.pt(X, .47, Z)[1]
+    out = chair_back(cx, y, s, rid, seat_y, s * .86)
+    out += fig_lit(rid, color, hatname, x, y, s)
+    bwid = s * 100 / 120
+    top = y + s * 118 / 120
+    bot = cam.pt(X, TY + .04, TAB['b'])[1] + 1.5
+    sw = max(1.2, s * 2.5 / 120)
+    out += f'<rect x="{cx - bwid/2:.1f}" y="{top:.1f}" width="{bwid:.1f}" height="{bot - top:.1f}" fill="url(#{rid}figlow)"/>'
+    out += f'<path d="M{cx - bwid/2:.1f} {top - 1:.1f} L{cx - bwid/2:.1f} {bot:.1f} M{cx + bwid/2:.1f} {top - 1:.1f} L{cx + bwid/2:.1f} {bot:.1f}" stroke="{color}" stroke-width="{sw:.1f}"/>'
+    return out
+
+# ---------------------------------------------------------------- standing people (100 x 200 box, feet at y=200)
+def _neck(x, y, w, h, fill):
+    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
+
+def person_art(kind, rid, rim=RIM, extra=''):
+    """Full standing figures in the house style: lit gradient fill, neck, two arms, legs, rim light.
+    kinds: 'suit' (man, fedora, drink in right hand, left hand in pocket), 'flapper' (woman, headband,
+    coupe), 'doorman' (big, arms folded, flat cap), 'waiter' (tray), 'barman' (waistcoat, for behind a counter)."""
+    F = f'url(#{rid}musink)'
+    head = f'<path d="M44 34 C36 34 33 26 34 18 C35 8 44 4 51 6 C59 8 62 16 60 24 C58 32 53 35 44 34Z" fill="{F}"/>'
+    if kind == 'suit':
+        return (f'<ellipse cx="50" cy="199" rx="28" ry="4" fill="#000" opacity=".6"/>{head}{_neck(42, 27, 11, 17, F)}'
+                f'<path d="M32 12 Q47 6 64 12 Q48 16 32 12Z" fill="#0D0809"/><path d="M38 12 L40 0 Q47 -3 51 0 Q55 -3 59 0 L61 12Z" fill="#0D0809"/><path d="M39 8 L61 8" stroke="#5A3A2A" stroke-width="2"/>'
+                f'<path d="M30 46 Q48 36 64 46 L68 112 L62 118 L60 198 L50 198 L48 128 L45 198 L35 198 L32 118 L27 112Z" fill="{F}"/>'
+                f'<path d="M42 46 L48 64 L54 46Z" fill="#D8CFC0" opacity=".7"/><path d="M46 48 L48 58 L50 48Z" fill="#5A1A20"/>'
+                f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>'
+                f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'
+                f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112 M30 50 Q24 72 30 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'{p3.glass_highball(70, 76, 120, "#B8782A")}{extra}')
+    if kind == 'flapper':
+        h2 = f'<path d="M46 34 C38 34 36 26 37 18 C38 9 46 5 52 7 C59 9 61 16 60 24 C58 31 54 35 46 34Z" fill="{F}"/>'
+        return (f'<ellipse cx="50" cy="199" rx="24" ry="4" fill="#000" opacity=".6"/>{h2}{_neck(45, 28, 8, 15, F)}'
+                f'<path d="M37 16 Q48 8 60 16" stroke="#C9A15A" stroke-width="2.5" fill="none"/><path d="M58 14 Q66 2 62 -8 Q60 4 54 12Z" fill="#E8E1D0" opacity=".8"/>'
+                f'<path d="M36 44 Q48 38 60 44 L62 100 L70 150 Q50 156 28 150 L36 100Z" fill="{F}"/>'
+                + ''.join(f'<path d="M{30+i*6} {150 - (i%2)*2} L{31+i*6} 162" stroke="#C9A15A" stroke-opacity=".5" stroke-width="1"/>' for i in range(7)) +
+                f'<path d="M40 152 L42 198 L48 198 L47 152Z M53 152 L55 198 L61 198 L59 152Z" fill="#0D0809"/>'
+                f'<path d="M36 50 Q24 62 26 76 L32 76 Q32 64 40 56Z" fill="#0D0809"/>'
+                f'<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>'
+                f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100 M60 46 Q68 70 64 96" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'{p3.glass_coupe(27, 76, 120, "#C88A3A")}{extra}')
+    if kind == 'doorman':
+        return (f'<ellipse cx="50" cy="199" rx="34" ry="5" fill="#000" opacity=".6"/>'
+                f'<path d="M44 30 C35 30 32 22 33 14 C34 4 44 0 51 2 C60 4 63 12 61 20 C59 28 54 31 44 30Z" fill="{F}"/>{_neck(41, 24, 14, 18, F)}'
+                f'<path d="M30 8 Q31 -4 48 -5 Q62 -5 66 4 L80 8 Q70 13 56 11 L30 11Z" fill="#1A1210"/><path d="M66 5 L80 8" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/>'
+                f'<path d="M20 44 Q48 32 78 44 L82 120 L76 124 L72 198 L56 198 L52 130 L46 130 L42 198 L26 198 L22 124 L16 120Z" fill="{F}"/>'
+                f'<path d="M42 44 L48 58 L54 44Z" fill="#D8CFC0" opacity=".55"/>'
+                f'<path d="M18 50 Q10 74 22 88 L74 84 Q86 72 80 50 L72 52 Q76 70 66 76 L32 78 Q24 70 26 52Z" fill="#120A0A"/>'
+                f'<path d="M24 80 L74 78" stroke="{rim}" stroke-opacity=".5" stroke-width="1.4"/>'
+                f'<path d="M62 2 C70 8 68 22 60 28 M78 46 L82 118" stroke="{rim}" stroke-width="1.8" fill="none" opacity=".75"/>{extra}')
+    if kind == 'waiter':
+        h3 = f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>'
+        return (f'<ellipse cx="50" cy="199" rx="30" ry="4" fill="#000" opacity=".6"/>{h3}{_neck(44, 25, 10, 18, F)}'
+                f'<path d="M30 44 Q48 34 64 44 L66 112 L60 118 L58 198 L48 198 L47 124 L44 198 L34 198 L32 116 L28 110Z" fill="{F}"/>'
+                f'<path d="M40 44 L48 70 L56 44Z" fill="#E8E1D0" opacity=".85"/><path d="M45 46 L48 50 L51 46Z" fill="{INK}"/>'
+                f'<path d="M30 46 Q16 60 14 74 L22 76 Q26 64 34 56Z" fill="{F}"/>'
+                f'<path d="M62 48 Q72 54 71 82 L72 108 Q69 112 66 109 L64 82 Q63 64 58 56Z" fill="{F}"/>'
+                f'<path d="M17 62 Q22 60 28 64 L27 84 Q24 87 20 85 L18 66Z" fill="#E8E1D0" opacity=".85"/>'
+                f'<ellipse cx="12" cy="74" rx="21" ry="4" fill="#8A8A86"/><ellipse cx="12" cy="73" rx="19" ry="3.2" fill="#D8D8D0"/>'
+                f'{p3.glass_coupe(4, 73, 110, "#C88A3A")}{p3.glass_martini(14, 73, 105)}{p3.glass_coupe(23, 73, 110, "#9E2A2B", "#F4EAD5")}'
+                f'<path d="M60 4 C66 10 64 24 60 28 M64 46 L66 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
+    raise ValueError(kind)
+
+def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra=''):
+    sx, sy = cam.pt(x, y0, z)
+    hpx = cam.scale(x, y0, z) * height
+    w = hpx * .5
+    return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{person_art(kind, rid, rim, extra)}</svg>'
+
+def barman(cam, rid, x, z, counter_h, rim='#FFB070'):
+    """Barman standing behind a counter: body svg (draw before the counter) and arms svg (after it)."""
+    F = f'url(#{rid}musink)'
+    fx, fy = cam.pt(x, 0, z)
+    hpx = cam.scale(x, 0, z) * 1.82
+    wb = hpx * .5
+    ty = 200 - counter_h / 1.82 * 200
+    body = (f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>{_neck(44, 25, 10, 18, F)}'
+            f'<path d="M38 8 Q50 0 62 8 L62 12 Q50 6 38 12Z" fill="#0B0607"/>'
+            f'<path d="M28 44 Q48 34 68 44 L70 120 L66 198 L30 198 L26 120Z" fill="{F}"/>'
+            f'<path d="M38 44 L48 66 L58 44 L56 110 L40 110Z" fill="#E8E1D0" opacity=".82"/><path d="M40 46 L48 64 L56 46 L54 104 L42 104Z" fill="#2A1418"/>'
+            f'<path d="M42 47 L48 50 L54 47 L54 53 L48 50 L42 53Z" fill="#0B0607"/>'
+            f'<path d="M62 4 C68 10 66 24 60 28 M68 46 L70 110" stroke="{rim}" stroke-opacity=".55" stroke-width="2" fill="none"/>')
+    arms = (f'<path d="M31 50 L20 {ty - 5:.0f} L42 {ty - 8:.0f}" fill="none" stroke="#130A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="M66 50 L77 {ty - 5:.0f} L54 {ty - 8:.0f}" fill="none" stroke="#130A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
+            f'<path d="M25 52 L14 {ty - 6:.0f} M72 52 L83 {ty - 6:.0f}" stroke="{rim}" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
+            f'<path d="M39 {ty - 3:.0f} L41 {ty - 24:.0f} L53 {ty - 24:.0f} L55 {ty - 3:.0f}Z" fill="#CFE3E0" opacity=".5"/>'
+            f'<path d="M36 {ty - 7:.0f} Q47 {ty - 16:.0f} 58 {ty - 8:.0f} Q50 {ty:.0f} 36 {ty - 3:.0f}Z" fill="#E8E1D0" opacity=".92"/>'
+            f'<ellipse cx="40" cy="{ty - 8:.0f}" rx="5" ry="4" fill="#130A0A"/><ellipse cx="56" cy="{ty - 9:.0f}" rx="5" ry="4" fill="#130A0A"/>')
+    box = f'x="{fx - wb/2:.1f}" y="{fy - hpx:.1f}" width="{wb:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible"'
+    return f'<svg {box}>{body}</svg>', f'<svg {box}>{arms}</svg>'
+
+# ---------------------------------------------------------------- light + shadow
+def cast(cam, rid, x, z, h, w, light, op, y0=0.0, maxlen=2.2, zmax=None, blur='blur2'):
+    """Soft shadow of an object (width w, top at height h) on the plane y=y0, from a point light."""
+    lx, ly, lz = light
+    if ly <= h + .05:
+        return ''
+    t = (ly - y0) / (ly - h)
+    tx, tz = lx + t * (x - lx), lz + t * (z - lz)
+    dx, dz = tx - x, tz - z
+    L = math.hypot(dx, dz)
+    if L < 1e-3:
+        return ''
+    if L > maxlen:
+        tx, tz = x + dx / L * maxlen, z + dz / L * maxlen
+    if zmax is not None and tz > zmax:
+        k = (zmax - z) / (tz - z) if tz != z else 1
+        tx, tz = x + (tx - x) * k, zmax
+    nx, nz = -(tz - z), (tx - x)
+    n = math.hypot(nx, nz) or 1
+    nx, nz = nx / n, nz / n
+    pts = [cam.pt(x + nx * w / 2, y0 + .002, z + nz * w / 2), cam.pt(x - nx * w / 2, y0 + .002, z - nz * w / 2),
+           cam.pt(tx - nx * w * .75, y0 + .002, tz - nz * w * .75), cam.pt(tx + nx * w * .75, y0 + .002, tz + nz * w * .75)]
+    return f'<polygon points="{P(pts)}" fill="url(#{rid}shadowfade)" opacity="{op}" filter="url(#{rid}{blur})"/>'
+
+def blob(cam, rid, x, z, r, op, y=0.0, blur='blur2'):
+    return poly(circle_floor(cam, x, z, r, y=y + .003, n=36), '#000', f'opacity="{op}" filter="url(#{rid}{blur})"')
+
+def pedestal(cam, rid):
+    top = cam.pt(0, TY - .1, 0)
+    bot = cam.pt(0, .06, 0)
+    sc = cam.scale(0, .4, 0)
+    w = sc * .14
+    s = poly(oval(cam, .5, .36, .0, n=48), '#120A06')
+    s += poly(oval(cam, .42, .3, .07, n=48), '#2A170C')
+    s += f'<polygon points="{P(oval(cam, .44, .32, .072, n=48))}" fill="none" stroke="#C9A15A" stroke-opacity=".55" stroke-width="1.2"/>'
+    s += (f'<path d="M{bot[0]-w*1.1:.1f} {bot[1]:.1f} Q{bot[0]-w*.45:.1f} {bot[1]-sc*.1:.1f} {bot[0]-w*.45:.1f} {(bot[1]+top[1])/2:.1f} L{top[0]-w*.6:.1f} {top[1]:.1f} L{top[0]+w*.6:.1f} {top[1]:.1f} '
+          f'L{bot[0]+w*.45:.1f} {(bot[1]+top[1])/2:.1f} Q{bot[0]+w*.45:.1f} {bot[1]-sc*.1:.1f} {bot[0]+w*1.1:.1f} {bot[1]:.1f}Z" fill="url(#{rid}pedwood)"/>')
+    s += f'<rect x="{bot[0]-w*2:.1f}" y="{top[1]:.1f}" width="{w*4:.1f}" height="{bot[1]-top[1]:.1f}" fill="url(#{rid}underfade)"/>'
+    return s
+
+# ---------------------------------------------------------------- table props
+def chip_stack(cam, x, y, z, n, col):
+    s = ''
+    for i in range(n):
+        y0 = y + i * .008
+        s += p3.cylinder(cam, x, z, .03, y0, y0 + .007, mix(col, '#000000', .35), col, n=16)
+        arc = [cam.pt(x + .03 * math.cos(math.pi + math.pi * k / 12), y0 + .0035, z + .03 * math.sin(math.pi + math.pi * k / 12)) for k in range(13)]
+        s += f'<polyline points="{P(arc)}" fill="none" stroke="#F4EAD5" stroke-width="{max(.8, cam.scale(x, y, z)*.004):.1f}" stroke-dasharray="1.6 1.6" opacity=".85"/>'
+    s += f'<polygon points="{P(p3.proj(cam, p3.ring(cam, x, z, .018, 0, 16), y + n * .008 + .0005))}" fill="none" stroke="#F4EAD5" stroke-opacity=".6" stroke-width=".8"/>'
+    return s
+
+def ashtray(cam, rid, x, y, z):
+    s = p3.cylinder(cam, x, z, .05, y, y + .015, '#2A2A2E', '#4A4A50', n=24)
+    s += poly(p3.proj(cam, p3.ring(cam, x, z, .032, 0, 24), y + .016), '#141416')
+    a = cam.pt(x - .01, y + .02, z); b_ = cam.pt(x + .07, y + .022, z - .01)
+    s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#EFE3CC" stroke-width="{max(1.2, cam.scale(x, y, z)*.008):.1f}"/>'
+    s += f'<circle cx="{b_[0]:.1f}" cy="{b_[1]:.1f}" r="{max(1, cam.scale(x, y, z)*.004):.1f}" fill="#FF7A3A"/>'
+    return s
+
+def rail_props(cam, rid):
+    b = TAB['b']
+    y = TY + .036
+    zb = b - .17 * .5
+    s = ''
+    for x, glass, extra in [(-1.3, 'coupe', 'chips'), (0.0, 'martini', 'ash'), (1.3, 'high', 'chips')]:
+        gx, gy = cam.pt(x + .44, y, zb); gs = cam.scale(x, y, zb)
+        s += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[glass](gx, gy, gs)
+        if extra == 'chips':
+            s += chip_stack(cam, x - .46, y, zb, 4, '#9E2A2B') + chip_stack(cam, x - .4, y, zb + .01, 3, '#E8DCC4')
+        else:
+            s += ashtray(cam, rid, x - .44, y, zb)
+    zn = -zb
+    gx, gy = cam.pt(.62, y, zn); gs = cam.scale(.62, y, zn)
+    s += p3.glass_highball(gx, gy, gs, '#B8782A')
+    s += chip_stack(cam, -.6, y, zn, 5, '#1E1A1C') + chip_stack(cam, -.54, y, zn + .012, 3, '#9E2A2B')
+    return s
+
+# ---------------------------------------------------------------- you
+def you_box(cam):
+    X, Y, Z = 0.0, .74, -(TAB['b'] + .45)
+    sx, sy = cam.pt(X, Y, Z)
+    size = cam.scale(X, Y, Z) * FIG_M
+    return sx - size / 2, sy - size * (112 / 120), size
+
+def your_chair(cam, rid):
+    z = -(TAB['b'] + .56)
+    n = 20
+    arch = [cam.pt(.27 * math.cos(math.pi * i / n), .66 + .14 * math.sin(math.pi * i / n), z) for i in range(n + 1)]
+    outer = [cam.pt(.29, .2, z)] + arch + [cam.pt(-.29, .2, z)]
+    inner = [cam.pt(.22 * math.cos(math.pi * i / n), .66 + .1 * math.sin(math.pi * i / n), z - .005) for i in range(n + 1)]
+    s = poly(outer, '#2A170C')
+    s += poly([cam.pt(.22, .23, z - .005)] + inner + [cam.pt(-.22, .23, z - .005)], f'url(#{rid}leather)')
+    for i in range(1, n, 2):
+        px, py = cam.pt(.25 * math.cos(math.pi * i / n), .66 + .12 * math.sin(math.pi * i / n), z - .006)
+        s += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="{max(1.2, cam.scale(0, .9, z) * .008):.1f}" fill="#C9A15A" opacity=".8"/>'
+    hl = [cam.pt(.2 * math.cos(math.pi * i / n), .66 + .09 * math.sin(math.pi * i / n), z - .007) for i in range(4, n - 3)]
+    s += f'<polyline points="{P(hl)}" fill="none" stroke="#FFD9A0" stroke-opacity=".22" stroke-width="3"/>'
+    return s
+
+def you_and_chair(cam, rid):
+    color, hatname = LOOK['you']
+    x, y, s = you_box(cam)
+    cy_cut = cam.pt(0, .66 + .14, -(TAB['b'] + .56))[1] + 6
+    out = f'<clipPath id="{rid}youclip"><rect x="0" y="0" width="{W}" height="{cy_cut + 2:.1f}"/></clipPath><g clip-path="url(#{rid}youclip)">'
+    out += fig_flat(color, hatname, x, y, s)
+    out += f'<rect x="{x + s*.12:.1f}" y="{y + s*.98:.1f}" width="{s*.76:.1f}" height="{H:.0f}" fill="#0B0607"/></g>'
+    return out + your_chair(cam, rid)
+
+# ---------------------------------------------------------------- defs
+def defs_all(rid):
+    return defs(rid) + f'''
+<linearGradient id="{rid}musink" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2620"/><stop offset=".35" stop-color="#140A0A"/><stop offset="1" stop-color="#08040A"/></linearGradient>
+<linearGradient id="{rid}figlit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B0607"/><stop offset=".6" stop-color="#140B0A"/><stop offset="1" stop-color="#3A2014"/></linearGradient>
+<radialGradient id="{rid}facelit" cx="50%" cy="85%" r="70%"><stop offset="0" stop-color="#2E1A12"/><stop offset="1" stop-color="#0B0607"/></radialGradient>
+<linearGradient id="{rid}figlow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A2014"/><stop offset="1" stop-color="#140A08"/></linearGradient>
+<linearGradient id="{rid}leather" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7A3424"/><stop offset=".5" stop-color="#5A2216"/><stop offset="1" stop-color="#2E0F08"/></linearGradient>
+<linearGradient id="{rid}shadowfade" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".9"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></linearGradient>
+<linearGradient id="{rid}cordfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E0806" stop-opacity="0"/><stop offset="1" stop-color="#0E0806" stop-opacity="1"/></linearGradient>
+<linearGradient id="{rid}pedwood" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#140A05"/><stop offset=".45" stop-color="#3A2212"/><stop offset="1" stop-color="#140A05"/></linearGradient>
+<linearGradient id="{rid}underfade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".75"/><stop offset="1" stop-color="#000" stop-opacity=".15"/></linearGradient>
+<linearGradient id="{rid}shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A2A10"/><stop offset=".35" stop-color="#C08A30"/><stop offset=".55" stop-color="#E8B860"/><stop offset="1" stop-color="#4A3010"/></linearGradient>
+<linearGradient id="{rid}cone" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE2A8" stop-opacity=".35"/><stop offset="1" stop-color="#FFE2A8" stop-opacity="0"/></linearGradient>
+<radialGradient id="{rid}tablelamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".24"/><stop offset="1" stop-color="#FFD9A0" stop-opacity="0"/></radialGradient>
+<radialGradient id="{rid}candle"><stop offset="0" stop-color="#FFE2A0" stop-opacity=".85"/><stop offset=".25" stop-color="#FFB860" stop-opacity=".25"/><stop offset="1" stop-color="#FF9A40" stop-opacity="0"/></radialGradient>
+<linearGradient id="{rid}grade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A1840" stop-opacity=".22"/><stop offset=".55" stop-color="#1A1840" stop-opacity=".05"/><stop offset="1" stop-color="#000" stop-opacity="0"/></linearGradient>
+<filter id="{rid}marble2" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency="0.05 0.12" numOctaves="3" seed="4"/><feColorMatrix type="matrix" values="0 0 0 0 .9  0 0 0 0 .88  0 0 0 0 .84  -1.2 0 0 0 1"/></filter>
+<filter id="{rid}dof" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+<linearGradient id="{rid}barend" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A1C0E"/><stop offset="1" stop-color="#1E0E06"/></linearGradient>'''
+
+# ---------------------------------------------------------------- table + players block (identical in every background)
+def table_block(cam, rid, pendants, pendant_fn=None):
+    """Contact shadows, chair shadows from the pendants, seated opponents, pedestal, poker table,
+    rail props, table glow and the pendant lamps themselves."""
+    b = ''
+    for k in ('far', 'left', 'right'):
+        X, Y, Z = SEATS_BEHIND[k]
+        b += blob(cam, rid, X, Z, .42, .65)
+        for L in pendants:
+            b += cast(cam, rid, X, Z + .1, 1.15, .62, L, .22, maxlen=1.6)
+    for k in sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k])):
+        b += seated_player(cam, rid, k)
+    b += pedestal(cam, rid)
+    b += p3.poker_table(cam, rid, TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
+    b += rail_props(cam, rid)
+    tx, ty = cam.pt(0, TY, 0)
+    b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#{rid}tablelamp)"/>'
+    for (x, y, z) in pendants:
+        b += (pendant_fn or p3.pendant)(cam, rid, x, y, z)
+    return b
+
+# ---------------------------------------------------------------- page
+def overlays_html(cam):
+    b = TAB['b']
+    x, y = cam.pt(0, TY, 0.05)
+    s = cam.scale(0, TY, 0) / 190
+    out = (f'<div style="position: absolute; left: {x:.0f}px; top: {y:.0f}px; transform: translate(-50%, -50%) scale({s:.2f}, {s*math.sin(cam.va)*1.6:.2f}); text-align: center">'
+           f'<div style="font-size: 12px; font-weight: 700; letter-spacing: .16em; color: #D9CBB0">TABLE CARD</div><div class="h" style="font-size: 34px; font-weight: 700">Queens</div><div class="muted" style="font-size: 13px">Pot · 3</div></div>')
+    rail_z = b - .085
+    for k, n in {'far': 'Ada · bot', 'left': 'Sanne', 'right': 'Max'}.items():
+        X, Y, Z = SEATS_BEHIND[k]
+        px, py = cam.pt(X, TY + .045, rail_z)
+        out += f'<span class="plaque" style="left: {px:.0f}px; top: {py:.0f}px">{n}</span>'
+    px, py = cam.pt(.42, TY + .045, -rail_z)
+    out += f'<span class="plaque" style="left: {px:.0f}px; top: {py:.0f}px">You</span>'
+    hx, hy, hs = you_box(cam)
+    cx, top = hx + hs / 2, min(hy + hs * .82, 668)
+    out += f'<div style="position: absolute; left: {cx - 100:.0f}px; top: {top:.0f}px; display: flex">'
+    for r, su, a, red in [('Q', '♥', -14, True), ('K', '♠', -5, False), ('A', '♦', 4, True), ('Q', '♣', 13, False)]:
+        out += f'<div class="card{" red" if red else ""}" style="margin-left: -16px; transform: rotate({a}deg) translateY({abs(a)*.7:.0f}px)"><span class="r">{r}</span><span class="s">{su}</span></div>'
+    return out + '</div>'
+
+def frame_html(caption, scene_svg, cam, note='', title_right=''):
+    top = open(os.path.join(HERE, 'frame_top.html')).read()
+    top = top.replace('<div class="cap">R9 · fixes</div>', f'<div class="cap">{caption}</div>')
+    top = re.sub(r'(<span class="muted" style="font-size: 13px">)[^<]*(</span></div>\s*<div class="side">)', lambda m: m.group(1) + title_right + m.group(2), top, count=1)
+    note_html = f'<div class="camnote">{note}</div>' if note else ''
+    return top + scene_svg + overlays_html(cam) + '</div>\n' + note_html + '</div></div>'
+
+def board_html(frames, title):
+    head = open(os.path.join(HERE, 'page_head.html')).read()
+    head = re.sub(r'<title>[^<]*</title>', f'<title>{title}</title>', head)
+    n = len(frames)
+    Wd = 80 + n * 1280 + (n - 1) * 60
+    body = '<div class="board">\n<div style="display: flex; gap: 60px">' + ''.join(frames) + '</div>\n</div>'
+    tail = ('\n</x-dc>\n<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":%d,"height":916}}\'>\n'
+            'class Component extends DCLogic {\n  renderVals() {\n    return {};\n  }\n}\n</script>\n</body>\n</html>\n') % Wd
+    return head + body + tail, Wd
