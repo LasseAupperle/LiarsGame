@@ -80,7 +80,7 @@ def bentwood_chair(cam, rid, x, z, back_dir=(0, 1), col='#2A170C', seat='#4A1C12
 
 def bar_stool(cam, rid, x, z):
     s = shadow(cam, rid, x, z, .26, .7)
-    s += cylinder(cam, x, z, .2, 0, .025, '#2A2010', '#4A3A1C', n=32)
+    s += cylinder(cam, x, z, .17, 0, .025, '#1E1810', '#3A2E18', n=32)
     s += pole(cam, x, z, .022, .02, .7, '#8A6A38')
     s += pole(cam, x - .006, z, .006, .03, .69, '#F0D9A0', 'opacity=".6"')
     for k in range(3):
