@@ -108,6 +108,7 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M42 46 L48 64 L54 46Z" fill="#D8CFC0" opacity=".7"/><path d="M46 48 L48 58 L50 48Z" fill="#5A1A20"/>'
                 f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>'
                 f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'
+                f'<path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="70" cy="70" rx="4.5" ry="3.5" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
                 f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112 M30 50 Q24 72 30 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'{p3.glass_highball(70, 76, 120, "#B8782A")}{extra}')
     if kind == 'flapper':
@@ -118,18 +119,24 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 + ''.join(f'<path d="M{30+i*6} {150 - (i%2)*2} L{31+i*6} 162" stroke="#C9A15A" stroke-opacity=".5" stroke-width="1"/>' for i in range(7)) +
                 f'<path d="M40 152 L42 198 L48 198 L47 152Z M53 152 L55 198 L61 198 L59 152Z" fill="#0D0809"/>'
                 f'<path d="M36 50 Q24 62 26 76 L32 76 Q32 64 40 56Z" fill="#0D0809"/>'
+                f'<path d="M35 50 Q23 62 25 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="28" cy="71" rx="4" ry="3.2" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
                 f'<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>'
                 f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100 M60 46 Q68 70 64 96" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'{p3.glass_coupe(27, 76, 120, "#C88A3A")}{extra}')
     if kind == 'doorman':
+        # rim light on his LEFT (the side his light comes from); arms folded across the chest
         return (f'<ellipse cx="50" cy="199" rx="34" ry="5" fill="#000" opacity=".6"/>'
                 f'<path d="M44 30 C35 30 32 22 33 14 C34 4 44 0 51 2 C60 4 63 12 61 20 C59 28 54 31 44 30Z" fill="{F}"/>{_neck(41, 24, 14, 18, F)}'
                 f'<path d="M30 8 Q31 -4 48 -5 Q62 -5 66 4 L80 8 Q70 13 56 11 L30 11Z" fill="#1A1210"/><path d="M66 5 L80 8" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/>'
                 f'<path d="M20 44 Q48 32 78 44 L82 120 L76 124 L72 198 L56 198 L52 130 L46 130 L42 198 L26 198 L22 124 L16 120Z" fill="{F}"/>'
                 f'<path d="M42 44 L48 58 L54 44Z" fill="#D8CFC0" opacity=".55"/>'
-                f'<path d="M18 50 Q10 74 22 88 L74 84 Q86 72 80 50 L72 52 Q76 70 66 76 L32 78 Q24 70 26 52Z" fill="#120A0A"/>'
-                f'<path d="M24 80 L74 78" stroke="{rim}" stroke-opacity=".5" stroke-width="1.4"/>'
-                f'<path d="M62 2 C70 8 68 22 60 28 M78 46 L82 118" stroke="{rim}" stroke-width="1.8" fill="none" opacity=".75"/>{extra}')
+                f'<path d="M21 48 Q14 60 18 76" stroke="#120A0A" stroke-width="12" fill="none" stroke-linecap="round"/>'
+                f'<path d="M77 48 Q84 60 80 76" stroke="#120A0A" stroke-width="12" fill="none" stroke-linecap="round"/>'
+                f'<path d="M18 76 Q46 88 74 70" stroke="#1C1210" stroke-width="10" fill="none" stroke-linecap="round"/>'
+                f'<path d="M80 76 Q52 90 26 72" stroke="#221614" stroke-width="10" fill="none" stroke-linecap="round"/>'
+                f'<ellipse cx="73" cy="70" rx="5" ry="4" fill="#221614"/><ellipse cx="27" cy="72" rx="5" ry="4" fill="#221614"/>'
+                f'<path d="M15 50 Q8 62 12 78 M22 70 Q46 80 70 64" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'<path d="M36 4 C28 10 30 24 38 30 M20 46 L16 118" stroke="{rim}" stroke-width="1.8" fill="none" opacity=".75"/>{extra}')
     if kind == 'waiter':
         h3 = f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>'
         return (f'<ellipse cx="50" cy="199" rx="30" ry="4" fill="#000" opacity=".6"/>{h3}{_neck(44, 25, 10, 18, F)}'

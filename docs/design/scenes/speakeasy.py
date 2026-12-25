@@ -11,7 +11,7 @@ DOOR = dict(x0=1.45, x1=2.3, h=2.1)
 DOOR_BULB = (1.875, 2.3, WALLZ - .12)
 BAR = dict(back=-3.55, front=-3.05, z0=0.3, z1=3.0, h=1.05, wall=-4.0)
 BAR_GLOW = (-3.9, 1.8, 1.65)
-BTABLE = (3.55, 1.95)
+BTABLE = (3.5, 2.85)
 CANDLE = (BTABLE[0], 1.07, BTABLE[1])
 
 def extra_defs(rid):
@@ -125,6 +125,22 @@ def caged_bulb(cam, rid, x, y, z):
     s += f'<path d="M{bx - r:.1f} {by - r*.2:.1f} L{bx + r:.1f} {by - r*.2:.1f}" stroke="#2A2420" stroke-width="1.2"/>'
     return s
 
+def candle_wall_shadows(cam, rid):
+    """Guests between the candle and the back wall throw big soft shadows up the bricks."""
+    lx, ly, lz = CANDLE
+    out = f'<g opacity=".42" filter="url(#{rid}blur2)">'
+    for gx, gz, kind, hgt in ((3.22, 3.32, 'flapper', 1.68), (3.82, 3.3, 'suit', 1.8)):
+        sc_ = (WALLZ - .01 - lz) / (gz - lz)
+        def onwall(px, py):
+            return (lx + sc_ * (px - lx), ly + sc_ * (py - ly))
+        fx, fy = onwall(gx, 0); hx, hy = onwall(gx, hgt)
+        a = cam.pt(fx, fy, WALLZ - .01); b_ = cam.pt(hx, hy, WALLZ - .01)
+        hpx = a[1] - b_[1]; w = hpx * .5
+        art = re.sub(r'fill="[^"]+"', 'fill="#000"', person_art(kind, rid))
+        art = re.sub(r'stroke="[^"]+"', 'stroke="none"', art)
+        out += f'<svg x="{a[0] - w/2:.1f}" y="{b_[1]:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
+    return out + '</g>'
+
 def chalkboard(cam, rid):
     z = WALLZ - .01
     x0, x1, y0, y1 = -.62, .62, 1.5, 2.3
@@ -203,7 +219,7 @@ def barrel_table(cam, rid):
     s = blob(cam, rid, x, z, .45, .6)
     s += p3.cylinder(cam, x, z, .3, 0, .95, '#5A3519', '#3A2412', n=40)
     for yy in (.18, .76):
-        arc = [cam.pt(x + .302 * math.cos(math.pi + math.pi * k / 24), yy, z + .302 * math.sin(math.pi + math.pi * k / 24)) for k in range(25)]
+        arc = [cam.pt(x + .3 * math.cos(math.pi + math.pi * k / 24), yy, z + .3 * math.sin(math.pi + math.pi * k / 24)) for k in range(25)]
         s += f'<polyline points="{P(arc)}" fill="none" stroke="#2A2420" stroke-width="{max(2, cam.scale(x, yy, z) * .03):.1f}"/>'
     for k in range(1, 8):
         t = math.pi + math.pi * k / 8
@@ -253,6 +269,7 @@ def bar(cam, rid, rng):
     s += poly([cam.pt(xb - .4, hgt, z0 - ox), cam.pt(xf + ox, hgt, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xb - .4, hgt + th, z0 - ox)], '#6A3A1E')
     s += poly([cam.pt(xb - .4, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z1), cam.pt(xb - .4, hgt + th, z1)], '#4A2614')
     s += f'<polyline points="{P([cam.pt(xb - .4, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z1)])}" fill="none" stroke="#FFD9A0" stroke-opacity=".25" stroke-width="1.4"/>'
+    s += cast(cam, rid, -3.78, 1.75, 1.82, .5, (-3.98, 2.0, 1.7), .38, y0=hgt + th, maxlen=.62)
     s += arms
     ty = hgt + th
     for z, kind in ((.9, 'coupe'), (1.55, 'high'), (2.4, 'martini')):
@@ -281,6 +298,7 @@ def scene(cam, rid):
     b += chalkboard(cam, rid)
     b += door(cam, rid)
     b += caged_bulb(cam, rid, *DOOR_BULB)
+    b += candle_wall_shadows(cam, rid)
     # floor: worn wide planks
     b += floor_rect(cam, -6, -4, 6, WALLZ, '#24150C')
     b += planks(cam, rng, '#3E2614', '#160C06', (-6, 6, -4, WALLZ), width=.22, seam=1.9)
@@ -303,7 +321,7 @@ def scene(cam, rid):
     for _, svg_ in sorted(bar_stools(cam, rid), key=lambda t: -t[0]):
         b += svg_
     # guests at the barrel table (behind it), then the table and its props
-    for gx, gz, kind in ((3.3, 2.42, 'flapper'), (3.88, 2.4, 'suit')):
+    for gx, gz, kind in ((3.22, 3.32, 'flapper'), (3.82, 3.3, 'suit')):
         b += blob(cam, rid, gx, gz, .3, .55)
         b += cast(cam, rid, gx, gz, 1.75, .4, PENDANTS[1], .3, maxlen=1.4)
         b += standing(cam, rid, gx, gz, kind, 1.8 if kind == 'suit' else 1.68)
