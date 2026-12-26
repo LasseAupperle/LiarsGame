@@ -19,7 +19,8 @@ def extra_defs(rid):
 <radialGradient id="{rid}firelight" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF9A40" stop-opacity=".45"/><stop offset=".5" stop-color="#FF7A30" stop-opacity=".12"/><stop offset="1" stop-color="#FF7A30" stop-opacity="0"/></radialGradient>
 <radialGradient id="{rid}warmwall" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB86A" stop-opacity=".32"/><stop offset=".5" stop-color="#FF9A4A" stop-opacity=".1"/><stop offset="1" stop-color="#FF9A4A" stop-opacity="0"/></radialGradient>
 <radialGradient id="{rid}mirror" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#4A5A56"/><stop offset="1" stop-color="#141C1A"/></radialGradient>
-<radialGradient id="{rid}lampshade" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#FFE0A8"/><stop offset="1" stop-color="#C27A3A"/></radialGradient>
+<radialGradient id="{rid}lampshade" cx="50%" cy="85%" r="75%"><stop offset="0" stop-color="#FFF2C8"/><stop offset=".55" stop-color="#FFC878"/><stop offset="1" stop-color="#D8843A"/></radialGradient>
+<radialGradient id="{rid}fireglow" cx="50%" cy="80%" r="60%"><stop offset="0" stop-color="#FFB050" stop-opacity=".9"/><stop offset=".6" stop-color="#C0501A" stop-opacity=".35"/><stop offset="1" stop-color="#3A1006" stop-opacity="0"/></radialGradient>
 <linearGradient id="{rid}wallshade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset=".6" stop-color="#000" stop-opacity=".15"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient>'''
 
 # ------------------------------------------------------------------ wall
@@ -102,12 +103,19 @@ def fireplace(cam, rid):
     fx0, fx1 = cam.pt(x0 + .34, .1, z)[0], cam.pt(x1 - .34, .1, z)[0]
     fy = cam.pt(0, .1, z)[1]; ft = cam.pt(0, .55, z)[1]
     w = fx1 - fx0
+    s += f'<polygon points="{P(wall_quad(cam, x0 + .24, x1 - .24, z - .002, .04, .78))}" fill="url(#{rid}fireglow)"/>'
     s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*.9:.1f}" ry="{(fy - ft)*.9:.1f}" fill="url(#{rid}firelight)"/>'
+    s += f'<g filter="url(#{rid}blur2)">'
     s += (f'<path d="M{fx0:.1f} {fy:.1f} Q{fx0 + w*.1:.1f} {ft + (fy-ft)*.4:.1f} {fx0 + w*.25:.1f} {ft + (fy-ft)*.55:.1f} Q{fx0 + w*.32:.1f} {ft:.1f} {fx0 + w*.45:.1f} {ft + (fy-ft)*.35:.1f} '
           f'Q{fx0 + w*.56:.1f} {ft - (fy-ft)*.1:.1f} {fx0 + w*.64:.1f} {ft + (fy-ft)*.4:.1f} Q{fx0 + w*.8:.1f} {ft + (fy-ft)*.2:.1f} {fx0 + w*.82:.1f} {ft + (fy-ft)*.6:.1f} Q{fx0 + w*.95:.1f} {ft + (fy-ft)*.5:.1f} {fx1:.1f} {fy:.1f}Z" fill="#FF8A3A"/>')
     s += (f'<path d="M{fx0 + w*.15:.1f} {fy:.1f} Q{fx0 + w*.3:.1f} {ft + (fy-ft)*.5:.1f} {fx0 + w*.42:.1f} {ft + (fy-ft)*.62:.1f} Q{fx0 + w*.5:.1f} {ft + (fy-ft)*.35:.1f} {fx0 + w*.6:.1f} {ft + (fy-ft)*.62:.1f} '
           f'Q{fx0 + w*.75:.1f} {ft + (fy-ft)*.55:.1f} {fx0 + w*.85:.1f} {fy:.1f}Z" fill="#FFD36A"/>')
-    s += f'<rect x="{fx0:.1f}" y="{fy - 3:.1f}" width="{w:.1f}" height="5" rx="2.5" fill="#2A1408"/>'
+    s += '</g>'
+    s += (f'<path d="M{fx0 + w*.3:.1f} {fy:.1f} Q{fx0 + w*.4:.1f} {ft + (fy-ft)*.6:.1f} {fx0 + w*.5:.1f} {ft + (fy-ft)*.7:.1f} Q{fx0 + w*.6:.1f} {ft + (fy-ft)*.6:.1f} {fx0 + w*.7:.1f} {fy:.1f}Z" fill="#FFF0B0" opacity=".85" filter="url(#{rid}blur2)"/>')
+    for k in range(9):
+        ex = fx0 + w * (.08 + k * .105)
+        s += f'<ellipse cx="{ex:.1f}" cy="{fy - 1:.1f}" rx="{w*.06:.1f}" ry="2.2" fill="{"#FF6A20" if k % 2 else "#FFB040"}"/>'
+    s += f'<rect x="{fx0:.1f}" y="{fy:.1f}" width="{w:.1f}" height="4" rx="2" fill="#2A1408"/>'
     # brass fender in front
     s += f'<polyline points="{P([cam.pt(x0 + .05, .12, z - .3), cam.pt(x1 - .05, .12, z - .3)])}" stroke="#C9A15A" stroke-width="2.5" fill="none"/>'
     # clock + candlesticks on the mantel
@@ -156,11 +164,17 @@ def floor_lamp(cam, rid):
     tx, ty = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     s = blob(cam, rid, x, z, .3, .5)
-    s += f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.0:.1f}" fill="url(#{rid}warmwall)"/>'
+    s += f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.3:.1f}" fill="url(#{rid}warmwall)"/>'
+    s += f'<circle cx="{tx:.1f}" cy="{ty - sc*.08:.1f}" r="{sc*.45:.1f}" fill="url(#{rid}glow)"/>'
+    pool = circle_floor(cam, x, z, .85, y=.003)
+    xs = [p[0] for p in pool]; ys = [p[1] for p in pool]
+    s += f'<ellipse cx="{(min(xs)+max(xs))/2:.1f}" cy="{(min(ys)+max(ys))/2:.1f}" rx="{(max(xs)-min(xs))/2:.1f}" ry="{(max(ys)-min(ys))/2:.1f}" fill="url(#{rid}pool)"/>'
     s += f'<rect x="{fx - 2:.1f}" y="{ty:.1f}" width="4" height="{fy - ty:.1f}" fill="#8A6A30"/>'
     s += f'<ellipse cx="{fx:.1f}" cy="{fy:.1f}" rx="{sc*.16:.1f}" ry="{sc*.04:.1f}" fill="#8A6A30"/>'
     w, h = sc * .24, sc * .2
     s += f'<path d="M{tx - w*.55:.1f} {ty - h:.1f} L{tx + w*.55:.1f} {ty - h:.1f} L{tx + w:.1f} {ty:.1f} L{tx - w:.1f} {ty:.1f}Z" fill="url(#{rid}lampshade)"/>'
+    s += f'<path d="M{tx - w*.95:.1f} {ty:.1f} L{tx + w*.95:.1f} {ty:.1f} L{tx + w*2.2:.1f} {fy - sc*.05:.1f} L{tx - w*2.2:.1f} {fy - sc*.05:.1f}Z" fill="url(#{rid}cone)" opacity=".35"/>'
+    s += f'<ellipse cx="{tx:.1f}" cy="{ty:.1f}" rx="{w*.95:.1f}" ry="{w*.12:.1f}" fill="#FFF2C8" opacity=".85"/>'
     for i in range(13):
         fx2 = tx - w + i * w / 6
         s += f'<line x1="{fx2:.1f}" y1="{ty:.1f}" x2="{fx2:.1f}" y2="{ty + sc*.04:.1f}" stroke="#C27A3A" stroke-width="1.2"/>'
@@ -233,10 +247,10 @@ def scene(cam, rid):
     b += cast(cam, rid, x, z, 1.68, .4, (FLOOR_LAMP[0], 1.9, FLOOR_LAMP[2]), .3, maxlen=1.2, zmax=WALLZ - .05)
     b += standing(cam, rid, x, z, 'flapper', 1.68, mirror=True)
     # butler beside the fireplace, trolley in front of him; the fire is on his right
-    b += blob(cam, rid, 4.1, 2.6, .3, .6)
-    b += cast(cam, rid, 4.1, 2.6, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
-    b += standing(cam, rid, 4.1, 2.6, 'waiter', 1.8, mirror=True)
-    b += drinks_trolley(cam, rid, 3.45, 2.0)
+    b += blob(cam, rid, 4.05, 2.75, .3, .6)
+    b += cast(cam, rid, 4.05, 2.75, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
+    b += standing(cam, rid, 4.05, 2.75, 'waiter', 1.8, mirror=True)
+    b += drinks_trolley(cam, rid, 3.3, 1.3)
     b += lamp_pool(cam, rid, r=2.3)
     b += table_block(cam, rid, PENDANTS)
     b += f'<rect width="{W}" height="{H}" fill="url(#{rid}grade)"/>'

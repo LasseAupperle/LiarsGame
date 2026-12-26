@@ -32,10 +32,15 @@ def clerestory(cam, rid):
     """Tall salon car: a row of small clerestory windows and a brass cornice above the luggage racks."""
     s = ''
     y0, y1 = 2.48, 2.78
-    x = -6.6
-    while x < 6.6:
+    x = -6.0 - .275
+    while x < 6.3:
         q = wall_quad(cam, x, x + .55, WALLZ - .002, y0, y1)
-        s += poly(q, '#080C16')
+        s += poly(q, f'url(#{rid}night)')
+        for k in range(3):
+            sx_, sy_ = cam.pt(x + .1 + k * .17, y1 - .06 - (k % 2) * .08, WALLZ - .003)
+            s += f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r=".9" fill="#fff" opacity=".6"/>'
+        g0, g1 = cam.pt(x + .06, y1 - .02, WALLZ - .003), cam.pt(x + .2, y0 + .02, WALLZ - .003)
+        s += f'<line x1="{g0[0]:.1f}" y1="{g0[1]:.1f}" x2="{g1[0]:.1f}" y2="{g1[1]:.1f}" stroke="#fff" stroke-opacity=".08" stroke-width="5"/>'
         s += f'<polygon points="{P(q)}" fill="none" stroke="#8A6A30" stroke-opacity=".6" stroke-width="1.2"/>'
         m = cam.pt(x + .275, y0, WALLZ - .003), cam.pt(x + .275, y1, WALLZ - .003)
         s += f'<line x1="{m[0][0]:.1f}" y1="{m[0][1]:.1f}" x2="{m[1][0]:.1f}" y2="{m[1][1]:.1f}" stroke="#8A6A30" stroke-opacity=".4" stroke-width="1"/>'
@@ -101,11 +106,11 @@ def wall(cam, rid, rng):
         # tied-back velvet curtains on both sides, rod above
         for sg in (-1, 1):
             ex = cx + sg * (WIN_W/2 + .02)
-            top = cam.pt(ex, WIN_Y1 + .1, WALLZ - .03); tie = cam.pt(ex - sg*.12, WIN_Y0 + .35, WALLZ - .04); bot = cam.pt(ex + sg*.05, WIN_Y0 - .02, WALLZ - .04)
-            out_ = cam.pt(ex + sg*.2, WIN_Y1 + .1, WALLZ - .03); out_b = cam.pt(ex + sg*.18, WIN_Y0 - .02, WALLZ - .04)
+            top = cam.pt(ex, WIN_Y1 + .07, WALLZ - .03); tie = cam.pt(ex - sg*.12, WIN_Y0 + .35, WALLZ - .04); bot = cam.pt(ex + sg*.05, WIN_Y0 - .02, WALLZ - .04)
+            out_ = cam.pt(ex + sg*.2, WIN_Y1 + .07, WALLZ - .03); out_b = cam.pt(ex + sg*.18, WIN_Y0 - .02, WALLZ - .04)
             s += f'<path d="M{top[0]:.1f} {top[1]:.1f} Q{tie[0] - sg*6:.1f} {(top[1] + tie[1])/2:.1f} {tie[0]:.1f} {tie[1]:.1f} Q{bot[0]:.1f} {(tie[1] + bot[1])/2:.1f} {bot[0]:.1f} {bot[1]:.1f} L{out_b[0]:.1f} {out_b[1]:.1f} L{out_[0]:.1f} {out_[1]:.1f}Z" fill="url(#{rid}velvet)"/>'
             s += f'<ellipse cx="{tie[0] + sg*4:.1f}" cy="{tie[1]:.1f}" rx="5" ry="2.5" fill="#C9A15A"/>'
-        rl, rr = cam.pt(cx - WIN_W/2 - .25, WIN_Y1 + .12, WALLZ - .03), cam.pt(cx + WIN_W/2 + .25, WIN_Y1 + .12, WALLZ - .03)
+        rl, rr = cam.pt(cx - WIN_W/2 - .22, WIN_Y1 + .07, WALLZ - .03), cam.pt(cx + WIN_W/2 + .22, WIN_Y1 + .07, WALLZ - .03)
         s += f'<line x1="{rl[0]:.1f}" y1="{rl[1]:.1f}" x2="{rr[0]:.1f}" y2="{rr[1]:.1f}" stroke="#C9A15A" stroke-width="2.5"/>'
     # brass sconces between the windows
     for x in (-2.0, 0.0, 2.0):
@@ -120,7 +125,13 @@ def wall(cam, rid, rng):
 def luggage_racks(cam, rid, rng):
     """Brass racks above the windows with suitcases and a hatbox."""
     y, z0, z1 = 2.04, WALLZ - .36, WALLZ
-    s = poly([cam.pt(-7, y, z0), cam.pt(7, y, z0), cam.pt(7, y, z1), cam.pt(-7, y, z1)], '#1E0E08', 'opacity=".5"')
+    s = poly([cam.pt(-7, y, z0), cam.pt(7, y, z0), cam.pt(7, y, z1), cam.pt(-7, y, z1)], '#2A170C')
+    zz = z0 + .06
+    while zz < z1:                                                            # slats of the shelf
+        a = cam.pt(-7, y + .001, zz); b_ = cam.pt(7, y + .001, zz)
+        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#4A2E18" stroke-width="1"/>'
+        zz += .07
+    s += poly([cam.pt(-7, y, z0), cam.pt(7, y, z0), cam.pt(7, y - .035, z0), cam.pt(-7, y - .035, z0)], '#5A3A1E')
     items = [(-3.6, .62, .26, '#4A2E1E'), (-2.7, .5, .2, '#2A3A4A'), (-1.4, .7, .3, '#5A3A20'), (.3, .44, .3, '#6A1E22'),
              (1.0, .58, .22, '#3A2A1A'), (2.4, .66, .28, '#4A3A2A'), (3.4, .4, .18, '#2A2A3A')]
     for x, w, h, col in items:
@@ -133,9 +144,13 @@ def luggage_racks(cam, rid, rng):
         for fx in (.12, .88):
             a = cam.pt(x + w*fx, y + .02, zf - .001); b_ = cam.pt(x + w*fx, y + .02 + h, zf - .001)
             s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>'
-    for zz, yy in ((z0, y), (z0 + .02, y + .1)):                              # brass rails in front
-        a = cam.pt(-7, yy, zz); b_ = cam.pt(7, yy, zz)
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="2.4"/>'
+    a = cam.pt(-7, y + .14, z0 - .01); b_ = cam.pt(7, y + .14, z0 - .01)         # one brass guard rail
+    s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="2.2"/>'
+    for x in range(-6, 7):
+        a = cam.pt(x, y, z0 - .01); b_ = cam.pt(x, y + .14, z0 - .01)
+        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="1.4"/>'
+    a = cam.pt(-7, y - .017, z0 - .002); b_ = cam.pt(7, y - .017, z0 - .002)
+    s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="1.4" stroke-opacity=".7"/>'
     for x in range(-6, 7, 2):                                                 # brackets: from the wall below, up to the shelf front
         a = cam.pt(x, y - .22, WALLZ); b_ = cam.pt(x, y, z0)
         s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#8A6A30" stroke-width="2"/>'
@@ -223,12 +238,23 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         fx = x - a + k * 2 * a / 4
         p0, p1 = cam.pt(fx, .72, z - d - .003), cam.pt(fx, hem + .02, z - d - .01)
         s += f'<line x1="{p0[0]:.1f}" y1="{p0[1]:.1f}" x2="{p1[0]:.1f}" y2="{p1[1]:.1f}" stroke="#6A6252" stroke-opacity=".5" stroke-width="1.2"/>'
-    # place settings: plates + glasses
+    if guest:
+        # forearms resting on the cloth, hands meeting near the front; a glass held in one hand
+        gsx, gsy = cam.pt(x, -.52, zg); ghp = cam.scale(x, -.52, zg) * 1.8; gw = ghp * .5
+        sh_y = gsy - ghp + 50 / 200 * ghp
+        for sg in (-1, 1):
+            shx = gsx - gw / 2 + (30 if sg < 0 else 66) / 100 * gw
+            el = cam.pt(x + sg * .2, .77, z + d - .04)
+            hd = cam.pt(x + sg * .07, .77, z - .02)
+            s += f'<path d="M{shx:.1f} {sh_y:.1f} L{el[0]:.1f} {el[1]:.1f} L{hd[0]:.1f} {hd[1]:.1f}" fill="none" stroke="#120A0A" stroke-width="{gw*.13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
+            s += f'<path d="M{shx + sg*gw*.06:.1f} {sh_y:.1f} L{el[0] + sg*gw*.06:.1f} {el[1]:.1f}" stroke="{RIM}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>'
+            s += f'<ellipse cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" rx="{gw*.07:.1f}" ry="{gw*.05:.1f}" fill="#1E120E"/>'
+        hgx, hgy = cam.pt(x + (.07 if not mirror else -.07), .77, z - .02)
+        s += p3.glass_coupe(hgx, hgy + 2, cam.scale(x, .76, z) * .9, '#C88A3A' if mirror else '#B8782A')
     for px_ in (-.18, .18):
         cx, cy = cam.pt(x + px_, .762, z - .05)
         sc = cam.scale(x, .76, z)
         s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.1:.1f}" ry="{sc*.035:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
-    gx, gy = cam.pt(x - .3, .76, z - .12); s += p3.glass_coupe(gx, gy, cam.scale(x, .76, z) * .9, '#C88A3A')
     gx, gy = cam.pt(x + .28, .76, z - .1); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s

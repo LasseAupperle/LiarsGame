@@ -107,8 +107,8 @@ def door(cam, rid):
     hx, hy = cam.pt(x1 - .14, 1.0, z - .01)                                   # ring handle
     s += f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="5" fill="none" stroke="#6A5A40" stroke-width="2"/>'
     # stencil over the door
-    tx, ty = cam.pt((x0 + x1) / 2, h + .62, z)
-    s += f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="{cam.scale(tx, h, z) * .2:.1f}" fill="#E8DCC4" opacity=".55" letter-spacing="2">No. 18</text>'
+    tx, ty = cam.pt((x0 + x1) / 2, 1.9, z - .005)
+    s += f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="middle" font-family="Playfair Display,serif" font-weight="700" font-size="{cam.scale((x0 + x1) / 2, 1.9, z) * .14:.1f}" fill="#E8DCC4" opacity=".6" letter-spacing="1.5">No. 18</text>'
     return s
 
 def caged_bulb(cam, rid, x, y, z):
@@ -128,7 +128,9 @@ def caged_bulb(cam, rid, x, y, z):
 def candle_wall_shadows(cam, rid):
     """Guests between the candle and the back wall throw big soft shadows up the bricks."""
     lx, ly, lz = CANDLE
-    out = f'<g opacity=".42" filter="url(#{rid}blur2)">'
+    gx, gy = cam.pt(lx, 1.35, WALLZ - .02)
+    out = f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{cam.scale(lx, 1.3, WALLZ) * 1.3:.1f}" ry="{cam.scale(lx, 1.3, WALLZ) * .95:.1f}" fill="url(#{rid}warmwall)"/>'
+    out += f'<g opacity=".24" filter="url(#{rid}blur2)">'
     for gx, gz, kind, hgt in ((3.22, 3.32, 'flapper', 1.68), (3.82, 3.3, 'suit', 1.8)):
         sc_ = (WALLZ - .01 - lz) / (gz - lz)
         def onwall(px, py):
