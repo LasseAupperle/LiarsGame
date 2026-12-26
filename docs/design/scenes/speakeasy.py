@@ -140,6 +140,8 @@ def candle_wall_shadows(cam, rid):
         hpx = a[1] - b_[1]; w = hpx * .5
         art = re.sub(r'fill="[^"]+"', 'fill="#000"', person_art(kind, rid))
         art = re.sub(r'stroke="[^"]+"', 'stroke="none"', art)
+        if kind == 'suit':                                                    # matches the mirrored figure
+            art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
         out += f'<svg x="{a[0] - w/2:.1f}" y="{b_[1]:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
     return out + '</g>'
 
@@ -213,7 +215,7 @@ def crate(cam, x0, x1, y0, y1, z, label=''):
 def crates(cam, rid):
     s = blob(cam, rid, -1.5, 3.62, .55, .5)
     s += crate(cam, -1.85, -1.15, 0, .5, 3.4, 'MAPLE SYRUP')
-    s += crate(cam, -1.75, -1.25, .5, .88, 3.48, 'GIN · FRAGILE')
+    s += crate(cam, -1.75, -1.25, .5, .88, 3.48, 'TONIC')
     return s
 
 def barrel_table(cam, rid):
@@ -326,7 +328,7 @@ def scene(cam, rid):
     for gx, gz, kind in ((3.22, 3.32, 'flapper'), (3.82, 3.3, 'suit')):
         b += blob(cam, rid, gx, gz, .3, .55)
         b += cast(cam, rid, gx, gz, 1.75, .4, PENDANTS[1], .3, maxlen=1.4)
-        b += standing(cam, rid, gx, gz, kind, 1.8 if kind == 'suit' else 1.68)
+        b += standing(cam, rid, gx, gz, kind, 1.8 if kind == 'suit' else 1.68, mirror=(kind == 'suit'))
     b += barrel_table(cam, rid)
     b += barrel_table_props(cam, rid)
     b += lamp_pool(cam, rid, r=2.3)

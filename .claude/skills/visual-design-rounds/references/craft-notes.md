@@ -69,3 +69,15 @@
   icon used behind a counter floats; use a full standing figure and let the counter hide the legs.
 - When the user's remark is ambiguous about *which* figures ("arms", "lower body"), confirm the
   target before changing; fixing the wrong group costs a round.
+
+## Lessons from the final-looks rounds
+- **Short cloths show what's underneath.** A tablecloth that stops above the floor exposes all four
+  table legs, the chair legs and the sitter's shins and shoes. Check the space under every table.
+- **Held objects: hand in front.** Draw the hand after the glass so it wraps the stem or glass; a
+  hand drawn first shows as a ring or a blob through the glass.
+- **Rim light belongs to one side.** Every rim stroke on a figure (head, body, arms) faces the same
+  nearest light. Shared figure art must not bake in a rim on both sides; mirror the figure instead.
+- **Reused art carries its parts along.** A figure reused in a new pose (seated, arms on a table)
+  still has its own arms and held glass; strip them, or it grows a third arm.
+- **Labels fit their surface.** Text on a crate, door or sign must stay inside that face at 4×.
+- **No copy-paste tells.** The same label or number twice in one scene reads as duplication.

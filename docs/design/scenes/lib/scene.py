@@ -97,11 +97,9 @@ def _neck(x, y, w, h, fill):
 
 _ARM_PARTS = {
     'suit': ['<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>',
-             '<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>',
-             ' M30 50 Q24 72 30 100'],
-    'flapper': ['<path d="M36 50 Q24 62 26 76 L32 76 Q32 64 40 56Z" fill="#0D0809"/>',
-                '<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>',
-                ' M60 46 Q68 70 64 96'],
+             '<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'],
+    'flapper': ['<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="#0D0809"/>',
+                '<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="#0D0809"/>'],
 }
 
 def person_art(kind, rid, rim=RIM, extra='', arms=True):
@@ -112,8 +110,8 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
         for part in _ARM_PARTS[kind]:
             assert part in art, (kind, part)
             art = art.replace(part, '', 1)
-        art = re.sub(r'<path d="M(66 48 Q78 60 73 72|35 50 Q23 62 25 72)"[^>]*/><ellipse[^>]*/>', '', art, count=1)
-        art = re.sub(r'<!--G-->.*?<!--/G-->', '', art, flags=re.S)
+        for tag in ('A', 'G', 'H'):                                         # arm rim, held glass, hand
+            art = re.sub(rf'<!--{tag}-->.*?<!--/{tag}-->', '', art, flags=re.S)
     return art
 
 def _person_art(kind, rid, rim=RIM, extra=''):
@@ -129,9 +127,10 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M42 46 L48 64 L54 46Z" fill="#D8CFC0" opacity=".7"/><path d="M46 48 L48 58 L50 48Z" fill="#5A1A20"/>'
                 f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>'
                 f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'
-                f'<path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="70" cy="70" rx="4.5" ry="3.5" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
-                f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112 M30 50 Q24 72 30 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
-                f'<!--G-->{p3.glass_highball(70, 76, 120, "#B8782A")}<!--/G-->{extra}')
+                f'<!--A--><path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
+                f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'<!--G-->{p3.glass_highball(70, 76, 120, "#B8782A")}<!--/G-->'
+                f'<!--H--><path d="M65.5 66 Q70 63.5 74.5 66 L74.5 72 Q70 74 65.5 72Z" fill="#1A100E"/><path d="M74.5 66 L74.5 72" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/><!--/H-->{extra}')
     if kind == 'flapper':
         h2 = f'<path d="M46 34 C38 34 36 26 37 18 C38 9 46 5 52 7 C59 9 61 16 60 24 C58 31 54 35 46 34Z" fill="{F}"/>'
         return (f'<ellipse cx="50" cy="199" rx="24" ry="4" fill="#000" opacity=".6"/>{h2}{_neck(45, 28, 8, 15, F)}'
@@ -139,11 +138,12 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M36 44 Q48 38 60 44 L62 100 L70 150 Q50 156 28 150 L36 100Z" fill="{F}"/>'
                 + ''.join(f'<path d="M{30+i*6} {150 - (i%2)*2} L{31+i*6} 162" stroke="#C9A15A" stroke-opacity=".5" stroke-width="1"/>' for i in range(7)) +
                 f'<path d="M40 152 L42 198 L48 198 L47 152Z M53 152 L55 198 L61 198 L59 152Z" fill="#0D0809"/>'
-                f'<path d="M36 50 Q24 62 26 76 L32 76 Q32 64 40 56Z" fill="#0D0809"/>'
-                f'<path d="M35 50 Q23 62 25 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="28" cy="71" rx="4" ry="3.2" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
-                f'<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>'
-                f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100 M60 46 Q68 70 64 96" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
-                f'<!--G-->{p3.glass_coupe(27, 76, 120, "#C88A3A")}<!--/G-->{extra}')
+                f'<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="#0D0809"/>'
+                f'<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="#0D0809"/>'
+                f'<!--A--><path d="M57 50 Q69 62 67 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
+                f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'<!--G-->{p3.glass_coupe(64, 76, 120, "#C88A3A")}<!--/G-->'
+                f'<!--H--><ellipse cx="64" cy="72.5" rx="3.6" ry="2.6" fill="#1A100E"/><path d="M67.4 71.5 Q67.8 73 67.2 74.2" stroke="{rim}" stroke-width="1" stroke-opacity=".6" fill="none"/><!--/H-->{extra}')
     if kind == 'doorman':
         # rim light on his LEFT (the side his light comes from); arms folded across the chest
         return (f'<ellipse cx="50" cy="199" rx="34" ry="5" fill="#000" opacity=".6"/>'
