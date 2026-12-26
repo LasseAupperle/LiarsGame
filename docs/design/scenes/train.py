@@ -21,7 +21,7 @@ def extra_defs(rid):
 <linearGradient id="{rid}mahog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A160C"/><stop offset="1" stop-color="#22100A"/></linearGradient>
 <linearGradient id="{rid}ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3226"/><stop offset="1" stop-color="#6A5C46"/></linearGradient>
 <linearGradient id="{rid}velvet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A0A14"/><stop offset=".45" stop-color="#7A1E2B"/><stop offset=".6" stop-color="#8E2634"/><stop offset="1" stop-color="#3A0A14"/></linearGradient>
-<linearGradient id="{rid}cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8AE98"/><stop offset="1" stop-color="#4A443A"/></linearGradient>
+<linearGradient id="{rid}cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8270"/><stop offset="1" stop-color="#3A352C"/></linearGradient>
 <radialGradient id="{rid}lampshade" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#FFD9A0"/><stop offset="1" stop-color="#C26A3A"/></radialGradient>
 <radialGradient id="{rid}warmwall" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB86A" stop-opacity=".32"/><stop offset=".5" stop-color="#FF9A4A" stop-opacity=".1"/><stop offset="1" stop-color="#FF9A4A" stop-opacity="0"/></radialGradient>
 <linearGradient id="{rid}moonbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FB4E0" stop-opacity=".16"/><stop offset="1" stop-color="#9FB4E0" stop-opacity="0"/></linearGradient>
@@ -206,7 +206,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
     for lx, lz in ((x - a + .06, z - d + .06), (x + a - .06, z - d + .06)):
         s += p3.pole(cam, lx, lz, .018, 0, .52, '#2A170C')
     top = [cam.pt(x - a, .76, z - d), cam.pt(x + a, .76, z - d), cam.pt(x + a, .76, z + d), cam.pt(x - a, .76, z + d)]
-    s += poly(top, '#CFC6B2')
+    s += poly(top, '#9C9482')
     hem = .5
     front = [cam.pt(x - a, .76, z - d), cam.pt(x + a, .76, z - d), cam.pt(x + a, hem, z - d - .01), cam.pt(x - a, hem, z - d - .01)]
     s += poly(front, f'url(#{rid}cloth)')
@@ -227,7 +227,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
     for px_ in (-.18, .18):
         cx, cy = cam.pt(x + px_, .762, z - .05)
         sc = cam.scale(x, .76, z)
-        s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.1:.1f}" ry="{sc*.035:.1f}" fill="#FFFFFF" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
+        s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.1:.1f}" ry="{sc*.035:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
     gx, gy = cam.pt(x - .3, .76, z - .12); s += p3.glass_coupe(gx, gy, cam.scale(x, .76, z) * .9, '#C88A3A')
     gx, gy = cam.pt(x + .28, .76, z - .1); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
