@@ -1,0 +1,13 @@
+{ "frame": 0, "classes": [
+ { "name": "people", "expect": ["same head size at same distance", "neck", "two arms or hidden", "hands", "legs on floor or hidden by table", "rim light", "lit fill", "contact shadow (standing)"],
+   "items": [ {"name":"Sanne","box":[575,280,115,125]}, {"name":"Ada","box":[735,270,115,135]}, {"name":"Max","box":[890,280,115,125]},
+              {"name":"steward","box":[975,195,95,205]}, {"name":"diner left","box":[440,220,80,95]}, {"name":"diner right","box":[1070,220,80,95]}, {"name":"You","box":[700,540,200,150]} ] },
+ { "name": "furniture", "expect": ["legs reach floor", "contact shadow", "perspective", "nothing floating", "cloth/wood/velvet read"],
+   "items": [ {"name":"dining table L","box":[395,250,125,160]}, {"name":"dining table R","box":[1060,250,125,160]}, {"name":"poker table","box":[445,385,690,245]}, {"name":"your chair","box":[710,620,180,180]} ] },
+ { "name": "walls-and-windows", "expect": ["landscape continuous across windows", "frames + sills", "curtains tied", "racks supported", "suitcases sit on rack"],
+   "items": [ {"name":"windows L","box":[400,170,380,120]}, {"name":"windows R","box":[780,170,400,120]}, {"name":"luggage racks","box":[380,120,820,70]}, {"name":"clerestory","box":[300,75,980,55]} ] },
+ { "name": "lights", "expect": ["visible source", "glow", "light lands somewhere", "shadows point away"],
+   "items": [ {"name":"pendants","box":[670,295,220,75]}, {"name":"table lamp L","box":[410,250,60,60]}, {"name":"table lamp R","box":[1115,250,60,60]}, {"name":"sconces","box":[570,190,440,40]}, {"name":"moon","box":[880,175,70,60]} ] },
+ { "name": "drinks", "expect": ["glass + highlight", "liquid", "stands on a surface", "size matches distance"],
+   "items": [ {"name":"rail drinks","box":[560,365,380,45]}, {"name":"your drink","box":[660,555,260,45]}, {"name":"dining L","box":[400,280,110,40]}, {"name":"dining R","box":[1070,280,110,40]}, {"name":"steward tray","box":[975,250,60,35]} ] }
+]}

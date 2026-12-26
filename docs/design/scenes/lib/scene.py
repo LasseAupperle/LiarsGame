@@ -150,11 +150,15 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M60 4 C66 10 64 24 60 28 M64 46 L66 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
     raise ValueError(kind)
 
-def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra=''):
+def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False):
+    """mirror=True flips the figure so its rim light (and held drink) face the other way."""
     sx, sy = cam.pt(x, y0, z)
     hpx = cam.scale(x, y0, z) * height
     w = hpx * .5
-    return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{person_art(kind, rid, rim, extra)}</svg>'
+    art = person_art(kind, rid, rim, extra)
+    if mirror:
+        art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
+    return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
 
 def barman(cam, rid, x, z, counter_h, rim='#FFB070'):
     """Barman standing behind a counter: body svg (draw before the counter) and arms svg (after it)."""
