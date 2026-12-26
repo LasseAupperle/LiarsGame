@@ -1,5 +1,6 @@
 """Write the four clean 'Final looks' boards (no design notes) into out/final-*.dc.html.
-The jazz club comes from its published board (round 9); the others are regenerated."""
+The jazz club comes from its published board (round 9) plus the fixes below; the others are regenerated.
+Usage: python3 final_page.py [published fd-jazz.dc.html, default source/fd-jazz-r9.dc.html]"""
 import os, sys, re, importlib
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE, 'lib')); sys.path.insert(0, BASE)
@@ -15,6 +16,16 @@ def jazz(src):
     fr = fr.replace('<div class="cap">R9 · fixes</div>', '<div class="cap">Jazz club</div>', 1)
     fr = fr.replace('Jazz club · round 9', 'Jazz club', 1)
     fr = re.sub(r'<div class="camnote">.*?</div>', '', fr, count=1, flags=re.S)
+    # final-looks fixes on top of round 9 (the jazz scene has no generator of its own):
+    # J1 the waiter stands clear of the bassist
+    old_w = '<svg x="195" y="132" width="90" height="180" viewBox="0 0 100 200" overflow="visible">'
+    assert fr.count(old_w) == 1
+    fr = fr.replace(old_w, '<svg x="187.5" y="120" width="85" height="170" viewBox="0 0 100 200" overflow="visible">')
+    # J2/J3 the bar guests use the current figure art (drink held in a visible hand, rim on the lit side)
+    for x0, kind in (('674', 'flapper'), ('740', 'suit')):
+        m = re.search(r'<svg x="' + x0 + r'(\.\d+)?" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 100 200"[^>]*>', fr)
+        e = fr.index('</svg>', m.end())
+        fr = fr[:m.end()] + person_art(kind, 'r9', rim='#C49A6C') + fr[e:]
     html, _ = board_html([fr], 'Jazz club')
     return html
 
@@ -26,7 +37,8 @@ def build(mod, name, rid):
 
 if __name__ == '__main__':
     out = os.path.join(BASE, 'out'); os.makedirs(out, exist_ok=True)
-    open(os.path.join(out, 'final-jazz.dc.html'), 'w').write(jazz(sys.argv[1]))
+    src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, 'source', 'fd-jazz-r9.dc.html')
+    open(os.path.join(out, 'final-jazz.dc.html'), 'w').write(jazz(src))
     for mod, name, rid, fn in (('speakeasy', 'Speakeasy back room', 'fs', 'final-speakeasy'),
                                ('train', 'Night train dining car', 'ft', 'final-train'),
                                ('herringbone', 'Herringbone lounge', 'fh', 'final-herringbone')):
