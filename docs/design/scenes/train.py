@@ -237,12 +237,16 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         kz = z + .04
         lw = .045 if guest == 'flapper' else .055
         for lx in (x - .09, x + .09):
-            s += poly([cam.pt(lx - lw, .5, kz), cam.pt(lx + lw, .5, kz), cam.pt(lx + lw * .8, .06, kz - .02), cam.pt(lx - lw * .8, .06, kz - .02)], '#120A0A')
+            s += poly([cam.pt(lx - lw, .5, kz), cam.pt(lx + lw, .5, kz), cam.pt(lx + lw * .8, .06, kz - .0), cam.pt(lx - lw * .8, .06, kz - .0)], '#1A1012')
             rx_ = lx + (-lw if mirror else lw) * .8
-            p0, p1 = cam.pt(rx_, .45, kz), cam.pt(rx_, .08, kz - .02)
+            p0, p1 = cam.pt(rx_, .45, kz), cam.pt(rx_, .08, kz)
             s += f'<line x1="{p0[0]:.1f}" y1="{p0[1]:.1f}" x2="{p1[0]:.1f}" y2="{p1[1]:.1f}" stroke="{RIM}" stroke-opacity=".35" stroke-width="1"/>'
-            shoe = [cam.pt(lx - lw, .07, kz), cam.pt(lx + lw, .07, kz), cam.pt(lx + lw * .9, 0, kz - .17), cam.pt(lx - lw * .9, 0, kz - .17)]
-            s += poly(shoe, '#060304')
+            shoe = [cam.pt(lx - lw, .07, kz + .01), cam.pt(lx + lw, .07, kz + .01), cam.pt(lx + lw * .95, .035, kz - .08),
+                    cam.pt(lx + lw * .5, .01, kz - .12), cam.pt(lx - lw * .5, .01, kz - .12), cam.pt(lx - lw * .95, .035, kz - .08)]
+            s += poly(shoe, '#0A0608')
+            hs = -1 if mirror else 1                                              # highlight on the lamp side
+            hl = [cam.pt(lx + hs * lw * .85, .06, kz), cam.pt(lx + hs * lw * .8, .03, kz - .08), cam.pt(lx + hs * lw * .3, .015, kz - .115)]
+            s += f'<polyline points="{P(hl)}" fill="none" stroke="#8A6A50" stroke-opacity=".55" stroke-width="1"/>'
             s += blob(cam, rid, lx, kz - .08, .07, .5)
     # table front legs (behind the short front cloth, visible below its hem)
     for lx in (x - a + .06, x + a - .06):
@@ -275,15 +279,16 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         sh_y = gsy - ghp + 50 / 200 * ghp
         for sg in (-1, 1):
             shx = gsx - gw / 2 + (30 if sg < 0 else 66) / 100 * gw
-            el = cam.pt(x + sg * .2, .77, z + d - .04)
+            el = cam.pt(x + sg * .16, .77, z + d - .05)
             hd = cam.pt(x + sg * .07, .77, z - .02)
             s += f'<path d="M{shx:.1f} {sh_y:.1f} L{el[0]:.1f} {el[1]:.1f} L{hd[0]:.1f} {hd[1]:.1f}" fill="none" stroke="#120A0A" stroke-width="{gw*.13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
-            s += f'<path d="M{shx + sg*gw*.06:.1f} {sh_y:.1f} L{el[0] + sg*gw*.06:.1f} {el[1]:.1f}" stroke="{RIM}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>'
+            if sg == -side:                                                   # rim only on the arm facing the lamp
+                s += f'<path d="M{shx + sg*gw*.06:.1f} {sh_y:.1f} L{el[0] + sg*gw*.06:.1f} {el[1]:.1f}" stroke="{RIM}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>'
             s += f'<ellipse cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" rx="{gw*.07:.1f}" ry="{gw*.05:.1f}" fill="#1E120E"/>'
         hx_, hy_ = cam.pt(x + (-.07 if mirror else .07), .77, z - .02)
         s += p3.glass_coupe(hx_, hy_ + 1, cam.scale(x, .76, z) * .9, '#C88A3A' if mirror else '#B8782A')
         s += f'<ellipse cx="{hx_:.1f}" cy="{hy_ - 1:.1f}" rx="{gw*.075:.1f}" ry="{gw*.055:.1f}" fill="#1E120E"/>'
-    gx, gy = cam.pt(x + (.3 if not mirror else -.3) * 0 + .3, .76, z - .14); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
+    gx, gy = cam.pt(x + side * .29, .76, z + .11); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s
 
