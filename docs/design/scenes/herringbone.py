@@ -154,7 +154,7 @@ def gramophone(cam, rid):
     s += f'<path d="M{hx - sc*.18:.1f} {hy - sc*.28:.1f} Q{hx - sc*.1:.1f} {hy - sc*.18:.1f} {hx - sc*.02:.1f} {hy - sc*.05:.1f}" stroke="#FFE2B0" stroke-opacity=".45" stroke-width="1.4" fill="none"/>'
     # record sleeves leaning against the cabinet
     for i, col in enumerate(('#6A1E22', '#1E3A4A', '#6A5428')):
-        q = wall_quad(cam, x + .34 + i * .02, x + .64 + i * .02, z - .24 - i * .02, 0, .3)
+        q = wall_quad(cam, x - .62 - i * .02, x - .34 - i * .02, z - .24 - i * .02, 0, .3)
         s += poly(q, col, 'opacity=".9"')
     return s
 

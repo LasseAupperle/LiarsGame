@@ -95,7 +95,28 @@ def seated_player(cam, rid, key):
 def _neck(x, y, w, h, fill):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
 
-def person_art(kind, rid, rim=RIM, extra=''):
+_ARM_PARTS = {
+    'suit': ['<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>',
+             '<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>',
+             ' M30 50 Q24 72 30 100'],
+    'flapper': ['<path d="M36 50 Q24 62 26 76 L32 76 Q32 64 40 56Z" fill="#0D0809"/>',
+                '<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>',
+                ' M60 46 Q68 70 64 96'],
+}
+
+def person_art(kind, rid, rim=RIM, extra='', arms=True):
+    """arms=False drops the figure's own arms, hands and held glass (for seated figures whose
+    arms are drawn separately, e.g. resting on a table)."""
+    art = _person_art(kind, rid, rim, extra)
+    if not arms and kind in _ARM_PARTS:
+        for part in _ARM_PARTS[kind]:
+            assert part in art, (kind, part)
+            art = art.replace(part, '', 1)
+        art = re.sub(r'<path d="M(66 48 Q78 60 73 72|35 50 Q23 62 25 72)"[^>]*/><ellipse[^>]*/>', '', art, count=1)
+        art = re.sub(r'<!--G-->.*?<!--/G-->', '', art, flags=re.S)
+    return art
+
+def _person_art(kind, rid, rim=RIM, extra=''):
     """Full standing figures in the house style: lit gradient fill, neck, two arms, legs, rim light.
     kinds: 'suit' (man, fedora, drink in right hand, left hand in pocket), 'flapper' (woman, headband,
     coupe), 'doorman' (big, arms folded, flat cap), 'waiter' (tray), 'barman' (waistcoat, for behind a counter)."""
@@ -110,7 +131,7 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'
                 f'<path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="70" cy="70" rx="4.5" ry="3.5" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
                 f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112 M30 50 Q24 72 30 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
-                f'{p3.glass_highball(70, 76, 120, "#B8782A")}{extra}')
+                f'<!--G-->{p3.glass_highball(70, 76, 120, "#B8782A")}<!--/G-->{extra}')
     if kind == 'flapper':
         h2 = f'<path d="M46 34 C38 34 36 26 37 18 C38 9 46 5 52 7 C59 9 61 16 60 24 C58 31 54 35 46 34Z" fill="{F}"/>'
         return (f'<ellipse cx="50" cy="199" rx="24" ry="4" fill="#000" opacity=".6"/>{h2}{_neck(45, 28, 8, 15, F)}'
@@ -122,7 +143,7 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M35 50 Q23 62 25 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><ellipse cx="28" cy="71" rx="4" ry="3.2" fill="#1A100E" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/>'
                 f'<path d="M58 46 Q67 70 63 98 L57 98 Q59 72 54 54Z" fill="#0D0809"/>'
                 f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100 M60 46 Q68 70 64 96" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
-                f'{p3.glass_coupe(27, 76, 120, "#C88A3A")}{extra}')
+                f'<!--G-->{p3.glass_coupe(27, 76, 120, "#C88A3A")}<!--/G-->{extra}')
     if kind == 'doorman':
         # rim light on his LEFT (the side his light comes from); arms folded across the chest
         return (f'<ellipse cx="50" cy="199" rx="34" ry="5" fill="#000" opacity=".6"/>'
@@ -150,12 +171,12 @@ def person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M60 4 C66 10 64 24 60 28 M64 46 L66 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
     raise ValueError(kind)
 
-def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False):
+def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False, arms=True):
     """mirror=True flips the figure so its rim light (and held drink) face the other way."""
     sx, sy = cam.pt(x, y0, z)
     hpx = cam.scale(x, y0, z) * height
     w = hpx * .5
-    art = person_art(kind, rid, rim, extra)
+    art = person_art(kind, rid, rim, extra, arms)
     if mirror:
         art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
     return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'

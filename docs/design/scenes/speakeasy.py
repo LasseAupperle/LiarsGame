@@ -213,7 +213,7 @@ def crate(cam, x0, x1, y0, y1, z, label=''):
 def crates(cam, rid):
     s = blob(cam, rid, -1.5, 3.62, .55, .5)
     s += crate(cam, -1.85, -1.15, 0, .5, 3.4, 'MAPLE SYRUP')
-    s += crate(cam, -1.75, -1.25, .5, .88, 3.48, 'No. 18')
+    s += crate(cam, -1.75, -1.25, .5, .88, 3.48, 'GIN · FRAGILE')
     return s
 
 def barrel_table(cam, rid):

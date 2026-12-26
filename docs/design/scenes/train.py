@@ -215,7 +215,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         cut = cam.pt(x, .76, z - d)[1]
         clip_id = f'{rid}dg{int((x + 9) * 10)}'
         s += f'<clipPath id="{clip_id}"><rect x="0" y="0" width="{W}" height="{cut:.1f}"/></clipPath><g clip-path="url(#{clip_id})">'
-        s += standing(cam, rid, x, zg, guest, 1.8, y0=-.52, mirror=mirror)
+        s += standing(cam, rid, x, zg, guest, 1.8, y0=-.52, mirror=mirror, arms=False)
         s += '</g>'
     # legs first (behind the short cloth), then the cloth
     for lx, lz in ((x - a + .06, z - d + .06), (x + a - .06, z - d + .06)):
@@ -238,6 +238,10 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         fx = x - a + k * 2 * a / 4
         p0, p1 = cam.pt(fx, .72, z - d - .003), cam.pt(fx, hem + .02, z - d - .01)
         s += f'<line x1="{p0[0]:.1f}" y1="{p0[1]:.1f}" x2="{p1[0]:.1f}" y2="{p1[1]:.1f}" stroke="#6A6252" stroke-opacity=".5" stroke-width="1.2"/>'
+    for px_ in (-.25, .25):
+        cx, cy = cam.pt(x + px_, .762, z - .05)
+        sc = cam.scale(x, .76, z)
+        s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.075:.1f}" ry="{sc*.027:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
     if guest:
         # forearms resting on the cloth, hands meeting near the front; a glass held in one hand
         gsx, gsy = cam.pt(x, -.52, zg); ghp = cam.scale(x, -.52, zg) * 1.8; gw = ghp * .5
@@ -249,13 +253,10 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
             s += f'<path d="M{shx:.1f} {sh_y:.1f} L{el[0]:.1f} {el[1]:.1f} L{hd[0]:.1f} {hd[1]:.1f}" fill="none" stroke="#120A0A" stroke-width="{gw*.13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
             s += f'<path d="M{shx + sg*gw*.06:.1f} {sh_y:.1f} L{el[0] + sg*gw*.06:.1f} {el[1]:.1f}" stroke="{RIM}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>'
             s += f'<ellipse cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" rx="{gw*.07:.1f}" ry="{gw*.05:.1f}" fill="#1E120E"/>'
-        hgx, hgy = cam.pt(x + (.07 if not mirror else -.07), .77, z - .02)
-        s += p3.glass_coupe(hgx, hgy + 2, cam.scale(x, .76, z) * .9, '#C88A3A' if mirror else '#B8782A')
-    for px_ in (-.18, .18):
-        cx, cy = cam.pt(x + px_, .762, z - .05)
-        sc = cam.scale(x, .76, z)
-        s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.1:.1f}" ry="{sc*.035:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
-    gx, gy = cam.pt(x + .28, .76, z - .1); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
+        hx_, hy_ = cam.pt(x + (-.07 if mirror else .07), .77, z - .02)
+        s += p3.glass_coupe(hx_, hy_ + 1, cam.scale(x, .76, z) * .9, '#C88A3A' if mirror else '#B8782A')
+        s += f'<ellipse cx="{hx_:.1f}" cy="{hy_ - 1:.1f}" rx="{gw*.075:.1f}" ry="{gw*.055:.1f}" fill="#1E120E"/>'
+    gx, gy = cam.pt(x + (.3 if not mirror else -.3) * 0 + .3, .76, z - .14); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s
 
