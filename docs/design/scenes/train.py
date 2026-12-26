@@ -145,9 +145,11 @@ def luggage_racks(cam, rid, rng):
              (1.0, .58, .22, '#3A2A1A'), (2.4, .66, .28, '#4A3A2A'), (3.4, .4, .18, '#2A2A3A')]
     for x, w, h, col in items:
         zf = z0 + .04
-        front = wall_quad(cam, x, x + w, zf, y + .02, y + .02 + h)
-        top = [cam.pt(x, y + .02 + h, zf), cam.pt(x + w, y + .02 + h, zf), cam.pt(x + w, y + .02 + h, zf + .3), cam.pt(x, y + .02 + h, zf + .3)]
-        s += poly(top, mix(col, '#ffffff', .1)) + poly(front, col)
+        s += box(cam, x, x + w, y + .02, y + .02 + h, zf, zf + .3, col, mix(col, '#000000', .4), mix(col, '#ffffff', .1))
+        xs = x + w if x + w < cam.C[0] else x                                  # lid seam and leather corners on the visible end
+        if (x + w) * x > 0:
+            a, b_ = cam.pt(xs, y + .02 + h * .72, zf), cam.pt(xs, y + .02 + h * .72, zf + .3)
+            s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#000" stroke-opacity=".45" stroke-width="1"/>'
         hx, hy = cam.pt(x + w/2, y + .02 + h * .82, zf - .001)
         s += f'<path d="M{hx - 6:.1f} {hy:.1f} Q{hx:.1f} {hy - 6:.1f} {hx + 6:.1f} {hy:.1f}" stroke="#C9A15A" stroke-width="1.6" fill="none"/>'
         for fx in (.12, .88):

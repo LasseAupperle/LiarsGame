@@ -94,3 +94,7 @@
 - **Cut patterns, never clamp them.** Clamping plank corners to a wall squashes them into fans; clip the polygon.
 - **An opening is a recess:** draw the inner side, back and floor, and put the fire in the middle of the depth.
 - **Figures end in feet and hands.** Give everyone shoes; a hand holds what it carries (palm under a tray, fist round a stem); a hand in a pocket shows cuff, wrist and pocket edge.
+- **Sitting lowers the shoulders.** A seated figure keeps its leg and torso lengths: drop the head and shoulders by the standing hip height minus the seat height.
+- **Big props belong in the scene's own camera** (piano, register, shelves), built from world coordinates; flat side views look pasted on.
+- **Everything on a stand has feet, everything mounted has a mount** (cymbals, drums, candles in cups, scroll joined to its neck).
+- **Shadow and rim must agree:** if shadows fall to the right, the rim is on the left. Derive the shadow from the same drawing so it always matches the pose.

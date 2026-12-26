@@ -111,43 +111,45 @@
     "feet on stage or seated on stool/bench",
     "stage contact shadow",
     "curtain shadow offset the same way",
-    "warm rim light from the spots"
+    "warm rim light from the spots",
+    "shoes",
+    "two jointed arms with hands on the instrument"
    ],
    "items": [
     {
      "name": "bassist",
      "box": [
       555,
-      120,
-      75,
-      180
+      125,
+      90,
+      170
      ]
     },
     {
      "name": "sax",
      "box": [
-      655,
+      660,
       140,
-      75,
+      60,
       160
      ]
     },
     {
      "name": "drummer",
      "box": [
-      820,
+      812,
       160,
-      90,
-      130
+      110,
+      125
      ]
     },
     {
      "name": "pianist",
      "box": [
-      895,
-      165,
-      60,
-      105
+      905,
+      155,
+      85,
+      135
      ]
     }
    ]
@@ -192,19 +194,19 @@
     {
      "name": "sax stool + mic",
      "box": [
-      655,
-      230,
-      85,
-      75
+      660,
+      160,
+      70,
+      150
      ]
     },
     {
      "name": "piano + bench",
      "box": [
-      895,
-      140,
-      200,
-      150
+      905,
+      130,
+      180,
+      160
      ]
     },
     {
@@ -304,10 +306,10 @@
     {
      "name": "candelabra",
      "box": [
-      1020,
-      180,
-      50,
-      50
+      985,
+      165,
+      45,
+      55
      ]
     },
     {

@@ -218,9 +218,16 @@ def barrel_rack(cam, rid):
     return s
 
 def crate(cam, x0, x1, y0, y1, z, label=''):
-    s = poly(wall_quad(cam, x0, x1, z, y0, y1), '#7A5A33')
-    top = [cam.pt(x0, y1, z), cam.pt(x1, y1, z), cam.pt(x1, y1, z + .45), cam.pt(x0, y1, z + .45)]
-    s += poly(top, '#8A6A40')
+    d = .45
+    s = box(cam, x0, x1, y0, y1, z, z + d, '#7A5A33', '#4E381E', '#8A6A40')
+    xs = x1 if x1 < cam.C[0] else x0                                          # the end that faces the middle of the room
+    for i in range(1, 4):
+        a, b_ = cam.pt(xs, y0 + (y1 - y0) * i / 4, z), cam.pt(xs, y0 + (y1 - y0) * i / 4, z + d)
+        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#2A1C0C" stroke-width="1"/>'
+    s += f'<polygon points="{P(side_quad(cam, xs, z, z + d, y0, y1))}" fill="none" stroke="#2E2010" stroke-width="2" stroke-linejoin="round"/>'
+    for i in range(1, 3):                                                     # boards of the lid
+        a, b_ = cam.pt(x0, y1, z + d * i / 3), cam.pt(x1, y1, z + d * i / 3)
+        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#5A4224" stroke-width="1"/>'
     for i in range(1, 4):
         yy = y0 + (y1 - y0) * i / 4
         a = cam.pt(x0, yy, z); b_ = cam.pt(x1, yy, z)

@@ -5,6 +5,7 @@ import os, sys, re, importlib
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE, 'lib')); sys.path.insert(0, BASE)
 from scene import *  # noqa
+import jazzband
 
 def jazz(src):
     s = open(src).read()
@@ -65,12 +66,24 @@ def jazz(src):
                     + f'<polyline points="{P([n0, n1])}" fill="none" stroke="#8A5A34" stroke-opacity=".6" stroke-width="1"/>')
     first_bar = re.search(r'<svg x="865\.8"', fr).start()
     fr = fr[:first_bar] + bar_gap(cam, 'r9', 3.95, 3.55, 1.11, .24, 3.0) + fr[first_bar:]
-    for old, kind, n in (('M58 6 C66 10 64 26 58 30', 'suit', 1), ('M60 4 C66 10 64 24 60 28', 'bare', 1)):   # bassist; sax
-        assert fr.count(f'<path d="{old}" stroke="#E8B070"') == n, (old, fr.count(f'<path d="{old}" stroke="#E8B070"'))
-        fr = fr.replace(f'<path d="{old}" stroke="#E8B070"', f'<path d="{HEAD_RIM[kind]}" stroke="#E8B070"')
-    drum = '<path d="M60 32 C66 38 64 52 60 56" stroke="#E8B070"'              # drummer: the same head, 28 lower
-    assert fr.count(drum) == 1
-    fr = fr.replace(drum, '<path transform="translate(0 28)" d="M60.9 10.75 C62.25 14 63 18 62 22 C61 26 59.25 28.75 56.6 30.4" stroke="#E8B070"')
+    # J4-J7 band, instruments, piano, bar shelves and register come from lib/jazzband.py
+    shadows, players = jazzband.band(cam, 'r9')
+    a, b = '<g opacity="0.5" filter="url(#r9softsh)">', '<polygon points="-168.3,255.2 1148.3,255.2'                       # their shadows on the curtain
+    fr = between(a, b, shadows)
+    a, b = '<polygon points="298.9,229.1', '<rect x="418" y="119" width="2.4"'                                        # contact shadows + four figures, up to the microphone
+    fr = between(a, b, players)
+    a, b = '<circle cx="743" cy="142" r="49" fill="url(#r9candle)"/>', '<polygon points="-168.3,287.1 1148.3,287.1'       # old candelabra
+    fr = between(a, b, '')
+    a, b = '<polygon points="1046.7,278.7 875.8,161.2', '<polygon points="1008.6,274.8'                               # shelves; the mirror's streaks go behind the bottles
+    fr = between(a, b, '')
+    a = '<circle cx="882.1" cy="69.8" r="43.0" fill="url(#r9neonglow)"/>'
+    assert fr.count(a) == 1
+    fr = fr.replace(a, jazzband.bar_shelves(cam, 'r9') + a)
+    i = fr.index('<g><path d="M796.2 195.3'); e = fr.index('</g>', i) + 4
+    fr = fr[:i] + fr[e:]
+    a = '<ellipse cx="906.8" cy="290.8"'                                      # first glass on the counter: they stand in front of the register
+    assert fr.count(a) == 1
+    fr = fr.replace(a, jazzband.cash_register(cam, 'r9') + a)
     html, _ = board_html([fr], 'Jazz club')
     return html
 
