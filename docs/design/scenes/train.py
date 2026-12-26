@@ -209,17 +209,44 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
     a, d = .34, .28
     s = blob(cam, rid, x, z, .55, .55)
     zg = z + .48
+    cz = zg + .08                                                             # chair back plane
+    LEG, SEAT = '#24140A', .46
     if guest:
-        s += dining_chair(cam, rid, x, zg + .08)
-        # seated guest: the standing figure lowered so the head is at sitting height, clipped at the table top
+        # chair: back legs, back panel, seat, (front legs come later, nearer than the table's back legs)
+        s += blob(cam, rid, x, cz - .2, .32, .45)
+        for lx in (x - .21, x + .21):
+            s += p3.pole(cam, lx, cz - .02, .016, 0, SEAT, LEG)
+        s += dining_chair(cam, rid, x, cz)
+        seat = [cam.pt(x - .24, SEAT, cz), cam.pt(x + .24, SEAT, cz), cam.pt(x + .24, SEAT, cz - .44), cam.pt(x - .24, SEAT, cz - .44)]
+        s += poly(seat, f'url(#{rid}velvet)')
+        s += poly([cam.pt(x - .24, SEAT, cz - .44), cam.pt(x + .24, SEAT, cz - .44), cam.pt(x + .24, SEAT - .06, cz - .44), cam.pt(x - .24, SEAT - .06, cz - .44)], '#3A1418')
+        # seated guest: the figure lowered so the hips sit on the seat, clipped at the table top
         cut = cam.pt(x, .76, z - d)[1]
         clip_id = f'{rid}dg{int((x + 9) * 10)}'
         s += f'<clipPath id="{clip_id}"><rect x="0" y="0" width="{W}" height="{cut:.1f}"/></clipPath><g clip-path="url(#{clip_id})">'
         s += standing(cam, rid, x, zg, guest, 1.8, y0=-.52, mirror=mirror, arms=False)
         s += '</g>'
-    # legs first (behind the short cloth), then the cloth
-    for lx, lz in ((x - a + .06, z - d + .06), (x + a - .06, z - d + .06)):
-        s += p3.pole(cam, lx, lz, .018, 0, .52, '#2A170C')
+    # table back legs
+    for lx in (x - a + .06, x + a - .06):
+        s += p3.pole(cam, lx, z + d - .06, .018, 0, .76, '#2A170C')
+    if guest:
+        # chair front legs
+        for lx in (x - .21, x + .21):
+            s += p3.pole(cam, lx, cz - .42, .016, 0, SEAT - .06, LEG)
+        # lower legs + shoes under the table (thighs and knees are hidden by the cloth)
+        kz = z + .04
+        lw = .045 if guest == 'flapper' else .055
+        for lx in (x - .09, x + .09):
+            s += poly([cam.pt(lx - lw, .5, kz), cam.pt(lx + lw, .5, kz), cam.pt(lx + lw * .8, .06, kz - .02), cam.pt(lx - lw * .8, .06, kz - .02)], '#120A0A')
+            rx_ = lx + (-lw if mirror else lw) * .8
+            p0, p1 = cam.pt(rx_, .45, kz), cam.pt(rx_, .08, kz - .02)
+            s += f'<line x1="{p0[0]:.1f}" y1="{p0[1]:.1f}" x2="{p1[0]:.1f}" y2="{p1[1]:.1f}" stroke="{RIM}" stroke-opacity=".35" stroke-width="1"/>'
+            shoe = [cam.pt(lx - lw, .07, kz), cam.pt(lx + lw, .07, kz), cam.pt(lx + lw * .9, 0, kz - .17), cam.pt(lx - lw * .9, 0, kz - .17)]
+            s += poly(shoe, '#060304')
+            s += blob(cam, rid, lx, kz - .08, .07, .5)
+    # table front legs (behind the short front cloth, visible below its hem)
+    for lx in (x - a + .06, x + a - .06):
+        s += p3.pole(cam, lx, z - d + .06, .018, 0, .52, '#2A170C')
     top = [cam.pt(x - a, .76, z - d), cam.pt(x + a, .76, z - d), cam.pt(x + a, .76, z + d), cam.pt(x - a, .76, z + d)]
     s += poly(top, '#9C9482')
     hem = .5
