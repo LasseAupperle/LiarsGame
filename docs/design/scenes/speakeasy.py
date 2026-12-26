@@ -53,20 +53,32 @@ def bar_side_wall(cam, rid, rng):
     while y < 4.4:
         z = -1 - (bw / 2 if row % 2 else 0)
         while z < WALLZ:
-            out.append(poly(side_quad(cam, xw + .001, z + .014, z + bw - .014, y + .014, y + bh - .014), jitter('#5A281E', rng, .5)))
+            c = jitter('#5A281E', rng, .5)
+            z1_ = min(z + bw - .014, WALLZ)                                   # the last brick is cut at the corner
+            if z1_ - z > .03:
+                out.append(poly(side_quad(cam, xw + .001, z + .014, z1_, y + .014, y + bh - .014), c))
             z += bw
         y += bh; row += 1
     out.append(poly(side_quad(cam, xw + .002, -1, WALLZ, 0, 4.4), f'url(#{rid}sidewall)'))
-    # shelves
+    # the corner itself: both walls darken into it
+    for k, op in ((.28, .16), (.14, .2), (.05, .3)):
+        out.append(poly(side_quad(cam, xw + .003, WALLZ - k, WALLZ, 0, 4.4), '#000', f'opacity="{op}"'))
+        out.append(poly(wall_quad(cam, xw, xw + k, WALLZ - .003, 0, 4.4), '#000', f'opacity="{op}"'))
+    # shelves: boards standing out from the wall on iron brackets, stock in front of its own shadow
+    DEP, TH = .15, .035
     for sy in (1.4, 1.85):
-        out.append(poly(side_quad(cam, xw + .03, BAR['z0'] + .2, BAR['z1'] - .1, sy - .03, sy + .01), '#4A2E18'))
+        sz0, sz1 = BAR['z0'] + .2, BAR['z1'] - .06
+        out.append(poly(side_quad(cam, xw + .004, sz0, sz1 + .04, sy - .17, sy - TH), '#000', f'opacity=".42" filter="url(#{rid}blur2)"'))
+        out.append(poly([cam.pt(xw, sy, sz0), cam.pt(xw + DEP, sy, sz0), cam.pt(xw + DEP, sy, sz1), cam.pt(xw, sy, sz1)], '#3C2413'))
+        items = []
         z = BAR['z0'] + .3
         while z < BAR['z1'] - .2:
-            bx, by = cam.pt(xw + .08, sy + .01, z)
-            sc = cam.scale(xw + .08, sy, z)
+            bx, by = cam.pt(xw + .075, sy, z)
+            sc = cam.scale(xw + .075, sy, z)
+            items.append(f'<ellipse cx="{bx + sc*.02:.1f}" cy="{by:.1f}" rx="{sc*.07:.1f}" ry="{sc*.022:.1f}" fill="#000" opacity=".45"/>')
             if rng.random() < .3:   # stoneware jug with handle
                 w, h = sc * .16, sc * .2
-                out.append(f'<path d="M{bx - w*.5:.1f} {by:.1f} Q{bx - w*.55:.1f} {by - h*.7:.1f} {bx - w*.2:.1f} {by - h*.8:.1f} L{bx - w*.12:.1f} {by - h:.1f} L{bx + w*.12:.1f} {by - h:.1f} L{bx + w*.2:.1f} {by - h*.8:.1f} Q{bx + w*.55:.1f} {by - h*.7:.1f} {bx + w*.5:.1f} {by:.1f}Z" fill="#B8A88A"/>'
+                items.append(f'<path d="M{bx - w*.5:.1f} {by:.1f} Q{bx - w*.55:.1f} {by - h*.7:.1f} {bx - w*.2:.1f} {by - h*.8:.1f} L{bx - w*.12:.1f} {by - h:.1f} L{bx + w*.12:.1f} {by - h:.1f} L{bx + w*.2:.1f} {by - h*.8:.1f} Q{bx + w*.55:.1f} {by - h*.7:.1f} {bx + w*.5:.1f} {by:.1f}Z" fill="#B8A88A"/>'
                            f'<path d="M{bx - w*.5:.1f} {by - h*.35:.1f} L{bx + w*.5:.1f} {by - h*.35:.1f} L{bx + w*.5:.1f} {by:.1f} L{bx - w*.5:.1f} {by:.1f}Z" fill="#6A4A2A"/>'
                            f'<path d="M{bx + w*.18:.1f} {by - h*.85:.1f} Q{bx + w*.7:.1f} {by - h*.8:.1f} {bx + w*.45:.1f} {by - h*.45:.1f}" stroke="#8A7A60" stroke-width="{max(1, sc*.015):.1f}" fill="none"/>'
                            f'<text x="{bx:.1f}" y="{by - h*.48:.1f}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="{h*.18:.1f}" fill="#3A2A1A">XXX</text>')
@@ -74,10 +86,20 @@ def bar_side_wall(cam, rid, rng):
             else:
                 h = sc * (.22 + rng.random() * .1); w = sc * .07
                 col = rng.choice(['#5A3A12', '#2E4A2A', '#7A4A1A', '#3A2A1A', '#6A5A2A', '#7A3A1A'])
-                out.append(f'<path d="M{bx-w*.18:.1f} {by-h:.1f} L{bx+w*.18:.1f} {by-h:.1f} L{bx+w*.18:.1f} {by-h*.62:.1f} Q{bx+w*.5:.1f} {by-h*.55:.1f} {bx+w*.5:.1f} {by-h*.45:.1f} L{bx+w*.5:.1f} {by:.1f} L{bx-w*.5:.1f} {by:.1f} L{bx-w*.5:.1f} {by-h*.45:.1f} Q{bx-w*.5:.1f} {by-h*.55:.1f} {bx-w*.18:.1f} {by-h*.62:.1f}Z" fill="{col}"/>'
+                items.append(f'<path d="M{bx-w*.18:.1f} {by-h:.1f} L{bx+w*.18:.1f} {by-h:.1f} L{bx+w*.18:.1f} {by-h*.62:.1f} Q{bx+w*.5:.1f} {by-h*.55:.1f} {bx+w*.5:.1f} {by-h*.45:.1f} L{bx+w*.5:.1f} {by:.1f} L{bx-w*.5:.1f} {by:.1f} L{bx-w*.5:.1f} {by-h*.45:.1f} Q{bx-w*.5:.1f} {by-h*.55:.1f} {bx-w*.18:.1f} {by-h*.62:.1f}Z" fill="{col}"/>'
                            f'<rect x="{bx-w*.4:.1f}" y="{by-h*.4:.1f}" width="{w*.15:.1f}" height="{h*.3:.1f}" fill="#fff" opacity=".25"/>'
                            f'<rect x="{bx-w*.35:.1f}" y="{by-h*.3:.1f}" width="{w*.7:.1f}" height="{h*.18:.1f}" fill="#E8DCC4" opacity=".55"/>')
                 z += .15 + rng.random() * .05
+        # far to near, each with a contact shadow on the board
+        pairs = [items[k] + items[k + 1] for k in range(0, len(items), 2)]
+        for art in reversed(pairs):
+            out.append(art)
+        out.append(poly(side_quad(cam, xw + DEP, sz0, sz1, sy - TH, sy), '#5E3A1E'))
+        a_, b_ = cam.pt(xw + DEP, sy, sz0), cam.pt(xw + DEP, sy, sz1)
+        out.append(f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C08A50" stroke-opacity=".55" stroke-width="1.1"/>')
+        for zb in (.75, 1.45, 2.15, 2.8):                                     # iron brackets
+            t0, t1, t2 = cam.pt(xw + .005, sy - TH, zb), cam.pt(xw + DEP - .02, sy - TH, zb), cam.pt(xw + .005, sy - .19, zb)
+            out.append(f'<path d="M{t2[0]:.1f} {t2[1]:.1f} L{t0[0]:.1f} {t0[1]:.1f} L{t1[0]:.1f} {t1[1]:.1f} Q{t0[0] + 1:.1f} {t0[1] + 2:.1f} {t2[0]:.1f} {t2[1]:.1f}Z" fill="#17110E" stroke="#17110E" stroke-width="1.6" stroke-linejoin="round"/>')
     gx, gy = cam.pt(*BAR_GLOW)
     out.append(f'<circle cx="{gx:.1f}" cy="{gy:.1f}" r="{cam.scale(*BAR_GLOW) * 1.3:.1f}" fill="url(#{rid}warmwall)"/>')
     return ''.join(out)
@@ -221,14 +243,9 @@ def crates(cam, rid):
 def barrel_table(cam, rid):
     x, z = BTABLE
     s = blob(cam, rid, x, z, .45, .6)
-    s += p3.cylinder(cam, x, z, .3, 0, .95, '#5A3519', '#3A2412', n=40)
-    for yy in (.18, .76):
-        arc = [cam.pt(x + .3 * math.cos(math.pi + math.pi * k / 24), yy, z + .3 * math.sin(math.pi + math.pi * k / 24)) for k in range(25)]
-        s += f'<polyline points="{P(arc)}" fill="none" stroke="#2A2420" stroke-width="{max(2, cam.scale(x, yy, z) * .03):.1f}"/>'
-    for k in range(1, 8):
-        t = math.pi + math.pi * k / 8
-        a = cam.pt(x + .3 * math.cos(t), 0, z + .3 * math.sin(t)); b_ = cam.pt(x + .3 * math.cos(t), .95, z + .3 * math.sin(t))
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#2E1A0B" stroke-width="1"/>'
+    s += p3.barrel(cam, rid, x, z, .27, .95)
+    lip = p3.front_arc(cam, x, z, .285, 28)                                   # shadow the table top throws on the staves
+    s += poly(p3.proj(cam, lip, .95) + p3.proj(cam, lip, .87)[::-1], '#000', 'opacity=".4"')
     s += p3.cylinder(cam, x, z, .42, .95, 1.0, '#3A2412', '#5A3A22', n=48)
     s += f'<polygon points="{P(p3.proj(cam, p3.ring(cam, x, z, .41, 0, 48), 1.001))}" fill="none" stroke="#2A1A0C" stroke-width="1"/>'
     return s
@@ -255,6 +272,8 @@ def bar(cam, rid, rng):
     xb, xf, z0, z1, hgt = BAR['back'], BAR['front'], BAR['z0'], BAR['z1'], BAR['h']
     s = ''
     body, arms = barman(cam, rid, -3.78, 1.75, hgt + .05)
+    # the gap he stands in, between wall and counter: it drops into the dark
+    s += bar_gap(cam, rid, BAR['wall'], xb, hgt + .06, z0 - .06, z1)
     s += body
     s += poly([cam.pt(xb, hgt, z0), cam.pt(xf, hgt, z0), cam.pt(xf, hgt, z1), cam.pt(xb, hgt, z1)], '#3A1E10')
     s += poly(side_quad(cam, xf, z0, z1, 0, hgt), '#3A2210')
@@ -271,7 +290,8 @@ def bar(cam, rid, rng):
     ox, th = .06, .06
     s += poly([cam.pt(xf + ox, hgt, z0 - ox), cam.pt(xf + ox, hgt, z1), cam.pt(xf + ox, hgt + th, z1), cam.pt(xf + ox, hgt + th, z0 - ox)], '#5A3018')
     s += poly([cam.pt(xb - .4, hgt, z0 - ox), cam.pt(xf + ox, hgt, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xb - .4, hgt + th, z0 - ox)], '#6A3A1E')
-    s += poly([cam.pt(xb - .4, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z1), cam.pt(xb - .4, hgt + th, z1)], '#4A2614')
+    s += poly([cam.pt(xb, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z1), cam.pt(xb, hgt + th, z1)], '#4A2614')
+    s += f'<polyline points="{P([cam.pt(xb, hgt + th, z0 - ox), cam.pt(xb, hgt + th, z1)])}" fill="none" stroke="#8A5A34" stroke-opacity=".6" stroke-width="1"/>'
     s += f'<polyline points="{P([cam.pt(xb - .4, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z0 - ox), cam.pt(xf + ox, hgt + th, z1)])}" fill="none" stroke="#FFD9A0" stroke-opacity=".25" stroke-width="1.4"/>'
     s += cast(cam, rid, -3.78, 1.75, 1.82, .5, (-3.98, 2.0, 1.7), .38, y0=hgt + th, maxlen=.62)
     s += arms

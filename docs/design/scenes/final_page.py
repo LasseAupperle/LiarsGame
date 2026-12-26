@@ -49,6 +49,25 @@ def jazz(src):
     i = fr.index(you, fr.index('<svg class="scene"'))                         # the figure in the scene, not the sidebar avatar
     assert you not in fr[i + 1:]
     fr = fr[:i] + you.replace(' Z"', '"') + fr[i + len(you):]
+    # S10/S11 the barman and every head rim follow the library too
+    bar = [m for m in re.finditer(r'<svg x="865\.8"[^>]*viewBox="0 0 100 200"[^>]*>', fr)]
+    assert len(bar) == 2
+    for m, art in reversed(list(zip(bar, barman_art('r9', 85)))):
+        fr = fr[:m.end()] + art + fr[fr.index('</svg>', m.end()):]
+    # ... and he stands in a gap behind the counter instead of being cut by it
+    top = '<polygon points="931.4,347.6 1073.1,347.6 863.9,185.6 773.0,185.6" fill="#3A1E10" />'
+    assert fr.count(top) == 1
+    n0, n1 = cam.pt(3.55, 1.11, .24), cam.pt(3.55, 1.11, 3.0)
+    fr = fr.replace(top, poly([(931.4, 347.6), n0, n1, (773.0, 185.6)], '#3A1E10')
+                    + f'<polyline points="{P([n0, n1])}" fill="none" stroke="#8A5A34" stroke-opacity=".6" stroke-width="1"/>')
+    first_bar = re.search(r'<svg x="865\.8"', fr).start()
+    fr = fr[:first_bar] + bar_gap(cam, 'r9', 3.95, 3.55, 1.11, .24, 3.0) + fr[first_bar:]
+    for old, kind, n in (('M58 6 C66 10 64 26 58 30', 'suit', 1), ('M60 4 C66 10 64 24 60 28', 'bare', 2)):   # bassist; sax, waiter
+        assert fr.count(f'<path d="{old}" stroke="#E8B070"') == n, (old, fr.count(f'<path d="{old}" stroke="#E8B070"'))
+        fr = fr.replace(f'<path d="{old}" stroke="#E8B070"', f'<path d="{HEAD_RIM[kind]}" stroke="#E8B070"')
+    drum = '<path d="M60 32 C66 38 64 52 60 56" stroke="#E8B070"'              # drummer: the same head, 28 lower
+    assert fr.count(drum) == 1
+    fr = fr.replace(drum, '<path transform="translate(0 28)" d="M60.9 10.75 C62.25 14 63 18 62 22 C61 26 59.25 28.75 56.6 30.4" stroke="#E8B070"')
     html, _ = board_html([fr], 'Jazz club')
     return html
 

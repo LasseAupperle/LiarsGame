@@ -189,17 +189,6 @@ def floor(cam, rid, rng):
 # ------------------------------------------------------------------ dining tables
 SIT = -.42                                   # a standing figure lowered by this much sits on the .46 m seat
 
-def _limb(pts, ws):
-    """Tapered limb through pts (screen) with widths ws: list of svg shape bodies (fill added by the caller)."""
-    out = []
-    for (p, q, w0, w1) in zip(pts, pts[1:], ws, ws[1:]):
-        L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1
-        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
-        out.append(f'<polygon points="{p[0]+nx*w0/2:.2f},{p[1]+ny*w0/2:.2f} {q[0]+nx*w1/2:.2f},{q[1]+ny*w1/2:.2f} {q[0]-nx*w1/2:.2f},{q[1]-ny*w1/2:.2f} {p[0]-nx*w0/2:.2f},{p[1]-ny*w0/2:.2f}"')
-    for p, w in zip(pts[:-1], ws):
-        out.append(f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{w/2:.2f}"')
-    return out
-
 def diner_arms(cam, rid, x, z, zg, d, guest, hs):
     """Two jointed arms: shoulder -> elbow at the table's far edge -> wrist on the cloth, then cuff and hand.
     hs: side (-1/1) of the hand that holds the glass, the side of the table lamp."""
@@ -216,7 +205,7 @@ def diner_arms(cam, rid, x, z, zg, d, guest, hs):
         el = cam.pt(x + sg * .2, .775, z + d - .06)
         holds = sg == hs
         wr = cam.pt(x + sg * .13, .795, z - .035) if holds else cam.pt(x + sg * .1, .775, z + .03)
-        shapes = _limb([sh, el, wr], [wsh * u, wel * u, wwr * u])
+        shapes = limb([sh, el, wr], [wsh * u, wel * u, wwr * u])
         s += f'<defs><linearGradient id="{g}{sg}" gradientUnits="userSpaceOnUse" x1="0" y1="{sh[1]:.1f}" x2="0" y2="{wr[1]:.1f}"><stop offset="0" stop-color="#33211C"/><stop offset="1" stop-color="#1A0F0E"/></linearGradient></defs>'
         # soft contact shadow of the forearm on the cloth
         for k_ in (1.0, 1.5, 2.0):

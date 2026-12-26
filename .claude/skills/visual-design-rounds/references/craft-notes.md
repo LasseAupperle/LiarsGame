@@ -86,3 +86,7 @@
 - **Props follow curved edges:** compute the middle of the rail at that x instead of reusing the straight part's depth.
 - **One outline is one path.** Two strokes that meet (shoulder curve + side line) will step apart by a pixel.
 - **Repeated windows share one sky** through a clip path; vary the reflections per pane.
+- **Rim light lies on the edge it lights:** reuse a piece of the outline path itself, never a separate arc beside the head.
+- **Round things off-centre:** the visible half of a cylinder runs between its two silhouette edges *as seen from the camera*, not simply its front half. Otherwise hoops and planks stick out past the body.
+- **Stock needs a visible shelf** with depth, brackets and contact shadows; walls built from bricks are cut exactly at the corner.
+- **Someone behind a counter needs a gap to stand in.** If the counter runs up to the wall it slices through the body.

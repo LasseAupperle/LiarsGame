@@ -8,9 +8,38 @@ def ring(cam, x, z, r, y, n=40):
 def proj(cam, pts, y):
     return [cam.pt(px, y, pz) for px, pz in pts]
 
+def front_arc(cam, x, z, r, n=40):
+    """Points of the circle between its two silhouette edges as seen from the camera, left to right."""
+    dx, dz = cam.C[0] - x, cam.C[2] - z
+    mid = math.atan2(dz, dx) % (2 * math.pi)
+    half = math.acos(min(1, r / math.hypot(dx, dz)))
+    return [(x + r * math.cos(mid - half + 2 * half * i / n), z + r * math.sin(mid - half + 2 * half * i / n)) for i in range(n + 1)]
+
+def barrel(cam, rid, x, z, r, h, hoops=(.05, .2, .72, .87), bulge=.16, staves=11):
+    """Standing oak barrel: bulging staves, shaded round, iron hoops that follow the belly."""
+    rad = lambda t: r * (1 + bulge * (1 - (2 * t - 1) ** 2))                  # radius at height fraction t
+    lv = [i / 14 for i in range(15)]
+    arcs = [proj(cam, front_arc(cam, x, z, rad(t), 28), t * h) for t in lv]
+    outline = arcs[0] + [a[-1] for a in arcs[1:]] + arcs[-1][::-1] + [a[0] for a in arcs[-2:0:-1]]
+    x0, x1 = min(p[0] for p in outline), max(p[0] for p in outline)
+    g = f'{rid}brl'
+    s = (f'<defs><linearGradient id="{g}" gradientUnits="userSpaceOnUse" x1="{x0:.1f}" y1="0" x2="{x1:.1f}" y2="0"><stop offset="0" stop-color="#2E1A0C"/><stop offset=".32" stop-color="#6E4524"/>'
+         f'<stop offset=".5" stop-color="#7A4E2A"/><stop offset="1" stop-color="#22120A"/></linearGradient>'
+         f'<linearGradient id="{g}h" gradientUnits="userSpaceOnUse" x1="{x0:.1f}" y1="0" x2="{x1:.1f}" y2="0"><stop offset="0" stop-color="#14100E"/><stop offset=".4" stop-color="#5A524A"/><stop offset="1" stop-color="#120E0C"/></linearGradient></defs>')
+    s += poly(outline, f'url(#{g})')
+    for k in range(1, staves):                                                # stave joints run along the belly
+        i = round(28 * (.5 - .5 * math.cos(math.pi * k / staves)))
+        s += f'<polyline points="{P([a[i] for a in arcs])}" fill="none" stroke="#1E1008" stroke-opacity=".75" stroke-width="1"/>'
+    for t in hoops:
+        t1 = t + .055
+        lo = proj(cam, front_arc(cam, x, z, rad(t) * 1.012, 28), t * h); hi = proj(cam, front_arc(cam, x, z, rad(t1) * 1.012, 28), t1 * h)
+        s += poly(lo + hi[::-1], f'url(#{g}h)')
+        s += f'<polyline points="{P(hi)}" fill="none" stroke="#D8C8A8" stroke-opacity=".2" stroke-width=".8"/>'
+    return s
+
 def cylinder(cam, x, z, r, y0, y1, side, top, n=40, stroke=''):
     """Side band (front half, ordered) + top disc."""
-    arc = [(x + r * math.cos(math.pi + math.pi * i / n), z + r * math.sin(math.pi + math.pi * i / n)) for i in range(n + 1)]
+    arc = front_arc(cam, x, z, r, n)
     band = proj(cam, arc, y1) + proj(cam, arc[::-1], y0)
     s = poly(band, side, stroke)
     s += poly(proj(cam, ring(cam, x, z, r, 0, n * 2), y1), top, stroke)

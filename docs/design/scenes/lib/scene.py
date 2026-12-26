@@ -55,7 +55,7 @@ def fig_lit(rid, color, hatname, x, y, size, ext=124):
             f'<rect x="10" y="123.8" width="100" height="{ext - 123.8:.2f}" fill="url(#{rid}figlow)"/>'
             f'<path d="M10 {ext:.2f} L10 124 {bust} L110 {ext:.2f}" fill="none" stroke="{color}" stroke-width="2.5"/>'
             f'<rect x="51" y="62" width="18" height="22" fill="#0E0809"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="url(#{rid}facelit)" stroke="{color}" stroke-width="2.5"/>'
-            f'<path d="M44 33 Q60 24 76 33" stroke="#FFE2A8" stroke-opacity=".28" stroke-width="2" fill="none"/>'
+            f''
             f'<path d="M23 95 Q34 86 49 84" stroke="#FFE2A8" stroke-opacity=".16" stroke-width="2" fill="none" stroke-linecap="round"/>')
     return (f'<svg x="{x:.2f}" y="{y:.2f}" width="{size:.2f}" height="{size:.2f}" viewBox="0 0 120 120" overflow="visible">'
             f'{body}{hat(hatname, color)}</svg>')
@@ -91,6 +91,43 @@ def seated_player(cam, rid, key):
     return out
 
 # ---------------------------------------------------------------- standing people (100 x 200 box, feet at y=200)
+# Rim light lies ON the edge of the head: these are pieces of the head outlines themselves.
+HEAD_RIM = {
+    'suit': 'M59.25 12.75 C60.75 16 61 20 60 24 C59 28 57.25 30.75 54.6 32.4',        # hat covers the top
+    'flapper': 'M59 13.25 C60.25 16.25 60.5 20 60 24 C59 27.5 57.5 30.25 55.25 32',
+    'bare': 'M53 4 C61 6 63 14 62 22 C61 26 59.25 28.75 56.6 30.4',
+    'doorman': 'M38.34 28.6 C33.75 26 32.25 20 33 14',                                # lit from his other side
+}
+
+def limb(pts, ws):
+    """Tapered limb through pts (screen) with widths ws: list of svg shape bodies (fill added by the caller)."""
+    out = []
+    for (p, q, w0, w1) in zip(pts, pts[1:], ws, ws[1:]):
+        L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1
+        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+        out.append(f'<polygon points="{p[0]+nx*w0/2:.2f},{p[1]+ny*w0/2:.2f} {q[0]+nx*w1/2:.2f},{q[1]+ny*w1/2:.2f} {q[0]-nx*w1/2:.2f},{q[1]-ny*w1/2:.2f} {p[0]-nx*w0/2:.2f},{p[1]-ny*w0/2:.2f}"')
+    for p, w in zip(pts[:-1], ws):
+        out.append(f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{w/2:.2f}"')
+    return out
+
+def arm(pts, ws, fill, lit=None, rim=RIM, rim_op=.6, outline='#050203', seam=False):
+    """Jointed arm: tapered pieces with one dark edge, no ring at the shoulder.
+    lit: +1/-1 puts the rim on the outer edge to the right/left of the upper arm.
+    seam=True keeps the edge around the shoulder (a shirt sleeve coming out of a waistcoat)."""
+    parts = limb(pts, ws)
+    s = ''.join(q + f' fill="{outline}" stroke="{outline}" stroke-width="1.5" stroke-linejoin="round"/>' for q in parts)
+    s += ''.join(q + f' fill="{fill}"/>' for q in parts)
+    if not seam:
+        s += f'<circle cx="{pts[0][0]}" cy="{pts[0][1]}" r="{ws[0]/2 + .8:.2f}" fill="{fill}"/>'
+    if lit:
+        (ax, ay), (bx, by) = pts[0], pts[1]
+        L = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / L, (bx - ax) / L
+        if nx * lit < 0:
+            nx, ny = -nx, -ny
+        s += (f'<path d="M{ax + nx*ws[0]*.45:.2f} {ay + ny*ws[0]*.45:.2f} L{bx + nx*ws[1]*.45:.2f} {by + ny*ws[1]*.45:.2f}" stroke="{rim}" '
+              f'stroke-width="1.5" stroke-opacity="{rim_op}" fill="none" stroke-linecap="round"/>')
+    return s
+
 def _neck(x, y, w, h, fill):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
 
@@ -128,7 +165,7 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<!--A--><path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
-                f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'<path d="{HEAD_RIM['suit']} M64 46 L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'<!--G-->{p3.glass_highball(70, 76, 120, "#B8782A")}<!--/G-->'
                 f'<!--H--><path d="M65.5 66 Q70 63.5 74.5 66 L74.5 72 Q70 74 65.5 72Z" fill="#1A100E"/><path d="M74.5 66 L74.5 72" stroke="{rim}" stroke-width="1" stroke-opacity=".6"/><!--/H-->{extra}')
     if kind == 'flapper':
@@ -141,7 +178,7 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<!--A--><path d="M57 50 Q69 62 67 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
-                f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
+                f'<path d="{HEAD_RIM['flapper']} M60 44 L62 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'<!--G-->{p3.glass_coupe(64, 76, 120, "#C88A3A")}<!--/G-->'
                 f'<!--H--><ellipse cx="64" cy="72.5" rx="3.6" ry="2.6" fill="#1A100E"/><path d="M67.4 71.5 Q67.8 73 67.2 74.2" stroke="{rim}" stroke-width="1" stroke-opacity=".6" fill="none"/><!--/H-->{extra}')
     if kind == 'doorman':
@@ -151,13 +188,14 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M30 8 Q31 -4 48 -5 Q62 -5 66 4 L80 8 Q70 13 56 11 L30 11Z" fill="#1A1210"/><path d="M66 5 L80 8" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/>'
                 f'<path d="M20 44 Q48 32 78 44 L82 120 L76 124 L72 198 L56 198 L52 130 L46 130 L42 198 L26 198 L22 124 L16 120Z" fill="{F}"/>'
                 f'<path d="M42 44 L48 58 L54 44Z" fill="#D8CFC0" opacity=".55"/>'
-                f'<path d="M21 48 Q14 60 18 76" stroke="#120A0A" stroke-width="12" fill="none" stroke-linecap="round"/>'
-                f'<path d="M77 48 Q84 60 80 76" stroke="#120A0A" stroke-width="12" fill="none" stroke-linecap="round"/>'
-                f'<path d="M18 76 Q46 88 74 70" stroke="#1C1210" stroke-width="10" fill="none" stroke-linecap="round"/>'
-                f'<path d="M80 76 Q52 90 26 72" stroke="#221614" stroke-width="10" fill="none" stroke-linecap="round"/>'
-                f'<ellipse cx="73" cy="70" rx="5" ry="4" fill="#221614"/><ellipse cx="27" cy="72" rx="5" ry="4" fill="#221614"/>'
-                f'<path d="M15 50 Q8 62 12 78 M22 70 Q46 80 70 64" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
-                f'<path d="M36 4 C28 10 30 24 38 30 M20 46 L16 118" stroke="{rim}" stroke-width="1.8" fill="none" opacity=".75"/>{extra}')
+                # folded arms: his right arm goes under, the left one crosses over it and holds the upper arm
+                + arm([(25, 51), (17.5, 82), (66, 76.5)], [13, 11.5, 9], '#2A1C18', lit=-1, rim=rim)
+                + arm([(74, 51), (82, 80), (36, 72)], [13, 11.5, 9], '#30211C')
+                + f'<path d="M66 71.5 L40 67.8" stroke="{rim}" stroke-width="1.3" stroke-opacity=".5" fill="none" stroke-linecap="round"/>'
+                f'<path d="M36.5 67.3 L34.3 76.3" stroke="#CFC6B4" stroke-width="2.2"/>'
+                f'<path d="M34.5 67.4 Q29 65.4 24.5 66.2 Q21 67 21.2 69 Q19.8 70 20.6 71.8 Q20 73.4 21.6 74.4 Q22.4 76.6 26 76.4 Q30 76.8 32.6 76Z" fill="#4A3228" stroke="#0A0504" stroke-width=".7"/>'
+                f'<path d="M21.6 69.2 L28 69.6 M21 71.9 L28 72 M22 74.5 L28 74.2" stroke="#0A0504" stroke-width=".7" fill="none"/>'
+                f'<path d="{HEAD_RIM['doorman']} M18.2 92 L16.6 118" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{extra}')
     if kind == 'waiter':
         h3 = f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>'
         return (f'<ellipse cx="50" cy="199" rx="30" ry="4" fill="#000" opacity=".6"/>{h3}{_neck(44, 25, 10, 18, F)}'
@@ -168,7 +206,7 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M17 62 Q22 60 28 64 L27 84 Q24 87 20 85 L18 66Z" fill="#E8E1D0" opacity=".85"/>'
                 f'<ellipse cx="12" cy="74" rx="21" ry="4" fill="#8A8A86"/><ellipse cx="12" cy="73" rx="19" ry="3.2" fill="#D8D8D0"/>'
                 f'{p3.glass_coupe(4, 73, 110, "#C88A3A")}{p3.glass_martini(14, 73, 105)}{p3.glass_coupe(23, 73, 110, "#9E2A2B", "#F4EAD5")}'
-                f'<path d="M60 4 C66 10 64 24 60 28 M64 46 L66 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
+                f'<path d="{HEAD_RIM['bare']} M64 46 L66 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
     raise ValueError(kind)
 
 def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False, arms=True):
@@ -181,25 +219,48 @@ def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror
         art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
     return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
 
+def barman_art(rid, ty, rim='#FFB070'):
+    """Barman behind a counter whose top is at art y = ty: (body, arms). Light comes from his left (screen right)."""
+    F = f'url(#{rid}musink)'
+    body = (f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>{_neck(44, 25, 10, 18, F)}'
+            f'<path d="M36.3 14.5 C37 6 46 2 53 4 C58.2 5.3 60.6 9.2 61.2 13.6 Q50 7.6 36.3 14.5Z" fill="#0B0607"/>'
+            f'<path d="M28 44 Q48 34 68 44 L70 120 L66 198 L30 198 L26 120Z" fill="{F}"/>'
+            # waistcoat: shirt front in the V, lapels, buttons; long apron from the waist
+            f'<path d="M39.5 42 L48 69 L56.5 42 Q48 39 39.5 42Z" fill="#CFC6B4" opacity=".85"/>'
+            f'<path d="M39.5 42 L48 69 L56.5 42" fill="none" stroke="#6A4A40" stroke-opacity=".8" stroke-width="1.3"/><path d="M48 69 L48 101" stroke="#050203" stroke-width="1"/>'
+            + ''.join(f'<circle cx="50.4" cy="{by}" r="1.1" fill="#B08A48"/>' for by in (74, 82, 90, 98)) +
+            f'<path d="M27.6 103 Q48 107 69 103 L67.6 198 L29.6 198Z" fill="#5A5248"/><path d="M27.6 103 Q48 107 69 103" stroke="#8A8070" stroke-width="1.4" fill="none"/>'
+            f'<path d="M42 47 L48 50 L54 47 L54 53 L48 50 L42 53Z" fill="#0B0607"/>'
+            f'<path d="{HEAD_RIM['bare']}" stroke="{rim}" stroke-opacity=".6" stroke-width="1.7" fill="none"/>')
+    sleeve, skin = '#4E443B', '#3E2A22'                                       # white shirt sleeves in the half-dark
+    y = ty
+    arms = (arm([(29.5, 52), (19, y - 7), (36.5, y - 9)], [10, 9, 7.5], '#40372F', seam=True)
+            + arm([(67, 52), (78, y - 7), (60, y - 9.5)], [10, 9, 7.5], sleeve, lit=1, rim=rim, rim_op=.6, seam=True)
+            + f'<path d="M20.2 {y - 20.6:.1f} L29 {y - 17.8:.1f} M77 {y - 20.6:.1f} L68.2 {y - 17.8:.1f}" stroke="#16100E" stroke-width="2"/>'   # sleeve garters
+            # the glass he polishes, cloth in his other hand
+            f'<path d="M42.5 {y - 3:.1f} L41.5 {y - 25:.1f} L54 {y - 25:.1f} L53 {y - 3:.1f}Z" fill="#CFE3E0" opacity=".38"/>'
+            f'<path d="M41.6 {y - 24.6:.1f} L53.9 {y - 24.6:.1f}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M44 {y - 22:.1f} L44.6 {y - 6:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>'
+            f'<path d="M50 {y - 17:.1f} Q56 {y - 19:.1f} 60 {y - 14:.1f} Q62 {y - 7:.1f} 58.5 {y - .5:.1f} L55 {y - 3:.1f} L52 {y + .5:.1f} L49.5 {y - 5:.1f}Z" fill="#CFC6B4" stroke="#7A7264" stroke-width=".6"/>'
+            f'<path d="M37 {y - 12.8:.1f} L37 {y - 5.4:.1f} M60.4 {y - 13.2:.1f} L60.4 {y - 5.8:.1f}" stroke="#E8E1D0" stroke-opacity=".75" stroke-width="1.8"/>'
+            f'<path d="M37.6 {y - 12.4:.1f} L43 {y - 13:.1f} Q48.5 {y - 13.4:.1f} 48.4 {y - 11.4:.1f} Q49.6 {y - 10:.1f} 48.2 {y - 8.8:.1f} Q48.8 {y - 7.2:.1f} 47 {y - 6.4:.1f} Q46.6 {y - 4.8:.1f} 43.6 {y - 5:.1f} L37.6 {y - 5.8:.1f}Z" fill="{skin}" stroke="#0A0504" stroke-width=".7"/>'
+            f'<path d="M43.4 {y - 11:.1f} L48 {y - 11:.1f} M43.4 {y - 8.8:.1f} L48 {y - 8.8:.1f} M43.4 {y - 6.8:.1f} L46.8 {y - 6.6:.1f}" stroke="#0A0504" stroke-width=".6"/>'
+            f'<path d="M59.8 {y - 12.8:.1f} L55.4 {y - 13.6:.1f} Q51.6 {y - 13.4:.1f} 52 {y - 11.6:.1f} Q50.6 {y - 10.2:.1f} 52 {y - 9:.1f} Q51.4 {y - 7.6:.1f} 53.4 {y - 7:.1f} L59.8 {y - 6.4:.1f}Z" fill="{skin}" stroke="#0A0504" stroke-width=".7"/>'
+            f'<path d="M52.4 {y - 11.4:.1f} L56.6 {y - 11.2:.1f} M52.2 {y - 9.1:.1f} L56.6 {y - 9:.1f}" stroke="#0A0504" stroke-width=".6"/>')
+    return body, arms
+
+def bar_gap(cam, rid, xwall, xback, top, z0, z1):
+    """Dark gap behind a counter (between wall and the counter's back edge); fades out towards its far end."""
+    pts = [cam.pt(xback, top, z0), cam.pt(xback, top, z1), cam.pt(xwall, top, z1), cam.pt(xwall, top, z0)]
+    ya, yb = pts[1][1], cam.pt(xback, top, z1 - 1.1)[1]
+    return (f'<defs><linearGradient id="{rid}gap" gradientUnits="userSpaceOnUse" x1="0" y1="{ya:.1f}" x2="0" y2="{yb:.1f}"><stop offset="0" stop-color="#070403" stop-opacity="0"/>'
+            f'<stop offset="1" stop-color="#070403" stop-opacity=".78"/></linearGradient></defs>' + poly(pts, f'url(#{rid}gap)'))
+
 def barman(cam, rid, x, z, counter_h, rim='#FFB070'):
     """Barman standing behind a counter: body svg (draw before the counter) and arms svg (after it)."""
-    F = f'url(#{rid}musink)'
     fx, fy = cam.pt(x, 0, z)
     hpx = cam.scale(x, 0, z) * 1.82
     wb = hpx * .5
-    ty = 200 - counter_h / 1.82 * 200
-    body = (f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>{_neck(44, 25, 10, 18, F)}'
-            f'<path d="M38 8 Q50 0 62 8 L62 12 Q50 6 38 12Z" fill="#0B0607"/>'
-            f'<path d="M28 44 Q48 34 68 44 L70 120 L66 198 L30 198 L26 120Z" fill="{F}"/>'
-            f'<path d="M38 44 L48 66 L58 44 L56 110 L40 110Z" fill="#E8E1D0" opacity=".82"/><path d="M40 46 L48 64 L56 46 L54 104 L42 104Z" fill="#2A1418"/>'
-            f'<path d="M42 47 L48 50 L54 47 L54 53 L48 50 L42 53Z" fill="#0B0607"/>'
-            f'<path d="M62 4 C68 10 66 24 60 28 M68 46 L70 110" stroke="{rim}" stroke-opacity=".55" stroke-width="2" fill="none"/>')
-    arms = (f'<path d="M31 50 L20 {ty - 5:.0f} L42 {ty - 8:.0f}" fill="none" stroke="#130A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M66 50 L77 {ty - 5:.0f} L54 {ty - 8:.0f}" fill="none" stroke="#130A0A" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>'
-            f'<path d="M25 52 L14 {ty - 6:.0f} M72 52 L83 {ty - 6:.0f}" stroke="{rim}" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>'
-            f'<path d="M39 {ty - 3:.0f} L41 {ty - 24:.0f} L53 {ty - 24:.0f} L55 {ty - 3:.0f}Z" fill="#CFE3E0" opacity=".5"/>'
-            f'<path d="M36 {ty - 7:.0f} Q47 {ty - 16:.0f} 58 {ty - 8:.0f} Q50 {ty:.0f} 36 {ty - 3:.0f}Z" fill="#E8E1D0" opacity=".92"/>'
-            f'<ellipse cx="40" cy="{ty - 8:.0f}" rx="5" ry="4" fill="#130A0A"/><ellipse cx="56" cy="{ty - 9:.0f}" rx="5" ry="4" fill="#130A0A"/>')
+    body, arms = barman_art(rid, 200 - counter_h / 1.82 * 200, rim)
     box = f'x="{fx - wb/2:.1f}" y="{fy - hpx:.1f}" width="{wb:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible"'
     return f'<svg {box}>{body}</svg>', f'<svg {box}>{arms}</svg>'
 
