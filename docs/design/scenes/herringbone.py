@@ -13,6 +13,7 @@ SCONCES = [(-1.75, 1.75), (1.75, 1.75)]
 
 def extra_defs(rid):
     return f'''
+<filter id="{rid}blur1" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation=".9"/></filter>
 <linearGradient id="{rid}green" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0A1614"/><stop offset="1" stop-color="#15281F"/></linearGradient>
 <linearGradient id="{rid}wains" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A1E10"/><stop offset="1" stop-color="#1E0E06"/></linearGradient>
 <linearGradient id="{rid}marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8A8272"/><stop offset=".5" stop-color="#6A6456"/><stop offset="1" stop-color="#4A463C"/></linearGradient>
@@ -89,35 +90,79 @@ def fireplace(cam, rid):
     x0, x1 = FIRE['x0'], FIRE['x1']
     z = WALLZ - .02
     s = blob(cam, rid, (x0 + x1) / 2, WALLZ - .3, .9, .4)
-    # hearth slab
-    s += poly([cam.pt(x0 - .12, .04, z - .38), cam.pt(x1 + .12, .04, z - .38), cam.pt(x1 + .12, .04, z), cam.pt(x0 - .12, .04, z)], '#5A5446')
-    s += poly(wall_quad(cam, x0 - .12, x1 + .12, z - .38, 0, .04), '#3A362E')
+    # hearth slab, all visible sides
+    s += box(cam, x0 - .12, x1 + .12, 0, .04, z - .38, z, '#3A362E', '#2C2922', '#5A5446')
     # marble surround + mantel shelf
     s += poly(wall_quad(cam, x0, x1, z, 0, 1.12), f'url(#{rid}marble)')
     s += f'<rect width="{W}" height="{H}" filter="url(#{rid}marble2)" opacity=".18" clip-path="url(#{rid}fpclip)"/>'
     s += f'<clipPath id="{rid}fpclip"><polygon points="{P(wall_quad(cam, x0, x1, z, 0, 1.12))}"/></clipPath>'
-    s += poly([cam.pt(x0 - .1, 1.12, z - .18), cam.pt(x1 + .1, 1.12, z - .18), cam.pt(x1 + .1, 1.12, z), cam.pt(x0 - .1, 1.12, z)], '#8A8272')
-    s += poly(wall_quad(cam, x0 - .1, x1 + .1, z - .18, 1.06, 1.12), '#5E5A4E')
-    # firebox
-    s += poly(wall_quad(cam, x0 + .24, x1 - .24, z - .001, .04, .78), '#0C0604')
-    fx0, fx1 = cam.pt(x0 + .34, .1, z)[0], cam.pt(x1 - .34, .1, z)[0]
-    fy = cam.pt(0, .1, z)[1]; ft = cam.pt(0, .55, z)[1]
+    s += poly(wall_quad(cam, x0, x1, z - .001, .98, 1.06), '#000', 'opacity=".28"')        # shadow under the mantel
+    s += box(cam, x0 - .1, x1 + .1, 1.06, 1.12, z - .18, z, '#5E5A4E', '#444036', '#8A8272')
+    # firebox: a real recess, seen from the camera's side (far side wall, back wall, floor)
+    ox0, ox1, oy0, oy1, zb = x0 + .24, x1 - .24, .04, .78, z + .34
+    s += f'<clipPath id="{rid}fbox"><polygon points="{P(wall_quad(cam, ox0, ox1, z, oy0, oy1))}"/></clipPath><g clip-path="url(#{rid}fbox)">'
+    s += poly(wall_quad(cam, ox0, ox1, z, oy0, oy1), '#0C0604')
+    s += poly(wall_quad(cam, ox0, ox1, zb, oy0, oy1), '#2A140C')
+    s += poly(side_quad(cam, ox1 if ox1 > cam.C[0] else ox0, z, zb, oy0, oy1), '#3A1C10')
+    s += poly([cam.pt(ox0, oy0, z), cam.pt(ox1, oy0, z), cam.pt(ox1, oy0, zb), cam.pt(ox0, oy0, zb)], '#1E120C')
+    rows = [oy0 + .074 * k for k in range(1, 10)]
+    for k, yy in enumerate(rows):                                            # firebrick courses run round the corner
+        s += f'<polyline points="{P([cam.pt(ox0, yy, zb), cam.pt(ox1, yy, zb), cam.pt(ox1, yy, z)])}" fill="none" stroke="#0A0403" stroke-width=".9"/>'
+        for m_ in range(6):
+            xx = ox0 + (m_ + (.5 if k % 2 else 0)) * .15
+            if ox0 < xx < ox1:
+                a_, b_ = cam.pt(xx, yy, zb), cam.pt(xx, yy - .074, zb)
+                s += f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#0A0403" stroke-width=".9"/>'
+    zf = z + .17                                                             # the fire burns in the middle of the recess
+    fx0, fx1 = cam.pt(ox0 + .1, .16, zf)[0], cam.pt(ox1 - .1, .16, zf)[0]
+    fy = cam.pt(0, .17, zf)[1]; ft = cam.pt(0, .56, zf)[1]
     w = fx1 - fx0
-    s += f'<polygon points="{P(wall_quad(cam, x0 + .24, x1 - .24, z - .002, .04, .78))}" fill="url(#{rid}fireglow)"/>'
-    s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*.9:.1f}" ry="{(fy - ft)*.9:.1f}" fill="url(#{rid}firelight)"/>'
-    s += f'<g filter="url(#{rid}blur2)">'
-    s += (f'<path d="M{fx0:.1f} {fy:.1f} Q{fx0 + w*.1:.1f} {ft + (fy-ft)*.4:.1f} {fx0 + w*.25:.1f} {ft + (fy-ft)*.55:.1f} Q{fx0 + w*.32:.1f} {ft:.1f} {fx0 + w*.45:.1f} {ft + (fy-ft)*.35:.1f} '
-          f'Q{fx0 + w*.56:.1f} {ft - (fy-ft)*.1:.1f} {fx0 + w*.64:.1f} {ft + (fy-ft)*.4:.1f} Q{fx0 + w*.8:.1f} {ft + (fy-ft)*.2:.1f} {fx0 + w*.82:.1f} {ft + (fy-ft)*.6:.1f} Q{fx0 + w*.95:.1f} {ft + (fy-ft)*.5:.1f} {fx1:.1f} {fy:.1f}Z" fill="#FF8A3A"/>')
-    s += (f'<path d="M{fx0 + w*.15:.1f} {fy:.1f} Q{fx0 + w*.3:.1f} {ft + (fy-ft)*.5:.1f} {fx0 + w*.42:.1f} {ft + (fy-ft)*.62:.1f} Q{fx0 + w*.5:.1f} {ft + (fy-ft)*.35:.1f} {fx0 + w*.6:.1f} {ft + (fy-ft)*.62:.1f} '
-          f'Q{fx0 + w*.75:.1f} {ft + (fy-ft)*.55:.1f} {fx0 + w*.85:.1f} {fy:.1f}Z" fill="#FFD36A"/>')
+    s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*1.2:.1f}" ry="{(fy - ft)*1.9:.1f}" fill="url(#{rid}fireglow)"/>'
+    a_, b_ = cam.pt(ox0 + .08, oy0, zf), cam.pt(ox1 - .08, oy0, zf)
+    s += f'<ellipse cx="{(a_[0]+b_[0])/2:.1f}" cy="{a_[1]:.1f}" rx="{w*.42:.1f}" ry="4" fill="#FF7A2A" opacity=".55" filter="url(#{rid}blur2)"/>'     # embers on the floor
+    s += f'<g filter="url(#{rid}blur1)">'
+    def flame(cx_, base, h_, w_, col, op, lean=0):
+        return (f'<path d="M{cx_ - w_/2:.1f} {base:.1f} C{cx_ - w_*.75:.1f} {base - h_*.35:.1f} {cx_ - w_*.1 + lean*.4:.1f} {base - h_*.5:.1f} {cx_ + lean:.1f} {base - h_:.1f} '
+                f'C{cx_ + w_*.2 + lean*.6:.1f} {base - h_*.6:.1f} {cx_ + w_*.72:.1f} {base - h_*.4:.1f} {cx_ + w_/2:.1f} {base:.1f}Z" fill="{col}" opacity="{op}"/>')
+    H_ = fy - ft
+    for t_, hh, ww, ln in ((.14, .62, .28, -2), (.33, 1.0, .34, 1.5), (.52, 1.22, .38, -1), (.71, .95, .34, 2), (.87, .58, .26, 1)):
+        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#F2702A', .9, ln)
+    for t_, hh, ww, ln in ((.2, .5, .24, -1), (.37, .76, .28, 1), (.55, .92, .3, -.6), (.74, .68, .26, 1)):
+        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#FFB648', .95, ln)
+    for t_, hh, ww, ln in ((.36, .52, .2, .6), (.55, .66, .24, -.4), (.73, .46, .18, .5)):
+        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#FFEFB4', .95, ln)
     s += '</g>'
-    s += (f'<path d="M{fx0 + w*.3:.1f} {fy:.1f} Q{fx0 + w*.4:.1f} {ft + (fy-ft)*.6:.1f} {fx0 + w*.5:.1f} {ft + (fy-ft)*.7:.1f} Q{fx0 + w*.6:.1f} {ft + (fy-ft)*.6:.1f} {fx0 + w*.7:.1f} {fy:.1f}Z" fill="#FFF0B0" opacity=".85" filter="url(#{rid}blur2)"/>')
-    for k in range(9):
-        ex = fx0 + w * (.08 + k * .105)
-        s += f'<ellipse cx="{ex:.1f}" cy="{fy - 1:.1f}" rx="{w*.06:.1f}" ry="2.2" fill="{"#FF6A20" if k % 2 else "#FFB040"}"/>'
-    s += f'<rect x="{fx0:.1f}" y="{fy:.1f}" width="{w:.1f}" height="4" rx="2" fill="#2A1408"/>'
-    # brass fender in front
-    s += f'<polyline points="{P([cam.pt(x0 + .05, .12, z - .3), cam.pt(x1 - .05, .12, z - .3)])}" stroke="#C9A15A" stroke-width="2.5" fill="none"/>'
+    # logs lying in an iron grate on feet
+    lr = cam.scale(0, .15, zf) * .035
+    for t0_, t1_, dy, col in ((.08, .62, -1.5, '#3A1E10'), (.4, .94, -1.2, '#442414'), (.2, .82, -5.6, '#321A0E')):
+        s += f'<line x1="{fx0 + w*t0_:.1f}" y1="{fy + dy:.1f}" x2="{fx0 + w*t1_:.1f}" y2="{fy + dy - 1:.1f}" stroke="{col}" stroke-width="{lr*2:.1f}" stroke-linecap="round"/>'
+        s += f'<line x1="{fx0 + w*t0_:.1f}" y1="{fy + dy - lr*.7:.1f}" x2="{fx0 + w*t1_:.1f}" y2="{fy + dy - 1 - lr*.7:.1f}" stroke="#FF8A3A" stroke-opacity=".75" stroke-width="1" stroke-linecap="round"/>'
+    s += f'<line x1="{fx0 - 1:.1f}" y1="{fy + 2.6:.1f}" x2="{fx1 + 1:.1f}" y2="{fy + 2.6:.1f}" stroke="#0A0605" stroke-width="2"/>'
+    for t_ in (0, .2, .4, .6, .8, 1):
+        gx_ = fx0 + w*t_
+        s += f'<line x1="{gx_:.1f}" y1="{fy - (6 if t_ in (0, 1) else 2):.1f}" x2="{gx_:.1f}" y2="{(a_[1] + 1) if t_ in (0, 1) else fy + 3:.1f}" stroke="#0A0605" stroke-width="1.8" stroke-linecap="round"/>'
+    s += '</g>'
+    q = wall_quad(cam, ox0, ox1, z, oy0, oy1)                                # lit inner edge of the marble
+    s += f'<polyline points="{P([q[0], q[3], q[2], q[1]])}" fill="none" stroke="#FFB070" stroke-opacity=".35" stroke-width="1.2"/>'
+    s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*.95:.1f}" ry="{H_*.9:.1f}" fill="url(#{rid}firelight)" opacity=".7"/>'
+    # brass fender: a rail on posts round three sides of the hearth
+    fz, fa, fb, fh = z - .32, x0 + .04, x1 - .04, .13
+    s += f'<path d="M{P([cam.pt(fa, .042, fz), cam.pt(fb, .042, fz)]).replace(" ", " L")}" stroke="#000" stroke-opacity=".4" stroke-width="3" fill="none"/>'
+    for i in range(3):                                                       # returns to the wall, then the front posts
+        for ex in (fa, fb):
+            p_, q_ = cam.pt(ex, .04, z - .1 * i - .02), cam.pt(ex, fh, z - .1 * i - .02)
+            s += f'<line x1="{p_[0]:.1f}" y1="{p_[1]:.1f}" x2="{q_[0]:.1f}" y2="{q_[1]:.1f}" stroke="#8A6A30" stroke-width="1.2"/>'
+    n_ = 13
+    for i in range(n_ + 1):
+        ex = fa + (fb - fa) * i / n_
+        p_, q_ = cam.pt(ex, .04, fz), cam.pt(ex, fh, fz)
+        s += f'<line x1="{p_[0]:.1f}" y1="{p_[1]:.1f}" x2="{q_[0]:.1f}" y2="{q_[1]:.1f}" stroke="{"#C9A15A" if i in (0, n_) else "#8A6A30"}" stroke-width="{2.2 if i in (0, n_) else 1.1}"/>'
+    s += f'<polyline points="{P([cam.pt(fa, .055, fz), cam.pt(fb, .055, fz)])}" stroke="#8A6A30" stroke-width="1.6" fill="none"/>'
+    s += f'<polyline points="{P([cam.pt(fa, fh, z), cam.pt(fa, fh, fz), cam.pt(fb, fh, fz), cam.pt(fb, fh, z)])}" stroke="#C9A15A" stroke-width="2.2" stroke-linejoin="round" fill="none"/>'
+    s += f'<polyline points="{P([cam.pt(fa, fh + .008, fz), cam.pt(fb, fh + .008, fz)])}" stroke="#FFE2B0" stroke-opacity=".5" stroke-width=".7" fill="none"/>'
+    for ex in (fa, fb):
+        q_ = cam.pt(ex, fh + .02, fz)
+        s += f'<circle cx="{q_[0]:.1f}" cy="{q_[1]:.1f}" r="2.2" fill="#D8B870"/>'
     # clock + candlesticks on the mantel
     mx, my = cam.pt((x0 + x1) / 2, 1.12, z - .08)
     msc = cam.scale(mx, 1.12, z)
@@ -135,21 +180,38 @@ def fireplace(cam, rid):
 def gramophone(cam, rid):
     x, z = -3.45, WALLZ - .32
     s = blob(cam, rid, x, z, .45, .55)
-    # cabinet (front face + top), brass handles
-    s += poly(wall_quad(cam, x - .32, x + .32, z - .2, 0, .8), '#3A2212')
-    s += poly([cam.pt(x - .32, .8, z - .2), cam.pt(x + .32, .8, z - .2), cam.pt(x + .32, .8, z + .2), cam.pt(x - .32, .8, z + .2)], '#4A2C16')
+    # cabinet with its right-hand side in view, two panelled doors with knobs
+    s += box(cam, x - .32, x + .32, .05, .8, z - .2, z + .2, '#3A2212', '#24140A', '#4A2C16')
+    s += poly(wall_quad(cam, x - .3, x + .3, z - .19, 0, .05), '#120905')                   # recessed plinth
+    s += poly(side_quad(cam, x + .3, z - .19, z + .2, 0, .05), '#0C0603')
+    s += f'<polygon points="{P(side_quad(cam, x + .32, z - .14, z + .14, .12, .7))}" fill="none" stroke="#C9A15A" stroke-opacity=".28" stroke-width="1"/>'
     for dx in (-.15, .15):
         s += f'<polygon points="{P(wall_quad(cam, x + dx - .13, x + dx + .13, z - .201, .12, .7))}" fill="none" stroke="#C9A15A" stroke-opacity=".5" stroke-width="1"/>'
-    # turntable box, horn
-    s += poly(wall_quad(cam, x - .2, x + .2, z - .1, .8, .92), '#2A1A0C')
-    s += poly([cam.pt(x - .2, .92, z - .1), cam.pt(x + .2, .92, z - .1), cam.pt(x + .2, .92, z + .15), cam.pt(x - .2, .92, z + .15)], '#3A2414')
-    s += poly(p3.proj(cam, p3.ring(cam, x, z, .14, 0, 24), .925), '#120A08')
-    bx, by = cam.pt(x + .1, .95, z + .05)
+        kx, ky = cam.pt(x + dx * .2, .43, z - .21)
+        s += f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="1.5" fill="#C9A15A"/>'
+    for (ax, az), (bx_, bz) in (((x - .32, z - .2), (x + .32, z - .2)), ((x + .32, z - .2), (x + .32, z + .2))):
+        a_, b_ = cam.pt(ax, .8, az), cam.pt(bx_, .8, bz)
+        s += f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#7A4E2A" stroke-width="1"/>'
+    # turntable box; the record fits on it, with a crank on the side
+    s += poly([cam.pt(x - .22, .801, z - .13), cam.pt(x + .23, .801, z - .13), cam.pt(x + .25, .801, z + .17), cam.pt(x - .2, .801, z + .17)], '#000', 'opacity=".35"')
+    zc = z + .025
+    s += box(cam, x - .2, x + .2, .8, .92, zc - .15, zc + .15, '#2E1B0E', '#1C1008', '#4A2E1A')
+    s += f'<polyline points="{P([cam.pt(x - .2, .92, zc - .15), cam.pt(x + .2, .92, zc - .15), cam.pt(x + .2, .92, zc + .15)])}" fill="none" stroke="#C9A15A" stroke-opacity=".55" stroke-width="1"/>'
+    k0, k1, k2 = cam.pt(x + .2, .86, zc), cam.pt(x + .26, .86, zc), cam.pt(x + .26, .92, zc)
+    s += f'<polyline points="{P([k0, k1, k2])}" fill="none" stroke="#C9A15A" stroke-width="1.6" stroke-linejoin="round"/><circle cx="{k2[0]:.1f}" cy="{k2[1]:.1f}" r="1.7" fill="#4A2414"/>'
+    rx_ = x - .04
+    s += p3.cylinder(cam, rx_, zc, .125, .92, .932, '#050302', '#120A08')
+    s += f'<polygon points="{P(p3.proj(cam, p3.ring(cam, rx_, zc, .09, 0, 32), .933))}" fill="none" stroke="#5A4A40" stroke-opacity=".7" stroke-width=".7"/>'
+    s += poly(p3.proj(cam, p3.ring(cam, rx_, zc, .042, 0, 20), .933), '#8A2A2E')
+    bx, by = cam.pt(x + .15, .92, z + .1)                                      # the horn stands on the back corner of the box
     hx, hy = cam.pt(x + .05, 1.45, z + .05)
     sc = cam.scale(x, 1.2, z)
+    s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{sc*.035:.1f}" ry="{sc*.016:.1f}" fill="#8A6A30"/>'
+    t0, t1 = cam.pt(x + .15, .99, z + .1), cam.pt(rx_ + .085, .945, zc - .045)       # tone arm from the horn's foot to the record
+    s += f'<path d="M{t0[0]:.1f} {t0[1]:.1f} Q{(t0[0]+t1[0])/2:.1f} {t0[1]-1:.1f} {t1[0]:.1f} {t1[1]:.1f}" stroke="#C9A15A" stroke-width="1.5" fill="none"/><circle cx="{t1[0]:.1f}" cy="{t1[1]:.1f}" r="1.9" fill="#D8C08A"/>'
     s += f'<path d="M{bx:.1f} {by:.1f} Q{bx + sc*.05:.1f} {by - sc*.25:.1f} {hx:.1f} {hy:.1f}" stroke="#C9A15A" stroke-width="{max(2, sc*.025):.1f}" fill="none"/>'
-    s += (f'<path d="M{hx - sc*.02:.1f} {hy + sc*.02:.1f} Q{hx - sc*.1:.1f} {hy - sc*.2:.1f} {hx - sc*.28:.1f} {hy - sc*.32:.1f} '
-          f'Q{hx - sc*.08:.1f} {hy - sc*.44:.1f} {hx + sc*.08:.1f} {hy - sc*.36:.1f} Q{hx + sc*.04:.1f} {hy - sc*.14:.1f} {hx + sc*.03:.1f} {hy + sc*.02:.1f}Z" fill="#C9A15A"/>')
+    s += (f'<path d="M{hx - sc*.013:.1f} {hy + sc*.02:.1f} Q{hx - sc*.1:.1f} {hy - sc*.2:.1f} {hx - sc*.28:.1f} {hy - sc*.32:.1f} '
+          f'Q{hx - sc*.08:.1f} {hy - sc*.44:.1f} {hx + sc*.08:.1f} {hy - sc*.36:.1f} Q{hx + sc*.04:.1f} {hy - sc*.14:.1f} {hx + sc*.015:.1f} {hy + sc*.02:.1f}Z" fill="#C9A15A"/>')
     s += f'<path d="M{hx - sc*.26:.1f} {hy - sc*.32:.1f} Q{hx - sc*.08:.1f} {hy - sc*.42:.1f} {hx + sc*.07:.1f} {hy - sc*.35:.1f}" stroke="#7A5A20" stroke-width="1.2" fill="none"/>'
     s += f'<path d="M{hx - sc*.18:.1f} {hy - sc*.28:.1f} Q{hx - sc*.1:.1f} {hy - sc*.18:.1f} {hx - sc*.02:.1f} {hy - sc*.05:.1f}" stroke="#FFE2B0" stroke-opacity=".45" stroke-width="1.4" fill="none"/>'
     # a small stack of record sleeves lying flat on the floor beside the cabinet, slightly fanned
@@ -190,32 +252,60 @@ def floor_lamp(cam, rid):
 
 def drinks_trolley(cam, rid, x, z):
     s = blob(cam, rid, x, z, .45, .55)
-    legs = [(-.33, -.18), (.33, -.18), (.33, .18), (-.33, .18)]
-    back = [l for l in legs if l[1] > 0]; front = [l for l in legs if l[1] < 0]
-    for dx, dz in back:
-        s += p3.pole(cam, x + dx, z + dz, .01, .06, .8, '#8A6A30')
-        wx, wy = cam.pt(x + dx, .04, z + dz)
-        s += f'<circle cx="{wx:.1f}" cy="{wy:.1f}" r="3.2" fill="#1A120C" stroke="#8A6A30" stroke-width="1"/>'
-    for yy in (.25, .78):                                                    # solid wooden shelves with an edge
-        s += poly([cam.pt(x - .35, yy, z - .2), cam.pt(x + .35, yy, z - .2), cam.pt(x + .35, yy, z + .2), cam.pt(x - .35, yy, z + .2)], '#3A2414')
-        s += poly([cam.pt(x - .35, yy, z - .2), cam.pt(x + .35, yy, z - .2), cam.pt(x + .35, yy - .03, z - .2), cam.pt(x - .35, yy - .03, z - .2)], '#24150A')
-        s += f'<polyline points="{P([cam.pt(x - .35, yy, z - .2), cam.pt(x + .35, yy, z - .2)])}" stroke="#C9A15A" stroke-width="1.4" fill="none"/>'
-    for dx, dz in front:
-        s += p3.pole(cam, x + dx, z + dz, .01, .06, .8, '#C9A15A')
-        wx, wy = cam.pt(x + dx, .04, z + dz)
-        s += f'<circle cx="{wx:.1f}" cy="{wy:.1f}" r="4" fill="#1A120C" stroke="#C9A15A" stroke-width="1"/>'
-    # a bottle on the lower shelf
-    lx, ly = cam.pt(x + .12, .25, z)
-    lsc = cam.scale(x, .25, z)
-    s += f'<rect x="{lx - lsc*.035:.1f}" y="{ly - lsc*.2:.1f}" width="{lsc*.07:.1f}" height="{lsc*.2:.1f}" rx="{lsc*.015:.1f}" fill="#2E4A2A"/><rect x="{lx - lsc*.012:.1f}" y="{ly - lsc*.28:.1f}" width="{lsc*.024:.1f}" height="{lsc*.09:.1f}" fill="#2E4A2A"/><rect x="{lx - lsc*.03:.1f}" y="{ly - lsc*.13:.1f}" width="{lsc*.06:.1f}" height="{lsc*.05:.1f}" fill="#E8DCC4" opacity=".6"/>'
-    # decanter + bottles + glasses
-    bx, by = cam.pt(x - .12, .78, z)
-    sc = cam.scale(x, .78, z)
-    s += f'<path d="M{bx - sc*.07:.1f} {by:.1f} Q{bx - sc*.09:.1f} {by - sc*.12:.1f} {bx - sc*.025:.1f} {by - sc*.16:.1f} L{bx - sc*.02:.1f} {by - sc*.22:.1f} L{bx + sc*.02:.1f} {by - sc*.22:.1f} L{bx + sc*.025:.1f} {by - sc*.16:.1f} Q{bx + sc*.09:.1f} {by - sc*.12:.1f} {bx + sc*.07:.1f} {by:.1f}Z" fill="#CFE3E0" opacity=".4"/>'
-    s += f'<path d="M{bx - sc*.075:.1f} {by - sc*.01:.1f} Q{bx - sc*.08:.1f} {by - sc*.08:.1f} {bx:.1f} {by - sc*.09:.1f} Q{bx + sc*.08:.1f} {by - sc*.08:.1f} {bx + sc*.075:.1f} {by - sc*.01:.1f}Z" fill="#9A4A1A" opacity=".85"/>'
-    s += f'<circle cx="{bx:.1f}" cy="{by - sc*.25:.1f}" r="{sc*.025:.1f}" fill="#CFE3E0" opacity=".6"/>'
-    gx, gy = cam.pt(x + .15, .78, z - .05)
-    s += p3.glass_highball(gx, gy, sc * .9, '#9A4A1A') + p3.glass_coupe(gx + sc * .1, gy, sc * .9, '#C88A3A')
+    BR, DB = '#C9A15A', '#8A6A30'
+    def caster(px, pz, col):
+        """Small brass castor: fork and a rubber tyre standing on the floor."""
+        cx, cy = cam.pt(px, .036, pz); r = cam.scale(px, .036, pz) * .036
+        fx, fy = cam.pt(px, .095, pz)
+        return (f'<ellipse cx="{cx:.1f}" cy="{cy + r:.1f}" rx="{r*1.5:.1f}" ry="{r*.45:.1f}" fill="#000" opacity=".6"/>'
+                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{r*.82:.1f}" ry="{r:.1f}" fill="#0E0A08" stroke="#3A322C" stroke-width=".8"/>'
+                f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{r*.46:.1f}" ry="{r*.56:.1f}" fill="#4A3A22"/><circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r*.22:.1f}" fill="{col}"/>'
+                f'<path d="M{fx - r*.62:.1f} {fy + 1.4:.1f} L{cx - r*.3:.1f} {cy:.1f} M{fx + r*.62:.1f} {fy + 1.4:.1f} L{cx + r*.3:.1f} {cy:.1f}" stroke="{col}" stroke-width="1.1"/>'
+                f'<rect x="{fx - r*.8:.1f}" y="{fy - .4:.1f}" width="{r*1.6:.1f}" height="2" rx=".8" fill="{col}"/>')
+    def leg(dx, dz, col):
+        tx, ty = cam.pt(x + dx, .815, z + dz)
+        return caster(x + dx, z + dz, col) + p3.pole(cam, x + dx, z + dz, .01, .09, .81, col) + f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="2.3" fill="{col}"/>'
+    def stand(px, y, pz, r, op=.5):                                          # contact shadow of something standing on a shelf
+        c = p3.proj(cam, p3.ring(cam, px + r * .35, pz, r * 1.25, 0, 20), y + .001)
+        return poly(c, '#000', f'opacity="{op}"')
+    def bottle(px, y, pz, h, r, glass, label, neck='#2A1A10'):
+        bx, by = cam.pt(px, y, pz); u = cam.scale(px, y, pz)
+        w, hh = r * u, h * u; e = w * .32
+        body = (f'M{bx - w:.1f} {by:.1f} L{bx - w:.1f} {by - hh*.55:.1f} C{bx - w:.1f} {by - hh*.68:.1f} {bx - w*.36:.1f} {by - hh*.68:.1f} {bx - w*.34:.1f} {by - hh*.8:.1f} L{bx - w*.34:.1f} {by - hh:.1f} '
+                f'L{bx + w*.34:.1f} {by - hh:.1f} L{bx + w*.34:.1f} {by - hh*.8:.1f} C{bx + w*.36:.1f} {by - hh*.68:.1f} {bx + w:.1f} {by - hh*.68:.1f} {bx + w:.1f} {by - hh*.55:.1f} L{bx + w:.1f} {by:.1f} Q{bx:.1f} {by + e:.1f} {bx - w:.1f} {by:.1f}Z')
+        return (stand(px, y, pz, r) + f'<path d="{body}" fill="{glass}"/>'
+                f'<path d="M{bx - w:.1f} {by - hh*.42:.1f} Q{bx:.1f} {by - hh*.42 + e:.1f} {bx + w:.1f} {by - hh*.42:.1f} L{bx + w:.1f} {by - hh*.14:.1f} Q{bx:.1f} {by - hh*.14 + e:.1f} {bx - w:.1f} {by - hh*.14:.1f}Z" fill="{label}"/>'
+                f'<path d="M{bx - w*.42:.1f} {by - hh*.9:.1f} L{bx - w*.42:.1f} {by - hh*1.02:.1f} L{bx + w*.42:.1f} {by - hh*1.02:.1f} L{bx + w*.42:.1f} {by - hh*.9:.1f}Z" fill="{neck}"/>'
+                f'<path d="M{bx - w*.68:.1f} {by - hh*.06:.1f} L{bx - w*.68:.1f} {by - hh*.54:.1f}" stroke="#fff" stroke-opacity=".3" stroke-width="{max(.8, w*.16):.1f}" stroke-linecap="round"/>')
+    for dx, dz in ((-.33, .18), (.33, .18)):
+        s += leg(dx, dz, DB)
+    for yy in (.25, .78):                                                    # wooden shelves: top, front edge and the end facing the room
+        s += box(cam, x - .35, x + .35, yy - .03, yy, z - .2, z + .2, '#24150A', '#1A0E06', '#3A2414')
+        s += f'<polyline points="{P([cam.pt(x - .35, yy, z + .2), cam.pt(x - .35, yy, z - .2), cam.pt(x + .35, yy, z - .2)])}" stroke="{BR}" stroke-width="1.4" fill="none" stroke-linejoin="round"/>'
+        if yy == .25:
+            s += poly([cam.pt(x - .35, yy + .001, z - .06), cam.pt(x + .35, yy + .001, z - .06), cam.pt(x + .35, yy + .001, z + .2), cam.pt(x - .35, yy + .001, z + .2)], '#000', 'opacity=".25"')   # shaded by the upper shelf
+            s += bottle(x - .1, yy, z + .03, .3, .036, '#5A2E14', '#C9B890')
+            s += bottle(x + .13, yy, z, .29, .037, '#2E4A2A', '#A8A084', '#8A2A2E')
+    for dx, dz in ((-.33, -.18), (.33, -.18)):
+        s += leg(dx, dz, BR)
+    # decanter: foot, drink inside the glass, stopper sitting in the neck
+    dxw, dzw = x - .12, z + .02
+    bx, by = cam.pt(dxw, .78, dzw); sc = cam.scale(x, .78, z)
+    s += stand(dxw, .78, dzw, .07, .45)
+    body = (f'M{bx - sc*.062:.1f} {by:.1f} C{bx - sc*.1:.1f} {by - sc*.07:.1f} {bx - sc*.075:.1f} {by - sc*.13:.1f} {bx - sc*.024:.1f} {by - sc*.155:.1f} L{bx - sc*.02:.1f} {by - sc*.21:.1f} L{bx - sc*.03:.1f} {by - sc*.222:.1f} '
+            f'L{bx + sc*.03:.1f} {by - sc*.222:.1f} L{bx + sc*.02:.1f} {by - sc*.21:.1f} L{bx + sc*.024:.1f} {by - sc*.155:.1f} C{bx + sc*.075:.1f} {by - sc*.13:.1f} {bx + sc*.1:.1f} {by - sc*.07:.1f} {bx + sc*.062:.1f} {by:.1f} Q{bx:.1f} {by + sc*.02:.1f} {bx - sc*.062:.1f} {by:.1f}Z')
+    ly = by - sc * .088
+    s += f'<clipPath id="{rid}dec"><path d="{body}"/></clipPath><path d="{body}" fill="#CFE3E0" opacity=".34"/>'
+    s += f'<g clip-path="url(#{rid}dec)"><rect x="{bx - sc*.1:.1f}" y="{ly:.1f}" width="{sc*.2:.1f}" height="{sc*.12:.1f}" fill="#9A4A1A" opacity=".9"/></g>'
+    s += f'<ellipse cx="{bx:.1f}" cy="{ly:.1f}" rx="{sc*.079:.1f}" ry="{sc*.014:.1f}" fill="#D8803A" opacity=".85"/>'
+    s += f'<path d="{body}" fill="none" stroke="#E8F4F2" stroke-opacity=".35" stroke-width=".9"/><path d="M{bx - sc*.056:.1f} {by - sc*.025:.1f} Q{bx - sc*.07:.1f} {by - sc*.08:.1f} {bx - sc*.034:.1f} {by - sc*.128:.1f}" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+    s += (f'<path d="M{bx - sc*.017:.1f} {by - sc*.2:.1f} L{bx - sc*.02:.1f} {by - sc*.226:.1f} L{bx + sc*.02:.1f} {by - sc*.226:.1f} L{bx + sc*.017:.1f} {by - sc*.2:.1f}Z" fill="#CFE3E0" opacity=".6"/>'
+          f'<path d="M{bx:.1f} {by - sc*.285:.1f} L{bx + sc*.03:.1f} {by - sc*.252:.1f} L{bx + sc*.012:.1f} {by - sc*.224:.1f} L{bx - sc*.012:.1f} {by - sc*.224:.1f} L{bx - sc*.03:.1f} {by - sc*.252:.1f}Z" fill="#A9BDBA"/>'
+          f'<path d="M{bx:.1f} {by - sc*.285:.1f} L{bx - sc*.03:.1f} {by - sc*.252:.1f} L{bx - sc*.004:.1f} {by - sc*.25:.1f}Z" fill="#E8F4F2" opacity=".8"/>')
+    for px, pz, r in ((x + .1, z - .06, .036), (x + .23, z - .03, .03)):
+        s += stand(px, .78, pz, r, .42)
+    gx, gy = cam.pt(x + .1, .78, z - .06); g2, gy2 = cam.pt(x + .23, .78, z - .03)
+    s += p3.glass_highball(gx, gy, sc * .9, '#9A4A1A') + p3.glass_coupe(g2, gy2, sc * .9, '#C88A3A')
     return s
 
 def oval_floor(cam, cx, cz, rx, rz, y, n=96):
@@ -250,7 +340,7 @@ def scene(cam, rid):
     b += gramophone(cam, rid)
     b += floor_lamp(cam, rid)
     # woman choosing a record at the gramophone (floor lamp on her left: mirrored so the rim faces it)
-    x, z = -2.85, 2.85
+    x, z = -2.64, 2.85
     b += blob(cam, rid, x, z, .3, .55)
     b += cast(cam, rid, x, z, 1.68, .4, (FLOOR_LAMP[0], 1.9, FLOOR_LAMP[2]), .3, maxlen=1.2, zmax=WALLZ - .05)
     b += standing(cam, rid, x, z, 'flapper', 1.68, mirror=True)

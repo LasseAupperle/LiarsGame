@@ -90,3 +90,7 @@
 - **Round things off-centre:** the visible half of a cylinder runs between its two silhouette edges *as seen from the camera*, not simply its front half. Otherwise hoops and planks stick out past the body.
 - **Stock needs a visible shelf** with depth, brackets and contact shadows; walls built from bricks are cut exactly at the corner.
 - **Someone behind a counter needs a gap to stand in.** If the counter runs up to the wall it slices through the body.
+- **Boxes need every side the camera sees.** Left of centre you see a box's right side, right of centre its left side; front plus lid alone leaves the wall showing underneath.
+- **Cut patterns, never clamp them.** Clamping plank corners to a wall squashes them into fans; clip the polygon.
+- **An opening is a recess:** draw the inner side, back and floor, and put the fire in the middle of the depth.
+- **Figures end in feet and hands.** Give everyone shoes; a hand holds what it carries (palm under a tray, fist round a stem); a hand in a pocket shows cuff, wrist and pocket edge.

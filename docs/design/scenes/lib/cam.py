@@ -66,6 +66,20 @@ def onscreen(pts, pad=40):
 def floor_rect(cam, x0, z0, x1, z1, fill, extra=''):
     return poly([cam.pt(x0, 0, z0), cam.pt(x1, 0, z0), cam.pt(x1, 0, z1), cam.pt(x0, 0, z1)], fill, extra)
 
+def clip_rect(pts, x0, x1, z0, z1):
+    """Cut a convex polygon (x, z) off along the edges of a rectangle."""
+    for ax, lim, sg in ((0, x0, 1), (0, x1, -1), (1, z0, 1), (1, z1, -1)):
+        out = []
+        for p, q in zip(pts, pts[1:] + pts[:1]):
+            a, b = sg * (p[ax] - lim), sg * (q[ax] - lim)
+            if a >= 0: out.append(p)
+            if a * b < 0:
+                t = a / (a - b)
+                out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1])))
+        pts = out
+        if not pts: break
+    return pts
+
 def herringbone(cam, rng, base, dark, room, w=0.09, L=0.45):
     x0, x1, z0, z1 = room
     out = []
@@ -77,8 +91,9 @@ def herringbone(cam, rng, base, dark, room, w=0.09, L=0.45):
                 wp = [(c*(a - b), c*(a + b)) for a, b in rect]
                 if max(p[0] for p in wp) < x0 or min(p[0] for p in wp) > x1 or max(p[1] for p in wp) < z0 or min(p[1] for p in wp) > z1:
                     continue
-                wp = [(min(max(x, x0), x1), min(max(z, z0), z1)) for x, z in wp]
-                if cam.depth(sum(p[0] for p in wp)/4, 0, sum(p[1] for p in wp)/4) < 0.3: continue
+                wp = clip_rect(wp, x0, x1, z0, z1)                             # cut the plank off at the wall, straight
+                if len(wp) < 3: continue
+                if cam.depth(sum(p[0] for p in wp)/len(wp), 0, sum(p[1] for p in wp)/len(wp)) < 0.3: continue
                 sp = [cam.pt(x, 0, z) for x, z in wp]
                 if not onscreen(sp): continue
                 out.append(poly(sp, jitter(base, rng, .3), f'stroke="{dark}" stroke-width=".7"'))
@@ -134,6 +149,15 @@ def wall_quad(cam, x0, x1, z, y0, y1):
 
 def side_quad(cam, x, z0, z1, y0, y1):
     return [cam.pt(x, y0, z0), cam.pt(x, y0, z1), cam.pt(x, y1, z1), cam.pt(x, y1, z0)]
+
+def box(cam, x0, x1, y0, y1, z0, z1, front, side, top=None):
+    """Upright box with every face the camera can see: the side facing the middle of the room, top, front (z0 = nearest)."""
+    s = ''
+    if x1 < cam.C[0]: s += poly(side_quad(cam, x1, z0, z1, y0, y1), side)
+    if x0 > cam.C[0]: s += poly(side_quad(cam, x0, z0, z1, y0, y1), side)
+    if top and y1 < cam.C[1]:
+        s += poly([cam.pt(x0, y1, z0), cam.pt(x1, y1, z0), cam.pt(x1, y1, z1), cam.pt(x0, y1, z1)], top)
+    return s + poly(wall_quad(cam, x0, x1, z0, y0, y1), front)
 
 # ---------- table ----------
 TA, TB, TY = 1.8, 0.84, 0.76   # half-width, half-depth, height (m)

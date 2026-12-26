@@ -10,7 +10,8 @@
     "hands",
     "feet on floor + contact shadow",
     "rim light toward nearest light",
-    "lit fill"
+    "lit fill",
+    "shoes"
    ],
    "items": [
     {
@@ -43,9 +44,9 @@
     {
      "name": "woman at gramophone",
      "box": [
-      470,
+      498,
       185,
-      80,
+      70,
       180
      ]
     },
@@ -76,7 +77,8 @@
     "contact shadow",
     "perspective",
     "materials read",
-    "nothing floating"
+    "nothing floating",
+    "every side the camera can see is drawn"
    ],
    "items": [
     {
@@ -267,19 +269,19 @@
     {
      "name": "butler tray",
      "box": [
-      1195,
-      225,
-      60,
-      40
+      1205,
+      218,
+      45,
+      55
      ]
     },
     {
      "name": "woman's coupe",
      "box": [
-      480,
-      225,
-      45,
-      45
+      500,
+      230,
+      24,
+      28
      ]
     }
    ]

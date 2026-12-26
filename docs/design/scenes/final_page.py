@@ -26,6 +26,9 @@ def jazz(src):
         m = re.search(r'<svg x="' + x0 + r'(\.\d+)?" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 100 200"[^>]*>', fr)
         e = fr.index('</svg>', m.end())
         fr = fr[:m.end()] + person_art(kind, 'r9', rim='#C49A6C') + fr[e:]
+    # H8 the waiter too: jointed arms, a hand under his tray, shoes
+    m = re.search(r'<svg x="187\.5" y="120" width="85"[^>]*>', fr)
+    fr = fr[:m.end()] + person_art('waiter', 'r9', rim='#E8B070') + fr[fr.index('</svg>', m.end()):]
     # T10/T11/T13 shared fixes, taken from the current library so all four looks stay identical
     cam = Cam(**CAMP)
     def between(a, b, new):
@@ -62,7 +65,7 @@ def jazz(src):
                     + f'<polyline points="{P([n0, n1])}" fill="none" stroke="#8A5A34" stroke-opacity=".6" stroke-width="1"/>')
     first_bar = re.search(r'<svg x="865\.8"', fr).start()
     fr = fr[:first_bar] + bar_gap(cam, 'r9', 3.95, 3.55, 1.11, .24, 3.0) + fr[first_bar:]
-    for old, kind, n in (('M58 6 C66 10 64 26 58 30', 'suit', 1), ('M60 4 C66 10 64 24 60 28', 'bare', 2)):   # bassist; sax, waiter
+    for old, kind, n in (('M58 6 C66 10 64 26 58 30', 'suit', 1), ('M60 4 C66 10 64 24 60 28', 'bare', 1)):   # bassist; sax
         assert fr.count(f'<path d="{old}" stroke="#E8B070"') == n, (old, fr.count(f'<path d="{old}" stroke="#E8B070"'))
         fr = fr.replace(f'<path d="{old}" stroke="#E8B070"', f'<path d="{HEAD_RIM[kind]}" stroke="#E8B070"')
     drum = '<path d="M60 32 C66 38 64 52 60 56" stroke="#E8B070"'              # drummer: the same head, 28 lower
