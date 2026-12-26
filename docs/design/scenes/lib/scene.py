@@ -96,10 +96,10 @@ def _neck(x, y, w, h, fill):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
 
 _ARM_PARTS = {
-    'suit': ['<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>',
-             '<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'],
-    'flapper': ['<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="#0D0809"/>',
-                '<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="#0D0809"/>'],
+    'suit': ['<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>',
+             '<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'],
+    'flapper': ['<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>',
+                '<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'],
 }
 
 def person_art(kind, rid, rim=RIM, extra='', arms=True):
@@ -108,6 +108,7 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
     art = _person_art(kind, rid, rim, extra)
     if not arms and kind in _ARM_PARTS:
         for part in _ARM_PARTS[kind]:
+            part = part.replace('{F}', f'url(#{rid}musink)')
             assert part in art, (kind, part)
             art = art.replace(part, '', 1)
         for tag in ('A', 'G', 'H'):                                         # arm rim, held glass, hand
@@ -125,8 +126,8 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M32 12 Q47 6 64 12 Q48 16 32 12Z" fill="#0D0809"/><path d="M38 12 L40 0 Q47 -3 51 0 Q55 -3 59 0 L61 12Z" fill="#0D0809"/><path d="M39 8 L61 8" stroke="#5A3A2A" stroke-width="2"/>'
                 f'<path d="M30 46 Q48 36 64 46 L68 112 L62 118 L60 198 L50 198 L48 128 L45 198 L35 198 L32 118 L27 112Z" fill="{F}"/>'
                 f'<path d="M42 46 L48 64 L54 46Z" fill="#D8CFC0" opacity=".7"/><path d="M46 48 L48 58 L50 48Z" fill="#5A1A20"/>'
-                f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="#0D0809"/>'
-                f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="#0D0809"/>'
+                f'<path d="M64 48 Q76 60 72 74 L66 74 Q68 62 60 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
+                f'<path d="M32 48 Q24 72 30 102 L38 104 Q36 78 38 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<!--A--><path d="M66 48 Q78 60 73 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
                 f'<path d="M64 6 C70 12 68 26 62 30 M64 46 L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'<!--G-->{p3.glass_highball(70, 76, 120, "#B8782A")}<!--/G-->'
@@ -138,8 +139,8 @@ def _person_art(kind, rid, rim=RIM, extra=''):
                 f'<path d="M36 44 Q48 38 60 44 L62 100 L70 150 Q50 156 28 150 L36 100Z" fill="{F}"/>'
                 + ''.join(f'<path d="M{30+i*6} {150 - (i%2)*2} L{31+i*6} 162" stroke="#C9A15A" stroke-opacity=".5" stroke-width="1"/>' for i in range(7)) +
                 f'<path d="M40 152 L42 198 L48 198 L47 152Z M53 152 L55 198 L61 198 L59 152Z" fill="#0D0809"/>'
-                f'<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="#0D0809"/>'
-                f'<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="#0D0809"/>'
+                f'<path d="M38 46 Q29 70 33 98 L39 98 Q37 72 42 54Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
+                f'<path d="M56 50 Q68 62 66 76 L60 76 Q60 64 52 56Z" fill="{F}" stroke="#050203" stroke-width="1.3" stroke-linejoin="round"/>'
                 f'<!--A--><path d="M57 50 Q69 62 67 72" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".8"/><!--/A-->'
                 f'<path d="M60 6 C66 12 64 24 58 30 M60 44 L62 100" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>'
                 f'<!--G-->{p3.glass_coupe(64, 76, 120, "#C88A3A")}<!--/G-->'

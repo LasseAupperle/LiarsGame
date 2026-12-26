@@ -152,10 +152,18 @@ def gramophone(cam, rid):
           f'Q{hx - sc*.08:.1f} {hy - sc*.44:.1f} {hx + sc*.08:.1f} {hy - sc*.36:.1f} Q{hx + sc*.04:.1f} {hy - sc*.14:.1f} {hx + sc*.03:.1f} {hy + sc*.02:.1f}Z" fill="#C9A15A"/>')
     s += f'<path d="M{hx - sc*.26:.1f} {hy - sc*.32:.1f} Q{hx - sc*.08:.1f} {hy - sc*.42:.1f} {hx + sc*.07:.1f} {hy - sc*.35:.1f}" stroke="#7A5A20" stroke-width="1.2" fill="none"/>'
     s += f'<path d="M{hx - sc*.18:.1f} {hy - sc*.28:.1f} Q{hx - sc*.1:.1f} {hy - sc*.18:.1f} {hx - sc*.02:.1f} {hy - sc*.05:.1f}" stroke="#FFE2B0" stroke-opacity=".45" stroke-width="1.4" fill="none"/>'
-    # record sleeves leaning against the cabinet
-    for i, col in enumerate(('#6A1E22', '#1E3A4A', '#6A5428')):
-        q = wall_quad(cam, x - .62 - i * .02, x - .34 - i * .02, z - .24 - i * .02, 0, .3)
-        s += poly(q, col, 'opacity=".9"')
+    # a small stack of record sleeves lying flat on the floor beside the cabinet, slightly fanned
+    import math as _m
+    cx_, cz_ = x - .6, z - .02
+    s += blob(cam, rid, cx_, cz_, .22, .45)
+    for i, (col, ang) in enumerate((('#6A1E22', -.12), ('#1E3A4A', .1), ('#8A6A30', -.03))):
+        y = .012 * (i + 1); hw = .155
+        ca, sa = _m.cos(ang), _m.sin(ang)
+        c = [(cx_ + ca * dx - sa * dz, cz_ + sa * dx + ca * dz) for dx, dz in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))]
+        s += poly([cam.pt(px, y - .012, pz) for px, pz in (c[0], c[1])] + [cam.pt(px, y, pz) for px, pz in (c[1], c[0])], '#140C08')
+        s += poly([cam.pt(px, y, pz) for px, pz in c], col)
+        if i == 2:                                                          # label circle of the top sleeve
+            s += poly(p3.proj(cam, p3.ring(cam, cx_, cz_, .05, 0, 18), y + .001), '#E8DCC4', 'opacity=".55"')
     return s
 
 def floor_lamp(cam, rid):
@@ -250,7 +258,7 @@ def scene(cam, rid):
     b += blob(cam, rid, 4.05, 2.75, .3, .6)
     b += cast(cam, rid, 4.05, 2.75, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
     b += standing(cam, rid, 4.05, 2.75, 'waiter', 1.8, mirror=True)
-    b += drinks_trolley(cam, rid, 3.3, 1.3)
+    b += drinks_trolley(cam, rid, 3.12, 1.0)
     b += lamp_pool(cam, rid, r=2.3)
     b += table_block(cam, rid, PENDANTS)
     b += f'<rect width="{W}" height="{H}" fill="url(#{rid}grade)"/>'
