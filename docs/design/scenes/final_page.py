@@ -26,6 +26,29 @@ def jazz(src):
         m = re.search(r'<svg x="' + x0 + r'(\.\d+)?" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 100 200"[^>]*>', fr)
         e = fr.index('</svg>', m.end())
         fr = fr[:m.end()] + person_art(kind, 'r9', rim='#C49A6C') + fr[e:]
+    # T10/T11/T13 shared fixes, taken from the current library so all four looks stay identical
+    cam = Cam(**CAMP)
+    def between(a, b, new):
+        assert fr.count(a) == 1 and fr.count(b) == 1, (fr.count(a), fr.count(b), a[:60])
+        i, j = fr.index(a), fr.index(b)
+        assert i < j
+        return fr[:i] + new + fr[j:]
+    order = sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k]))
+    x, y, s_ = place_at(cam, order[0])                                        # opponents: outline in one path
+    first = chair_back(x + s_ / 2, y, s_, 'r9', cam.pt(SEATS_BEHIND[order[0]][0], .47, SEATS_BEHIND[order[0]][2])[1], s_ * .86)
+    ped = pedestal(cam, 'r9'); ped = ped[:ped.index('/>') + 2]                # its first shape marks where the players end
+    fr = between(first, ped, ''.join(seated_player(cam, 'r9', k) for k in order))
+    table = p3.poker_table(cam, 'r9', TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
+    tx, ty = cam.pt(0, TY, 0)
+    glow = f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
+    fr = between(table, glow, p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY) + table + rail_props(cam, 'r9'))                 # drinks and chips stand on the rail
+    fr, n = re.subn(r'<line x1="([\d.]+)" y1="[\d.]+" x2="[\d.]+" y2="([\d.]+)" stroke="url\(#r9cordfade\)"[^>]*/>',
+                    lambda m: p3.cord('r9', float(m[1]), float(m[2]) + 1.5, 1.6, y0=float(m[2]) - 30, o0=0), fr)
+    assert n == 2                                                             # cords fade out below the drum and its lettering
+    you = '110 94 110 124 Z" fill="#0B0607" stroke="#D4A93E"'
+    i = fr.index(you, fr.index('<svg class="scene"'))                         # the figure in the scene, not the sidebar avatar
+    assert you not in fr[i + 1:]
+    fr = fr[:i] + you.replace(' Z"', '"') + fr[i + len(you):]
     html, _ = board_html([fr], 'Jazz club')
     return html
 

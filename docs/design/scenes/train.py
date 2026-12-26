@@ -30,21 +30,27 @@ def extra_defs(rid):
 # ------------------------------------------------------------------ walls
 def clerestory(cam, rid):
     """Tall salon car: a row of small clerestory windows and a brass cornice above the luggage racks."""
-    s = ''
     y0, y1 = 2.48, 2.78
-    x = -6.0 - .275
-    while x < 6.3:
-        q = wall_quad(cam, x, x + .55, WALLZ - .002, y0, y1)
-        s += poly(q, f'url(#{rid}night)')
-        for k in range(3):
-            sx_, sy_ = cam.pt(x + .1 + k * .17, y1 - .06 - (k % 2) * .08, WALLZ - .003)
-            s += f'<circle cx="{sx_:.1f}" cy="{sy_:.1f}" r=".9" fill="#fff" opacity=".6"/>'
-        g0, g1 = cam.pt(x + .06, y1 - .02, WALLZ - .003), cam.pt(x + .2, y0 + .02, WALLZ - .003)
-        s += f'<line x1="{g0[0]:.1f}" y1="{g0[1]:.1f}" x2="{g1[0]:.1f}" y2="{g1[1]:.1f}" stroke="#fff" stroke-opacity=".08" stroke-width="5"/>'
+    rng = random.Random(77)
+    xs = [-6.275 + .75 * i for i in range(17)]
+    quads = [wall_quad(cam, x, x + .55, WALLZ - .002, y0, y1) for x in xs]
+    top_, bot_ = cam.pt(0, y1, WALLZ)[1], cam.pt(0, y0, WALLZ)[1]
+    # one continuous night sky behind the whole row
+    s = f'<clipPath id="{rid}cler">' + ''.join(f'<polygon points="{P(q)}"/>' for q in quads) + f'</clipPath><g clip-path="url(#{rid}cler)">'
+    s += f'<rect x="0" y="{top_:.1f}" width="{W}" height="{bot_ - top_:.1f}" fill="url(#{rid}night)"/>'
+    for i in range(64):
+        s += f'<circle cx="{rng.random()*W:.1f}" cy="{top_ + rng.random()*(bot_ - top_)*.9:.1f}" r="{.35 + rng.random()**2*.75:.2f}" fill="#fff" opacity="{.25 + rng.random()*.5:.2f}"/>'
+    for cx_, cw in ((250, 210), (640, 150), (905, 170)):                      # thin moonlit cloud drifting across several panes
+        s += f'<ellipse cx="{cx_}" cy="{bot_ - 7:.1f}" rx="{cw/2}" ry="4.5" fill="#8FA4D0" opacity=".16" filter="url(#{rid}blur2)"/>'
+    s += '</g>'
+    for i, (x, q) in enumerate(zip(xs, quads)):
+        if i % 5 != 2:                                                        # each pane catches the lamplight differently
+            gx, gw_, go = .04 + rng.random() * .3, 2 + rng.random() * 5, .04 + rng.random() * .05
+            g0, g1 = cam.pt(x + gx, y1 - .02, WALLZ - .003), cam.pt(x + gx + .12, y0 + .02, WALLZ - .003)
+            s += f'<line x1="{g0[0]:.1f}" y1="{g0[1]:.1f}" x2="{g1[0]:.1f}" y2="{g1[1]:.1f}" stroke="#fff" stroke-opacity="{go:.3f}" stroke-width="{gw_:.1f}"/>'
         s += f'<polygon points="{P(q)}" fill="none" stroke="#8A6A30" stroke-opacity=".6" stroke-width="1.2"/>'
         m = cam.pt(x + .275, y0, WALLZ - .003), cam.pt(x + .275, y1, WALLZ - .003)
         s += f'<line x1="{m[0][0]:.1f}" y1="{m[0][1]:.1f}" x2="{m[1][0]:.1f}" y2="{m[1][1]:.1f}" stroke="#8A6A30" stroke-opacity=".4" stroke-width="1"/>'
-        x += .75
     for yy, w_ in ((2.9, 3.5), (2.96, 1.5)):
         a_, b_ = cam.pt(-7, yy, WALLZ - .01), cam.pt(7, yy, WALLZ - .01)
         s += f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="{w_}"/>'
@@ -53,10 +59,13 @@ def clerestory(cam, rid):
 def landscape(cam, rid, rng):
     """One continuous moonlit landscape far behind the wall, seen through every window."""
     s = f'<rect width="{W}" height="{H}" fill="url(#{rid}night)"/>'
-    for i in range(90):
-        s += f'<circle cx="{rng.random()*W:.0f}" cy="{rng.random()*170:.0f}" r="{.5+rng.random():.1f}" fill="#fff" opacity="{.25+rng.random()*.5:.2f}"/>'
     mx, my = cam.pt(1.25, 1.62, WALLZ)
-    s += f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="46" fill="#F4EAD5" opacity=".08"/><circle cx="{mx:.1f}" cy="{my:.1f}" r="15" fill="#F4EAD5"/><circle cx="{mx - 4:.1f}" cy="{my - 3:.1f}" r="3.5" fill="#D8CFC0" opacity=".6"/>'
+    for i in range(90):
+        x_, y_, r_, o_ = rng.random()*W, rng.random()*170, .5 + rng.random()*.7, .25 + rng.random()*.5
+        if math.hypot(x_ - mx, y_ - my) > 30:                                 # the moon outshines the stars near it
+            s += f'<circle cx="{x_:.0f}" cy="{y_:.0f}" r="{r_:.1f}" fill="#fff" opacity="{o_:.2f}"/>'
+    s += f'<defs><radialGradient id="{rid}moonglow"><stop offset="0" stop-color="#F4EAD5" stop-opacity=".34"/><stop offset=".4" stop-color="#C8D0E8" stop-opacity=".12"/><stop offset="1" stop-color="#C8D0E8" stop-opacity="0"/></radialGradient></defs>'
+    s += f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="62" fill="url(#{rid}moonglow)"/><circle cx="{mx:.1f}" cy="{my:.1f}" r="15" fill="#F4EAD5"/><circle cx="{mx - 4:.1f}" cy="{my - 3:.1f}" r="3.5" fill="#D8CFC0" opacity=".6"/>'
     base = cam.pt(0, 1.18, WALLZ)[1]
     far = ' '.join(f'{x},{base - 26 - 14*math.sin(x/61) - 9*math.sin(x/23):.0f}' for x in range(0, W + 10, 10))
     s += f'<polygon points="0,{H} {far} {W},{H}" fill="#070B16"/>'
@@ -178,6 +187,73 @@ def floor(cam, rid, rng):
     return s
 
 # ------------------------------------------------------------------ dining tables
+SIT = -.42                                   # a standing figure lowered by this much sits on the .46 m seat
+
+def _limb(pts, ws):
+    """Tapered limb through pts (screen) with widths ws: list of svg shape bodies (fill added by the caller)."""
+    out = []
+    for (p, q, w0, w1) in zip(pts, pts[1:], ws, ws[1:]):
+        L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1
+        nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+        out.append(f'<polygon points="{p[0]+nx*w0/2:.2f},{p[1]+ny*w0/2:.2f} {q[0]+nx*w1/2:.2f},{q[1]+ny*w1/2:.2f} {q[0]-nx*w1/2:.2f},{q[1]-ny*w1/2:.2f} {p[0]-nx*w0/2:.2f},{p[1]-ny*w0/2:.2f}"')
+    for p, w in zip(pts[:-1], ws):
+        out.append(f'<circle cx="{p[0]:.2f}" cy="{p[1]:.2f}" r="{w/2:.2f}"')
+    return out
+
+def diner_arms(cam, rid, x, z, zg, d, guest, hs):
+    """Two jointed arms: shoulder -> elbow at the table's far edge -> wrist on the cloth, then cuff and hand.
+    hs: side (-1/1) of the hand that holds the glass, the side of the table lamp."""
+    gx, gy = cam.pt(x, SIT, zg); gh = cam.scale(x, SIT, zg) * 1.8; u = gh / 200       # u: one unit of the figure art
+    mir = hs < 0
+    lo, hi = (39.5, 56.5) if guest == 'flapper' else (35, 60)                              # shoulder joints in the art
+    if mir:
+        lo, hi = 100 - hi, 100 - lo
+    wsh, wel, wwr = (8, 6.6, 4.8) if guest == 'flapper' else (10.5, 9, 6.8)
+    g = f'{rid}arm{int((x + 9) * 10)}'
+    s = ''
+    for sg in (-hs, hs):
+        sh = (gx + ((lo if sg < 0 else hi) - 50) * u, gy - gh + (50 if guest == 'flapper' else 52) * u)
+        el = cam.pt(x + sg * .2, .775, z + d - .06)
+        holds = sg == hs
+        wr = cam.pt(x + sg * .13, .795, z - .035) if holds else cam.pt(x + sg * .1, .775, z + .03)
+        shapes = _limb([sh, el, wr], [wsh * u, wel * u, wwr * u])
+        s += f'<defs><linearGradient id="{g}{sg}" gradientUnits="userSpaceOnUse" x1="0" y1="{sh[1]:.1f}" x2="0" y2="{wr[1]:.1f}"><stop offset="0" stop-color="#33211C"/><stop offset="1" stop-color="#1A0F0E"/></linearGradient></defs>'
+        # soft contact shadow of the forearm on the cloth
+        for k_ in (1.0, 1.5, 2.0):
+            s += f'<line x1="{el[0]:.1f}" y1="{el[1] + 2.5*u:.1f}" x2="{wr[0]:.1f}" y2="{wr[1] + 3*u:.1f}" stroke="#000" stroke-opacity=".11" stroke-width="{wwr*u*k_:.1f}" stroke-linecap="round"/>'
+        s += ''.join(q + ' fill="#050203" stroke="#050203" stroke-width="1.4" stroke-linejoin="round"/>' for q in shapes)
+        s += ''.join(q + f' fill="url(#{g}{sg})"/>' for q in shapes)
+        s += f'<circle cx="{sh[0]:.2f}" cy="{sh[1]:.2f}" r="{wsh*u/2 + .8:.2f}" fill="#33211C"/>'         # the shoulder runs into the body: no outline there
+        if holds:                                                                      # rim on the lamp side only
+            def off(p, q, w0, w1):
+                L = math.hypot(q[0] - p[0], q[1] - p[1]); nx, ny = -(q[1] - p[1]) / L, (q[0] - p[0]) / L
+                if nx * hs < 0:
+                    nx, ny = -nx, -ny
+                return (p[0] + nx*w0*.42, p[1] + ny*w0*.42), (q[0] + nx*w1*.42, q[1] + ny*w1*.42)
+            a0, a1 = off(sh, el, wsh*u, wel*u); b0, b1 = off(el, wr, wel*u, wwr*u)
+            s += f'<path d="M{a0[0]:.1f} {a0[1]:.1f} L{a1[0]:.1f} {a1[1]:.1f} Q{el[0] + hs*wel*u*.5:.1f} {el[1] + wel*u*.3:.1f} {b0[0]:.1f} {b0[1]:.1f} L{b1[0]:.1f} {b1[1]:.1f}" stroke="{RIM}" stroke-opacity=".6" stroke-width="1" fill="none" stroke-linecap="round"/>'
+        # cuff (suit) or bracelet (flapper) across the wrist
+        L = math.hypot(wr[0] - el[0], wr[1] - el[1]); dx, dy = (wr[0] - el[0]) / L, (wr[1] - el[1]) / L
+        cw, cl, cc = (wwr*u*.54, 2.2*u, '#CFC6B4') if guest == 'suit' else (wwr*u*.52, 1.1*u, '#C9A15A')
+        s += f'<line x1="{wr[0] - dy*cw:.2f}" y1="{wr[1] + dx*cw:.2f}" x2="{wr[0] + dy*cw:.2f}" y2="{wr[1] - dx*cw:.2f}" stroke="{cc}" stroke-width="{cl:.2f}"/>'
+        ang = math.degrees(math.atan2(dy, dx))
+        flip = -1 if (sg < 0) else 1                                                   # palm down: the thumb is on the body side
+        k = u * (.92 if guest == 'flapper' else 1.08)
+        if holds:
+            # glass stands on the cloth, the fingers close around its stem
+            bx, by = cam.pt(x + sg * .085, .762, z - .1); gs = cam.scale(x, .76, z) * .9
+            s += p3.glass_coupe(bx, by, gs, '#C88A3A' if guest == 'flapper' else '#B8782A')
+            hx, hy = bx, by - gs * .055
+            s += f'<path d="M{wr[0] - dy*wwr*u*.36:.2f} {wr[1] + dx*wwr*u*.36:.2f} L{hx - hs*1.5*k:.2f} {hy + 3*k:.2f} L{hx - hs*3.2*k:.2f} {hy + .6*k:.2f} L{hx - hs*2.6*k:.2f} {hy - 2.4*k:.2f} L{wr[0] + dy*wwr*u*.36:.2f} {wr[1] - dx*wwr*u*.36:.2f}Z" fill="#241612" stroke="#241612" stroke-width="{1.6*k:.2f}" stroke-linejoin="round"/>'
+            for j in (-.9, 1.0):                                                       # creases between the fingers
+                s += f'<line x1="{hx - hs*3.4*k:.2f}" y1="{hy + j*k:.2f}" x2="{hx + hs*.6*k:.2f}" y2="{hy + (j - .3)*k:.2f}" stroke="#0A0504" stroke-width=".7"/>'
+        else:
+            # flat hand resting on the cloth: palm, four fingers, thumb
+            s += (f'<g transform="translate({wr[0] + dx*.8*u:.2f} {wr[1] + dy*.8*u:.2f}) rotate({ang:.1f}) scale({k:.3f} {k*flip:.3f})">'
+                  f'<path d="M0 -2.4 Q3 -3.6 6 -3.2 L11 -2.6 Q12.4 -2.2 11.6 -1.3 L12.6 -.9 Q13.6 -.2 12.4 .5 L12.2 1.1 Q12.6 2 11.2 2.1 L9.6 2.8 Q8.6 3.4 6 3 Q4.6 5 6.6 6 Q6.8 7.4 5 6.9 Q2 5.8 1.4 3 L0 2.4Z" fill="#241612" stroke="#0A0504" stroke-width=".5"/>'
+                  f'<path d="M7 -1.3 L11.6 -1.3 M7 .4 L12.2 .6 M7 1.9 L10.8 2" stroke="#0A0504" stroke-width=".5" fill="none"/></g>')
+    return s
+
 def dining_chair(cam, rid, x, z):
     """Tall upholstered train-dining chair back (seen from the front, behind the sitter)."""
     w = .5
@@ -224,7 +300,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         cut = cam.pt(x, .76, z - d)[1]
         clip_id = f'{rid}dg{int((x + 9) * 10)}'
         s += f'<clipPath id="{clip_id}"><rect x="0" y="0" width="{W}" height="{cut:.1f}"/></clipPath><g clip-path="url(#{clip_id})">'
-        s += standing(cam, rid, x, zg, guest, 1.8, y0=-.52, mirror=mirror, arms=False)
+        s += standing(cam, rid, x, zg, guest, 1.8, y0=SIT, mirror=mirror, arms=False)
         s += '</g>'
     # table back legs
     for lx in (x - a + .06, x + a - .06):
@@ -274,20 +350,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         sc = cam.scale(x, .76, z)
         s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.075:.1f}" ry="{sc*.027:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
     if guest:
-        # forearms resting on the cloth, hands meeting near the front; a glass held in one hand
-        gsx, gsy = cam.pt(x, -.52, zg); ghp = cam.scale(x, -.52, zg) * 1.8; gw = ghp * .5
-        sh_y = gsy - ghp + 50 / 200 * ghp
-        for sg in (-1, 1):
-            shx = gsx - gw / 2 + (30 if sg < 0 else 66) / 100 * gw
-            el = cam.pt(x + sg * .16, .77, z + d - .05)
-            hd = cam.pt(x + sg * .07, .77, z - .02)
-            s += f'<path d="M{shx:.1f} {sh_y:.1f} L{el[0]:.1f} {el[1]:.1f} L{hd[0]:.1f} {hd[1]:.1f}" fill="none" stroke="#120A0A" stroke-width="{gw*.13:.1f}" stroke-linecap="round" stroke-linejoin="round"/>'
-            if sg == -side:                                                   # rim only on the arm facing the lamp
-                s += f'<path d="M{shx + sg*gw*.06:.1f} {sh_y:.1f} L{el[0] + sg*gw*.06:.1f} {el[1]:.1f}" stroke="{RIM}" stroke-opacity=".5" stroke-width="1.2" fill="none"/>'
-            s += f'<ellipse cx="{hd[0]:.1f}" cy="{hd[1]:.1f}" rx="{gw*.07:.1f}" ry="{gw*.05:.1f}" fill="#1E120E"/>'
-        hx_, hy_ = cam.pt(x + (-.07 if mirror else .07), .77, z - .02)
-        s += p3.glass_coupe(hx_, hy_ + 1, cam.scale(x, .76, z) * .9, '#C88A3A' if mirror else '#B8782A')
-        s += f'<ellipse cx="{hx_:.1f}" cy="{hy_ - 1:.1f}" rx="{gw*.075:.1f}" ry="{gw*.055:.1f}" fill="#1E120E"/>'
+        s += diner_arms(cam, rid, x, z, zg, d, guest, -side)
     gx, gy = cam.pt(x + side * .29, .76, z + .11); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s
@@ -320,7 +383,7 @@ def tulip_pendant(cam, rid, x, y, z):
     cx_, cy_ = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     w, h = sc * .12, sc * .16
-    s = f'<line x1="{cx_:.1f}" y1="{cy_ - sc*.75:.1f}" x2="{cx_:.1f}" y2="{cy_ - h:.1f}" stroke="url(#{rid}cordfade)" stroke-width="{max(1.5, sc*.012):.1f}"/>'
+    s = p3.cord(rid, cx_, cy_ - h * 1.1, 1.8)
     s += f'<circle cx="{cx_:.1f}" cy="{cy_ - h*.4:.1f}" r="{sc*.8:.1f}" fill="url(#{rid}glow)" opacity=".5"/>'
     s += f'<path d="M{cx_ - w*.35:.1f} {cy_ - h:.1f} L{cx_ + w*.35:.1f} {cy_ - h:.1f} Q{cx_ + w*1.1:.1f} {cy_ - h*.5:.1f} {cx_ + w:.1f} {cy_:.1f} Q{cx_:.1f} {cy_ + h*.12:.1f} {cx_ - w:.1f} {cy_:.1f} Q{cx_ - w*1.1:.1f} {cy_ - h*.5:.1f} {cx_ - w*.35:.1f} {cy_ - h:.1f}Z" fill="url(#{rid}frost)"/>'
     for k in (-.5, 0, .5):

@@ -188,13 +188,26 @@ def poker_table(cam, rid, a, b, r, y, felt=('#6E2230', '#4E1722', '#36101A')):
     return s
 
 
+def table_base(cam, a, b, r, y):
+    """Solid body under the rail: closes the slit between the raised rail and the lower wood ring."""
+    return poly(rrect(cam, a - .03, b - .03, r - .03, y + .03), '#1C0E08')
+
+def cord(rid, x, y1, w=2.0, y0=0.0, o0=.3):
+    """Cloth lamp cord from the lamp cap (y1) up to y0, fading from solid to opacity o0.
+    A thin rect, not a line: a bounding-box gradient paints nothing on a line without width."""
+    g = f'{rid}cord{int(x)}'
+    return (f'<defs><linearGradient id="{g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E5434" stop-opacity="{o0}"/>'
+            f'<stop offset="1" stop-color="#8A6A40"/></linearGradient>'
+            f'<linearGradient id="{g}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050303" stop-opacity="{o0}"/><stop offset="1" stop-color="#050303"/></linearGradient></defs>'
+            f'<rect x="{x - w/2 - .6:.1f}" y="{y0:.1f}" width="{w + 1.2:.1f}" height="{y1 - y0:.1f}" fill="url(#{g}e)" opacity=".45"/>'
+            f'<rect x="{x - w/2:.1f}" y="{y0:.1f}" width="{w:.1f}" height="{y1 - y0:.1f}" fill="url(#{g})"/>')
+
 def pendant(cam, rid, x, y, z):
     """Deco pendant lamp: brass cap, amber glass shade, glowing underside, cord to the ceiling."""
     s = ''
     cx_, cy_ = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
-    top = cam.pt(x, 4.0, z)
-    s += f'<line x1="{cx_:.1f}" y1="{cy_ - sc*.75:.1f}" x2="{cx_:.1f}" y2="{cy_ - sc*.2:.1f}" stroke="url(#{rid}cordfade)" stroke-width="{max(1, sc*.008):.1f}"/>'
+    s += cord(rid, cx_, cy_ - sc*.185, 1.6)
     s += f'<circle cx="{cx_:.1f}" cy="{cy_ + sc*.02:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}glow)" opacity=".55"/>'
     # shade: bell shape
     w, h = sc * .17, sc * .17

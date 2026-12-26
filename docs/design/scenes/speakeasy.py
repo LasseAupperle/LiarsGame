@@ -343,7 +343,7 @@ def enamel_pendant(cam, rid, x, y, z):
     cx_, cy_ = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     w, h = sc * .17, sc * .12
-    s = f'<line x1="{cx_:.1f}" y1="{cy_ - sc*.75:.1f}" x2="{cx_:.1f}" y2="{cy_ - h:.1f}" stroke="url(#{rid}cordfade)" stroke-width="{max(1, sc*.008):.1f}"/>'
+    s = p3.cord(rid, cx_, cy_ - h * 1.3, 1.6)
     s += f'<circle cx="{cx_:.1f}" cy="{cy_ + sc*.02:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}glow)" opacity=".5"/>'
     s += f'<path d="M{cx_ - w:.1f} {cy_:.1f} Q{cx_ - w*.9:.1f} {cy_ - h*1.1:.1f} {cx_:.1f} {cy_ - h*1.15:.1f} Q{cx_ + w*.9:.1f} {cy_ - h*1.1:.1f} {cx_ + w:.1f} {cy_:.1f}Z" fill="url(#{rid}enamel)"/>'
     s += f'<path d="M{cx_ - w*.55:.1f} {cy_ - h*.75:.1f} Q{cx_ - w*.3:.1f} {cy_ - h*1.02:.1f} {cx_ + w*.05:.1f} {cy_ - h*1.08:.1f}" stroke="#BFE0C8" stroke-opacity=".35" stroke-width="{max(1, sc*.01):.1f}" fill="none"/>'

@@ -42,18 +42,22 @@ def hat(name, color):
 
 def fig_flat(color, hatname, x, y, size):
     """Flat silhouette (used for you, seen from behind)."""
-    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 Z" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>'
+    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>'
             f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>')
     return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
             f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{hat(hatname, color)}</svg>')
 
-def fig_lit(rid, color, hatname, x, y, size):
-    """Lit silhouette for the seated opponents."""
-    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 Z" fill="url(#{rid}figlit)" stroke="{color}" stroke-width="2.5"/>'
+def fig_lit(rid, color, hatname, x, y, size, ext=124):
+    """Lit silhouette for the seated opponents. ext: art y down to which the body runs on (the table's
+    far rail). The coloured outline is ONE open path, so shoulders and sides can never step apart."""
+    bust = 'C10 94 30 80 60 80 C90 80 110 94 110 124'
+    body = (f'<path d="M10 124 {bust} Z" fill="url(#{rid}figlit)"/>'
+            f'<rect x="10" y="123.8" width="100" height="{ext - 123.8:.2f}" fill="url(#{rid}figlow)"/>'
+            f'<path d="M10 {ext:.2f} L10 124 {bust} L110 {ext:.2f}" fill="none" stroke="{color}" stroke-width="2.5"/>'
             f'<rect x="51" y="62" width="18" height="22" fill="#0E0809"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="url(#{rid}facelit)" stroke="{color}" stroke-width="2.5"/>'
             f'<path d="M44 33 Q60 24 76 33" stroke="#FFE2A8" stroke-opacity=".28" stroke-width="2" fill="none"/>'
-            f'<path d="M22 92 Q40 82 60 82" stroke="#FFE2A8" stroke-opacity=".16" stroke-width="2" fill="none"/>')
-    return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
+            f'<path d="M23 95 Q34 86 49 84" stroke="#FFE2A8" stroke-opacity=".16" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    return (f'<svg x="{x:.2f}" y="{y:.2f}" width="{size:.2f}" height="{size:.2f}" viewBox="0 0 120 120" overflow="visible">'
             f'{body}{hat(hatname, color)}</svg>')
 
 def place_at(cam, key):
@@ -82,13 +86,8 @@ def seated_player(cam, rid, key):
     cx = x + s / 2
     seat_y = cam.pt(X, .47, Z)[1]
     out = chair_back(cx, y, s, rid, seat_y, s * .86)
-    out += fig_lit(rid, color, hatname, x, y, s)
-    bwid = s * 100 / 120
-    top = y + s * 118 / 120
     bot = cam.pt(X, TY + .04, TAB['b'])[1] + 1.5
-    sw = max(1.2, s * 2.5 / 120)
-    out += f'<rect x="{cx - bwid/2:.1f}" y="{top:.1f}" width="{bwid:.1f}" height="{bot - top:.1f}" fill="url(#{rid}figlow)"/>'
-    out += f'<path d="M{cx - bwid/2:.1f} {top - 1:.1f} L{cx - bwid/2:.1f} {bot:.1f} M{cx + bwid/2:.1f} {top - 1:.1f} L{cx + bwid/2:.1f} {bot:.1f}" stroke="{color}" stroke-width="{sw:.1f}"/>'
+    out += fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120)
     return out
 
 # ---------------------------------------------------------------- standing people (100 x 200 box, feet at y=200)
@@ -263,16 +262,22 @@ def ashtray(cam, rid, x, y, z):
     s += f'<circle cx="{b_[0]:.1f}" cy="{b_[1]:.1f}" r="{max(1, cam.scale(x, y, z)*.004):.1f}" fill="#FF7A3A"/>'
     return s
 
+def rail_z(x, inset=.085):
+    """z of the middle of the far rail at x, following the rounded table corners."""
+    a, b, r = TAB['a'], TAB['b'], TAB['r']
+    dx = abs(x) - (a - r)
+    return b - inset if dx <= 0 else (b - r) + math.sqrt(max(0, (r - inset) ** 2 - dx * dx))
+
 def rail_props(cam, rid):
     b = TAB['b']
     y = TY + .036
     zb = b - .17 * .5
     s = ''
     for x, glass, extra in [(-1.3, 'coupe', 'chips'), (0.0, 'martini', 'ash'), (1.3, 'high', 'chips')]:
-        gx, gy = cam.pt(x + .44, y, zb); gs = cam.scale(x, y, zb)
+        gx, gy = cam.pt(x + .44, y, rail_z(x + .44)); gs = cam.scale(x, y, zb)
         s += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[glass](gx, gy, gs)
         if extra == 'chips':
-            s += chip_stack(cam, x - .46, y, zb, 4, '#9E2A2B') + chip_stack(cam, x - .4, y, zb + .01, 3, '#E8DCC4')
+            s += chip_stack(cam, x - .4, y, rail_z(x - .4) + .01, 3, '#E8DCC4') + chip_stack(cam, x - .46, y, rail_z(x - .46), 4, '#9E2A2B')
         else:
             s += ashtray(cam, rid, x - .44, y, zb)
     zn = -zb
@@ -346,6 +351,7 @@ def table_block(cam, rid, pendants, pendant_fn=None):
     for k in sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k])):
         b += seated_player(cam, rid, k)
     b += pedestal(cam, rid)
+    b += p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY)
     b += p3.poker_table(cam, rid, TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
     b += rail_props(cam, rid)
     tx, ty = cam.pt(0, TY, 0)

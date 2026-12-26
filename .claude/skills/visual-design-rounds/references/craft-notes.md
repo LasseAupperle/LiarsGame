@@ -81,3 +81,8 @@
   still has its own arms and held glass; strip them, or it grows a third arm.
 - **Labels fit their surface.** Text on a crate, door or sign must stay inside that face at 4×.
 - **No copy-paste tells.** The same label or number twice in one scene reads as duplication.
+- **A gradient paints nothing on a perfectly vertical or horizontal `<line>`** (its bounding box has no width or height). Lamp cords vanished that way in every look and the lamps floated. Use a thin `<rect>`, and check that every hanging thing visibly hangs from something. The same thin box clips blur filters: layer a few translucent strokes instead.
+- **Arms are jointed and tapered:** shoulder inside the torso, elbow, wrist, then cuff and a hand with fingers. Thumb on the body side when the palm is down. No outline ring around the shoulder.
+- **Props follow curved edges:** compute the middle of the rail at that x instead of reusing the straight part's depth.
+- **One outline is one path.** Two strokes that meet (shoulder curve + side line) will step apart by a pixel.
+- **Repeated windows share one sky** through a clip path; vary the reflections per pane.
