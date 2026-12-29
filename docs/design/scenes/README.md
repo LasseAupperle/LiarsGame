@@ -35,7 +35,12 @@ table and seats; it stops when a colour or filter has no definition. `phone_shot
 
 ## Background motion
 
-`python3 motion.py urls.json` builds the moving jazz club on a phone: `out/mo-jazz-{light,calm,lively}.dc.html`, one level each, and
-`out/mo-setting.dc.html`, the working "Background motion" setting (Off / Lights / Calm / Lively). One page holds all levels; a class on
-`.room` picks one, and "reduce motion" always wins. Every moving thing sits on its own small layer. The band is the same art as on desktop,
-cut at its joints with helpers from `lib/scene.py` (`turn`, `playing`, `head_on`); its loops share whole beats (`--beat`). The still pictures show the same room.
+`python3 motion.py urls.json` builds the four moving rooms on a phone, `out/mo-<room>.dc.html` (with buttons for the level), and
+`out/mo-setting.dc.html`, the working "Background motion" setting (Off / Lights / Calm / Lively; Calm is the start). One page holds all levels;
+a class on `.room` picks one, and "reduce motion" always wins. Lights: only lights and flames move. Calm: also people and scenery, small and slow.
+Lively: bigger and faster, with swinging lamps, smoke or sparks.
+
+The still and the moving pictures come from the same drawing. In the scene code `lay(classes, svg, box, origin)` marks a part that may move;
+the still pages drop the marks (`unlay`), `motion.py` puts every marked part on a small layer of its own (`moving`) and holds the css that animates
+the classes. Joints are made with `turn`, `playing` and `head_on` in `lib/scene.py`. Loops that belong to music share whole beats (`--beat`).
+The landscape of the train consists of strips drawn twice, which shift by half their width.

@@ -51,6 +51,10 @@ PEOPLE = (prow('Lasse', '#D4A93E', '(you)', '<span class="tag">Host</span>') + p
 seg = lambda name, a, on, extra='': f'<div><div class="sec">{name}</div><div class="seg">' + ''.join(f'<button{" class=" + chr(34) + "on" + chr(34) if k == on else ""}>{t}</button>' for k, t in enumerate(a)) + f'</div>{extra}</div>'
 stepper = '<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px"><span class="muted" style="font-size: 13px">Minutes</span><span style="display: flex; align-items: center; gap: 8px"><button class="ib" style="width: 32px; height: 32px; border: 1px solid rgba(201,161,90,.5)" aria-label="Fewer minutes">−</button><b class="h" style="font-size: 20px">15</b><button class="ib" style="width: 32px; height: 32px; border: 1px solid rgba(201,161,90,.5)" aria-label="More minutes">+</button></span></div>'
 hlp = lambda t: f'<div class="help">{t}</div>'
+def motion(label=13, h=40):
+    """How much the background moves: the same four levels as in Settings, Display."""
+    return (f'<div style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: {label}px; font-weight: 600">Background motion</span><div class="seg" style="grid-template-columns: repeat(4, minmax(0, 1fr))" role="group" aria-label="Background motion">'
+            f'<sc-for list="{{{{ levels }}}}" as="l" hint-placeholder-count="4"><button class="{{{{ l.on }}}}" aria-pressed="{{{{ l.pressed }}}}" onClick="{{{{ l.pick }}}}" style="height: {h}px; cursor: pointer">{{{{ l.name }}}}</button></sc-for></div></div>')
 ALSO = 'Only you see it. Everyone picks their own.'
 
 LOBBY_D = f'''<div style="position: absolute; inset: 0; display: flex; flex-direction: column">
@@ -65,8 +69,8 @@ LOBBY_D = f'''<div style="position: absolute; inset: 0; display: flex; flex-dire
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="scrim" aria-hidden="true"></div>
 <div class="win" role="dialog" aria-label="Your room" style="position: absolute; left: 190px; top: 30px; width: 900px; height: 740px; padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between">
 <div style="display: flex; align-items: baseline; justify-content: space-between"><h2 class="h" style="margin: 0; font-size: 30px; font-style: italic; color: #EBCB8B">Your room</h2><span class="muted" style="font-size: 13px">{ALSO}</span></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">{card(196, 16, True)}</div>
-<div style="display: flex; align-items: center; justify-content: space-between"><span class="muted" style="font-size: 13px">Remembered on this device. You can also change it during the game.</span><button class="btn bp" style="min-width: 130px" onClick="{{{{ close }}}}">Done</button></div></div></sc-if>'''
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">{card(176, 16, True)}</div>
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 24px"><div style="width: 400px">{motion(14)}</div><span class="muted" style="flex: 1; font-size: 13px; line-height: 1.45">Remembered on this device. You can also change both during the game.</span><button class="btn bp" style="min-width: 130px" onClick="{{{{ close }}}}">Done</button></div></div></sc-if>'''
 
 LOBBY_P = f'''<div style="position: absolute; inset: 0; display: flex; flex-direction: column">
 <div style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 6px; border-bottom: 1px solid rgba(201,161,90,.25)"><button class="ib" aria-label="Leave lobby">{BACK}</button><h1 class="h" style="margin: 0; font-size: 20px; font-style: italic">The Lobby</h1><button class="ib" aria-label="Chat">{CHAT}</button></div>
@@ -76,7 +80,8 @@ LOBBY_P = f'''<div style="position: absolute; inset: 0; display: flex; flex-dire
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="scrim" aria-hidden="true"></div>
 <div class="sheet" role="dialog" aria-label="Your room"><div class="grab"></div>
 <div style="display: flex; flex-direction: column; gap: 4px"><h2 class="h" style="margin: 0; font-size: 26px; font-style: italic; color: #EBCB8B">Your room</h2><span class="muted" style="font-size: 13px">{ALSO}</span></div>
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">{card(142, 13, False)}</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">{card(118, 13, False)}</div>
+{motion(14, 44)}
 <button class="btn bp" onClick="{{{{ close }}}}">Done</button></div></sc-if>'''
 
 def menu():
@@ -89,13 +94,14 @@ GAME_D = f'''{bigs('50% 0%', 'game')}
 <div style="position: absolute; right: 0; top: 0; width: 340px; height: 60px; box-sizing: border-box; padding-right: 14px; background: #140B0D; border-bottom: 1px solid rgba(201,161,90,.25); display: flex; align-items: center; justify-content: flex-end"><button class="ib" aria-label="Menu" aria-expanded="{{{{ expanded }}}}" onClick="{{{{ toggle }}}}" style="background: {{{{ dotBg }}}}">{DOTS}</button></div>
 <sc-if value="{{{{ isMenu }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop" role="menu" aria-label="Table menu">{menu()}</div></sc-if>
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop" role="dialog" aria-label="Your room" style="width: 392px; padding: 8px 14px 14px; gap: 8px">{HEAD(22)}
-<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">{card(112, 13, False)}</div><span class="muted" style="font-size: 12px; padding-top: 4px">{ALSO} The game goes on.</span></div></sc-if>'''
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">{card(112, 13, False)}</div>{motion(13)}<span class="muted" style="font-size: 12px; padding-top: 4px">{ALSO} The game goes on.</span></div></sc-if>'''
 
 GAME_P = f'''<div style="position: absolute; left: 0; right: 0; top: 56px; bottom: 0">{bigs('50% 0%', 'phone')}</div>
 <div style="position: absolute; left: 0; right: 0; top: 0; height: 56px; box-sizing: border-box; padding: 0 8px 0 16px; background: #140B0D; border-bottom: 1px solid rgba(201,161,90,.25); display: flex; align-items: center; justify-content: space-between"><span class="muted" style="font-size: 12px; letter-spacing: .14em">TABLE <b class="h" style="color: #EBCB8B; letter-spacing: .16em; font-size: 17px">K7Q2X</b></span><button class="ib" aria-label="Menu" aria-expanded="{{{{ expanded }}}}" onClick="{{{{ toggle }}}}" style="background: {{{{ dotBg }}}}">{DOTS}</button></div>
 <sc-if value="{{{{ isMenu }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="sheet" role="menu" aria-label="Table menu" style="gap: 4px"><div class="grab" style="margin-bottom: 10px"></div>{menu()}</div></sc-if>
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="sheet" role="dialog" aria-label="Your room" style="gap: 12px"><div class="grab"></div>{HEAD(24)}
 <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">{loop(f'<div style="display: flex; flex-direction: column; gap: 6px"><button class="th {{{{ r.on }}}}" onClick="{{{{ r.pick }}}}" aria-pressed="{{{{ r.pressed }}}}" aria-label="{{{{ r.name }}}}" style="height: 110px; width: 100%"><img class="pic" src="{{{{ r.room }}}}" alt="" style="object-position: 50% 0%">{TICK}</button><span style="font-size: 12px; font-weight: 600; text-align: center; line-height: 1.25">{{{{ r.short }}}}</span></div>')}</div>
+{motion(14, 44)}
 <span class="muted" style="font-size: 12px; text-align: center">{ALSO}</span></div></sc-if>'''
 
 def page(key, title, d, p, cap_d, cap_p, view, room=0):
@@ -122,14 +128,15 @@ def page(key, title, d, p, cap_d, cap_p, view, room=0):
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{{"$preview":{{"width":1810,"height":960}}}}'>
 class Component extends DCLogic {{
-  constructor(props) {{ super(props); this.state = {{ i: {room}, view: '{view}' }}; }}
+  constructor(props) {{ super(props); this.state = {{ i: {room}, mv: 2, view: '{view}' }}; }}
   renderVals() {{
     const R = {json.dumps(data, ensure_ascii=False)};
-    const s = this.state || {{ i: {room}, view: '{view}' }}, i = s.i, v = (view) => () => this.setState({{ view }});
+    const s = this.state || {{ i: {room}, mv: 2, view: '{view}' }}, i = s.i, v = (view) => () => this.setState({{ view }});
     return {{
       cur: R[i], isRoom: s.view === 'room', isMenu: s.view === 'menu', expanded: s.view === 'none' ? 'false' : 'true',
       dotBg: s.view === 'none' ? 'transparent' : 'rgba(201,161,90,.18)',
       openRoom: v('room'), openMenu: v('menu'), close: v('none'), toggle: v(s.view === 'none' ? 'menu' : 'none'),
+      levels: ['Off', 'Lights', 'Calm', 'Lively'].map((name, k) => ({{ name, on: k === s.mv ? 'on' : '', pressed: k === s.mv ? 'true' : 'false', pick: () => this.setState({{ mv: k }}) }})),
       rooms: R.map((r, k) => ({{ ...r, sel: k === i, on: k === i ? 'on' : '', pressed: k === i ? 'true' : 'false', op: k === i ? 1 : 0, pick: () => this.setState({{ i: k }}) }}))
     }};
   }}
