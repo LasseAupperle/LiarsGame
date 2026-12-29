@@ -1,9 +1,10 @@
 """The four phone rooms (layout B: whole table in view). One camera, one table and the same seats for every room.
-Usage: python3 phone_rooms.py [herringbone speakeasy train jazz]  ->  out/ph-<room>.dc.html (game) and out/phr-<room>.dc.html (empty room)"""
+Usage: python3 phone_rooms.py [herringbone speakeasy train jazz]  ->  out/ph-<room>.dc.html"""
 import sys, os
 import phone as ph
 from phone import *  # noqa
 import speakeasy as sp, train as tr, jazzband as jb
+from candle import candle, flame
 
 SEATS = dict(left=(-.92, TY - .02, 1.5), far=(0, TY - .02, 1.98), right=(.92, TY - .02, 1.5))
 TABLE = dict(a=1.08, b=1.47, r=.85)
@@ -24,16 +25,16 @@ def texts(cam):
     o += plate(*at(cam, .5, TY + .04, -RY + .2), 'You', 9, 45, 0, you=True)
     return o
 
-def finish(cam, rid, room, defs_, name, lampfn=None, empty=False):
-    """Table, players and the game's texts over a room: identical in all four."""
-    b = room + players_table(cam, rid, LAMPS, chairs=True, lampfn=lampfn, props=PROPS)
+def finish(cam, rid, room, defs_, name, lampfn=None, table=None):
+    """Table, players and the game's texts over a room: the same in all four; a room may bring its own table (drinks, candles)."""
+    table = table or players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=PROPS)
+    b = room + table + ''.join(lamp(cam, rid, *l, fn=lampfn) for l in LAMPS)
     b += f'<rect width="{PW}" height="{PH}" fill="url(#{rid}grade)"/>'
-    if not empty: b += you_and_chair(cam, rid)
+    b += you_and_chair(cam, rid)
     b += f'<rect width="{PW}" height="{PH}" fill="url(#{rid}vig)"/>'
-    o = texts(cam)
     miss = set(re.findall(r'url\(#([^)]+)\)', b)) - set(re.findall(r'id="([^"]+)"', b + defs_))
     assert not miss, f'{name}: no definition for {sorted(miss)}'
-    return screen(name, wrap(rid, b, defs_), '' if empty else o)
+    return screen(name, wrap(rid, b, defs_), texts(cam))
 
 def herringbone(cam, rid):
     L = dict(mirror=(0, 1.86, .56), sconces=[(-1.13, 1.86), (1.2, 1.86)], fire=(-1.835, 0), gram=(1.98, 0), firek=1.15)
@@ -75,9 +76,33 @@ def train(cam, rid):
 
 def jazz(cam, rid):
     parts, d = jazz_parts(cam, rid)
-    return ''.join(p[1] for p in parts), d, None
+    svg = lambda sh: ''.join(p[1] for p in parts if p[0].startswith('shadow-') == sh)
+    i = next(n for n, p in enumerate(parts) if p[0] == 'stage')
+    room = ''.join(p[1] for p in parts[:i] if not p[0].startswith('shadow-')) + f'<g opacity=".58">{svg(True)}</g>' + ''.join(p[1] for p in parts[i:])
+    front, lights, _ = jazz_table(cam, rid)
+    u = cam.scale(1.03, TY, .1)
+    for i, (x, y) in enumerate(lights):
+        front += (f'<radialGradient id="{rid}cw{i}"><stop offset="0" stop-color="#FFAA50" stop-opacity=".32"/><stop offset="1" stop-color="#FFAA50" stop-opacity="0"/></radialGradient>'
+                  f'<ellipse cx="{x + (.12 - .24*i)*u:.1f}" cy="{y + u*.13:.1f}" rx="{u*.42:.1f}" ry="{u*.25:.1f}" fill="url(#{rid}cw{i})"/><circle cx="{x:.1f}" cy="{y - u*.05:.1f}" r="{u*.26:.1f}" fill="url(#{rid}cw{i})"/>{flame(x, y, u, i + 1)}')
+    return room, d, None, front
 
-def jazz_parts(cam, rid, mv=False):
+def jazz_table(cam, rid):
+    """Players and table with the drinks, two candles and an ashtray. Returns (svg, tops of the candles, tip of the cigarette)."""
+    front = players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)])
+    tray, tip = ashtray(cam, .42, RY - .03)
+    lights = [candle(cam, x, .1) for x in (-1.035, 1.035)]
+    return front + tray + ''.join(c for c, _ in lights), [t for _, t in lights], tip
+
+def ashtray(cam, x, z):
+    """Glass ashtray with a cigarette. Returns (svg, glowing tip)."""
+    u = cam.scale(x, TY, z); X, Y = cam.pt(x, TY + .036, z)
+    s = f'<ellipse cx="{X:.1f}" cy="{Y + 1:.1f}" rx="{u*.078:.1f}" ry="{u*.034:.1f}" fill="#000" opacity=".4"/><path d="M{X - u*.07:.1f} {Y - u*.03:.1f} L{X - u*.058:.1f} {Y:.1f} Q{X:.1f} {Y + u*.03:.1f} {X + u*.058:.1f} {Y:.1f} L{X + u*.07:.1f} {Y - u*.03:.1f}Z" fill="#5E6E6C"/>'
+    s += f'<ellipse cx="{X:.1f}" cy="{Y - u*.03:.1f}" rx="{u*.07:.1f}" ry="{u*.028:.1f}" fill="#A9B8B2"/><ellipse cx="{X:.1f}" cy="{Y - u*.028:.1f}" rx="{u*.054:.1f}" ry="{u*.019:.1f}" fill="#2C3534"/>'
+    tx, ty = X - u * .012, Y - u * .042
+    s += f'<path d="M{X + u*.1:.1f} {Y - u*.062:.1f} L{tx:.1f} {ty:.1f}" stroke="#E8DCC4" stroke-width="{u*.02:.1f}"/><path d="M{X + u*.1:.1f} {Y - u*.062:.1f} l{-u*.036:.1f} {u*.0064:.1f}" stroke="#B4713A" stroke-width="{u*.02:.1f}"/><circle cx="{tx:.1f}" cy="{ty:.1f}" r="{u*.0115:.1f}" fill="#FF7A3A"/>'
+    return s, (tx, ty)
+
+def jazz_parts(cam, rid):
     """The stage of the jazz club: same band art as on desktop, moved together to fit the narrow frame.
     A list of (name, svg, box) from back to front, so that motion.py can put moving pieces on layers of their own."""
     parts = []
@@ -105,15 +130,13 @@ def jazz_parts(cam, rid, mv=False):
         fx, fy = cam.pt(x, st, z); u = cam.scale(x, st, z) * h
         return jb.art_box(fx - u / 4, fy - u, u / 2, u, art), (fx, fy)
     pno_cam = Moved(cam, 1.02 - (jb.PX - .3), -.12, st - jb.PY)
-    legs, body = jb.pianist(pno_cam, rid, mv)
-    figs = [fig(jb.drummer(rid, mv), .27, 3.98), (legs + jb.piano(pno_cam, rid) + body, pno_cam.pt(jb.PX + .5, jb.PY, 3.7)),
-            fig(jb.bassist(rid, mv), -1.36, 3.6), fig(jb.saxophonist(rid, mv), -.53, 3.5)]
+    legs, body = jb.pianist(pno_cam, rid)
+    figs = [fig(jb.drummer(rid), .27, 3.98), (legs + jb.piano(pno_cam, rid) + body, pno_cam.pt(jb.PX + .5, jb.PY, 3.7)),
+            fig(jb.bassist(rid), -1.36, 3.6), fig(jb.saxophonist(rid), -.53, 3.5)]
     names = ('drummer', 'piano', 'bassist', 'sax')
     shs = [jb.on_curtain(re.sub(r'<polygon [^>]*class="noshadow"[^>]*/>|<clipPath.*?</clipPath>', '', a, flags=re.S), f, dx=30, dy=-24) for a, f in figs]
-    if mv:                                                                     # one shadow per musician, so it can move along; motion.py fades them together
-        parts += [('shadow-' + n, f'<g filter="url(#{rid}softsh)">{q}</g>', (f[0] - 150, 0, f[0] + (330 if n == 'piano' else 200), f[1] + 20)) for n, q, (_, f) in zip(names, shs, figs)]
-    else:
-        parts.append(('shadows', f'<g opacity=".5" filter="url(#{rid}softsh)">{"".join(shs)}</g>', None))
+    # one shadow per musician, so it can move along; they are faded together, so overlaps do not get darker
+    parts += [('shadow-' + n, f'<g filter="url(#{rid}softsh)">{q}</g>', (f[0] - 150, 0, f[0] + (330 if n == 'piano' else 200), f[1] + 20)) for n, q, (_, f) in zip(names, shs, figs)]
     # stage floor and front
     b = poly([cam.pt(-3.2, st, front), cam.pt(3.2, st, front), cam.pt(3.2, st, cur), cam.pt(-3.2, st, cur)], '#3A2212')
     b += f'<g>{planks(Moved(cam, 0, 0, st), rng, "#4A2E18", "#1E1008", (-3.2, 3.2, front, cur), width=.16, seam=1.2)}</g>'
@@ -139,8 +162,7 @@ if __name__ == '__main__':
     setup(hb, sp, tr, jb)
     for k in sys.argv[1:] or ROOMS:
         name, fn = ROOMS[k]
-        for pre, empty in (('ph', False),):
-            cam = camera(); rid = 'p' + k[0]
-            room, d, lampfn = fn(cam, rid)
-            open(os.path.join(BASE, 'out', f'{pre}-{k}.dc.html'), 'w').write(finish(cam, rid, room, d, name, lampfn, empty))
+        cam = camera(); rid = 'p' + k[0]
+        room, d, *rest = fn(cam, rid)
+        open(os.path.join(BASE, 'out', f'ph-{k}.dc.html'), 'w').write(finish(cam, rid, room, d, name, *rest))
     print('ok')

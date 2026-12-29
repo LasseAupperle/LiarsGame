@@ -42,21 +42,19 @@ def on_curtain(art, foot, dx=24, dy=-15, k=1.04):
     fx, fy = foot
     return f'<g transform="translate({fx + dx:.1f} {fy + dy:.1f}) scale({k}) translate({-fx:.1f} {-fy:.1f})">{s}</g>'
 
-# ------------------------------------------------------------------ moving parts (mv=True): the same drawing, cut at its joints
+# ------------------------------------------------------------------ moving parts: figures are cut at their joints, so motion.py can turn the parts
 def turn(body, px, py, cls):
     """body can rotate about (px, py); the page's CSS animates the class."""
     return f'<g transform="translate({px:.2f} {py:.2f})"><g class="{cls}"><g transform="translate({-px:.2f} {-py:.2f})">{body}</g></g></g>'
 
-def playing(pts, ws, fill, hand, mv, cls, under='', lit=None, rim=RIMC, rim_op=.6):
-    """An arm with its hand. When mv, forearm and hand turn about the elbow; outlines go under both fills, so the elbow shows no seam."""
-    if not mv:
-        return arm(pts, ws, fill, lit=lit, rim=rim, rim_op=rim_op) + hand
+def playing(pts, ws, fill, hand, cls, lit=None, rim=RIMC, rim_op=.6):
+    """An arm with its hand. Forearm and hand turn about the elbow; outlines go under both fills, so the elbow shows no seam."""
     edge = lambda ps: ''.join(q + ' fill="#050203" stroke="#050203" stroke-width="1.5" stroke-linejoin="round"/>' for q in ps)
     full = lambda ps: ''.join(q + f' fill="{fill}"/>' for q in ps)
     up, fore = limb(pts[:2], ws[:2]), limb(pts[1:], ws[1:])
     e = pts[1]
     s = edge(up) + turn(edge(fore), *e, cls) + full(up) + f'<circle cx="{pts[0][0]}" cy="{pts[0][1]}" r="{ws[0]/2 + .8:.2f}" fill="{fill}"/>'
-    s += turn(full(fore) + under + hand, *e, cls)
+    s += turn(full(fore) + hand, *e, cls)
     if lit:
         (ax, ay), (bx, by) = pts[0], pts[1]
         L = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / L, (bx - ax) / L
@@ -70,20 +68,18 @@ def neck_first(h, F):
     assert neck in h
     return neck + '<rect x="44" y="28" width="10" height="7.5" fill="#050203" opacity=".45"/>', h.replace(neck, '')
 
-def nod(F, hat, mv, who):
-    """The head. When mv, only the head moves, about the jaw; the neck stays still."""
-    if not mv:
-        return head(F, hat)
+def nod(F, hat, who):
+    """The head. Only the head moves, about the jaw; the neck stays still."""
     neck, h = neck_first(head(F, hat), F)
     return neck + turn(h, 49, 31, 'nod ' + who)
 
 # ------------------------------------------------------------------ bassist
-def bassist(rid, mv=False):
+def bassist(rid):
     F = f'url(#{rid}musink)'
     s = shoe(39, -1.4) + shoe(56, 1.4)
     s += f'<path d="M30 46 Q48 36 64 46 L68 112 L62 118 L61 193 L51 193 L48 128 L44 193 L34 193 L32 118 L27 112Z" fill="{F}"/>'
     s += '<path d="M42 43.6 L48.6 64 L55 43.6Z" fill="#D8CFC0" opacity=".75"/>' + bow_tie()
-    s += f'<path d="M28.6 78 L27.2 111" stroke="{RIMC}" stroke-width="1.4" opacity=".55"/>' + nod(F, 'fedora', mv, 'n-bass')
+    s += f'<path d="M28.6 78 L27.2 111" stroke="{RIMC}" stroke-width="1.4" opacity=".55"/>' + nod(F, 'fedora', 'n-bass')
     # left arm reaches round behind the neck of the bass
     s += arm([(62.5, 52), (84, 71), (76.5, 46)], [12, 10, 8], DK) + cuff((84, 71), (77, 47.6), 8)
     b = '<g transform="translate(70 40) rotate(9)">'
@@ -107,11 +103,11 @@ def bassist(rid, mv=False):
     s += ''.join(f'<path d="M5.2 {y} L-1.4 {y - .7:.1f}" stroke="#0A0504" stroke-width="3.1" stroke-linecap="round"/><path d="M5.4 {y} L-1.4 {y - .7:.1f}" stroke="{SKIN}" stroke-width="2.1" stroke-linecap="round"/>' for y in (1.8, 4.4, 7, 9.5)) + '</g>'
     # right arm in front, plucking the strings
     a = arm([(33, 52), (21.5, 82), (49, 100)], [12.5, 10.5, 8.5], LT, lit=-1, rim=RIMC, rim_op=.6) + cuff((21.5, 82), (48.4, 99.6), 8.4) + fist(49.4, 100.2, 20, .95)
-    s += turn(a, 33, 52, 'pluck') if mv else a                                  # from the shoulder: the hand crosses the strings
+    s += turn(a, 33, 52, 'pluck')                                 # from the shoulder: the hand crosses the strings
     return s
 
 # ------------------------------------------------------------------ saxophonist
-def saxophonist(rid, mv=False):
+def saxophonist(rid):
     F = f'url(#{rid}musink)'
     # bar stool behind him
     s = ('<path d="M30 134 L25 198 M68 134 L73 198" stroke="#24140A" stroke-width="3.4" stroke-linecap="round"/><path d="M38 134 L36.6 188 M60 134 L61.4 188" stroke="#160C06" stroke-width="2.6"/>'
@@ -123,7 +119,7 @@ def saxophonist(rid, mv=False):
     lap, s = s, ''                                                              # from the lap up he can lean
     s += f'<path d="M30 46 Q48 36 64 46 L66 104 L67 125 Q58 132 49.4 124 Q40 132 29 125 L29 104Z" fill="{F}"/><path d="M29 125 Q40 132 49.4 124 Q58 132 67 125" stroke="#3A2A26" stroke-width="1" fill="none"/>'      # jacket over the lap
     s += '<path d="M42 43.6 L48.6 64 L55 43.6Z" fill="#D8CFC0" opacity=".75"/><path d="M47 45.4 L50.2 45.4 L51.4 62 L48.6 67 L45.9 62Z" fill="#7A1C28"/>'
-    s += f'<path d="M29.6 88 L29.2 104 L30.6 120" stroke="{RIMC}" stroke-width="1.4" opacity=".55" fill="none"/>' + (''.join(neck_first(head(F, 'porkpie'), F)) if mv else head(F, 'porkpie'))
+    s += f'<path d="M29.6 88 L29.2 104 L30.6 120" stroke="{RIMC}" stroke-width="1.4" opacity=".55" fill="none"/>' + ''.join(neck_first(head(F, 'porkpie'), F))
     s += '<path d="M40 41 Q46 60 57.5 62 M57 41 Q60 52 58.5 62" stroke="#0A0504" stroke-width="1.2" fill="none"/>'      # neck strap
     s += arm([(62.5, 52), (81, 76), (68, 60)], [12, 10, 8], DK) + cuff((81, 76), (68.6, 60.8), 7.8)
     # saxophone: mouthpiece at the lips, curved neck, tube widening into the bow and the bell
@@ -137,10 +133,10 @@ def saxophonist(rid, mv=False):
     s += '<path d="M64.6 64 L66.6 92" stroke="#8A6420" stroke-width="1"/>'
     s += fist(68.4, 60.4, 206, .8, -1)
     s += arm([(33, 52), (24, 82), (50, 82.5)], [12.5, 10.5, 8.5], LT, lit=-1, rim=RIMC, rim_op=.6) + cuff((24, 82), (49.6, 82.5), 8.4) + fist(50.4, 82.4, -6, .95)
-    return lap + (turn(s, 48, 124, 'lean') if mv else s)
+    return lap + turn(s, 48, 124, 'lean')
 
 # ------------------------------------------------------------------ drummer and kit
-def drummer(rid, mv=False):
+def drummer(rid):
     F = f'url(#{rid}musink)'
     def cymbal(cx, cy, rx, tilt):
         return (f'<g transform="rotate({tilt} {cx} {cy})"><ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="3.4" fill="#B48A44"/><ellipse cx="{cx}" cy="{cy - .6}" rx="{rx*.96:.1f}" ry="2.7" fill="#C9A15A"/><ellipse cx="{cx}" cy="{cy - 1.4}" rx="{rx*.24:.1f}" ry="1.7" fill="#E0BC74"/>'
@@ -154,12 +150,11 @@ def drummer(rid, mv=False):
         return (f'<path d="M{cx - rx} {top} L{cx - rx} {top + h} Q{cx} {top + h + ry*2:.1f} {cx + rx} {top + h} L{cx + rx} {top}Z" fill="{col}"/><path d="M{cx - rx + .8} {top + 2} L{cx - rx + .8} {top + h}" stroke="{RIMC}" stroke-width="1.2" opacity=".6"/>{lugs}'
                 f'<path d="M{cx - rx} {top + h} Q{cx} {top + h + ry*2:.1f} {cx + rx} {top + h}" stroke="#C9A15A" stroke-width="1.6" fill="none"/>'
                 f'<ellipse cx="{cx}" cy="{top}" rx="{rx}" ry="{ry:.1f}" fill="#D8CFC0" stroke="#C9A15A" stroke-width="1.6"/>')
-    s = tripod(-4, 90) + cymbal(-4, 88, 19, -4) + tripod(106, 82) + cymbal(106, 80, 21, 6)
+    s = tripod(-6, 78) + cymbal(-6, 76, 19, -4) + tripod(106, 82) + '<g class="right-cymbal">' + cymbal(106, 80, 21, 6) + '</g>'
     # drummer behind the kit, on his stool
-    s += f'<path d="M30 74 Q48 64 64 74 L67 132 L28 132Z" fill="{F}"/><g transform="translate(0 28)"><path d="M42 43.6 L48.6 62 L55 43.6Z" fill="#D8CFC0" opacity=".7"/>{bow_tie()}{nod(F, '', mv, 'n-drum')}</g>'
+    s += f'<path d="M30 74 Q48 64 64 74 L67 132 L28 132Z" fill="{F}"/><g transform="translate(0 28)"><path d="M42 43.6 L48.6 62 L55 43.6Z" fill="#D8CFC0" opacity=".7"/>{bow_tie()}{nod(F, '', 'n-drum')}</g>'
     # snare on its stand (left), floor tom on three legs (right)
-    if mv: s += drum(48.5, 111, 16, 9, '#5A2018')                              # its stand is behind the bass drum
-    else: s += '<path d="M17 130 L17 176" stroke="#6A5E50" stroke-width="2"/><path d="M17 172 L6 198 M17 172 L27 197 M5 134 L17 146 L29 134" stroke="#5A4E42" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + drum(17, 119, 15, 9, '#5A2018')
+    s += drum(48.5, 113.5, 16, 9, '#5A2018')                                   # snare in front of him; its stand is behind the bass drum
     s += '<path d="M69.4 150 L68.6 198 M98.6 150 L99.6 198 M84 160 L84 200" stroke="#6A5E50" stroke-width="2" stroke-linecap="round"/>' + drum(84, 124, 15, 34, '#5A2018')
     # bass drum with hoop, claws and spurs
     s += '<path d="M20 176 L10 199 M80 176 L90 199" stroke="#6A5E50" stroke-width="2.2" stroke-linecap="round"/>'
@@ -169,18 +164,14 @@ def drummer(rid, mv=False):
     s += '<text x="50" y="167" text-anchor="middle" font-family="Playfair Display,serif" font-style="italic" font-weight="700" font-size="17" fill="#7A1C28">Liars</text>'
     # arms and sticks: one on the snare, one on the ride cymbal
     stick = lambda d: f'<path d="{d}" stroke="#D8B070" stroke-width="1.7" stroke-linecap="round"/>'
-    if not mv: s += stick('M7.4 94 L-3.4 83.6 M88.6 94 L99.6 78.6')
-    if mv:                                                                     # elbows out, forearm and stick in one line down onto the snare in front of him
-        def striking(sh, el, wr, tip, ws, fill, lit, cls, flip):
-            t = math.atan2(tip[1] - wr[1], tip[0] - wr[0]); c, n = math.cos(t), math.sin(t)
-            d = f'M{wr[0] - 3*c:.1f} {wr[1] - 3*n:.1f} L{tip[0]} {tip[1]}'
-            hand = f'<path d="{d}" stroke="#1A0C06" stroke-width="2.6" stroke-linecap="round"/>' + stick(d) + fist(*wr, math.degrees(t), .74, flip)
-            return playing([sh, el, wr], ws, fill, cuff(el, wr, 7) + turn(hand, *wr, cls), True, cls + '-arm', lit=lit)
-        s += striking((33, 80), (8.5, 95), (26, 101.6), (47.5, 110.6), [11.5, 9.6, 7.4], LT, -1, 'hitl', 1)
-        return s + striking((62.5, 80), (87.5, 94.5), (71, 101.6), (50.5, 112), [11.5, 9.6, 7.4], DK, None, 'hitr', -1)
-    s += playing([(33, 80), (21, 106), (10.4, 96.4)], [11.5, 9.6, 7.8], LT, cuff((21, 106), (11.2, 97.1), 7.6) + fist(10.8, 96.8, 224, .8, -1), mv, 'tapl', stick('M7.4 94 L-3.4 83.6'), lit=-1)
-    s += playing([(62.5, 80), (76, 105), (86.4, 95.4)], [11.5, 9.6, 7.8], DK, cuff((76, 105), (85.6, 96), 7.6) + fist(86, 95.8, -46, .8), mv, 'tapr', stick('M88.6 94 L99.6 78.6'))
-    return s
+    # elbows out, forearm and stick in one line down onto the snare
+    def striking(sh, el, wr, tip, ws, fill, lit, cls, flip):
+        t = math.atan2(tip[1] - wr[1], tip[0] - wr[0]); c, n = math.cos(t), math.sin(t)
+        d = f'M{wr[0] - 3*c:.1f} {wr[1] - 3*n:.1f} L{tip[0]} {tip[1]}'
+        hand = f'<path d="{d}" stroke="#1A0C06" stroke-width="2.6" stroke-linecap="round"/>' + stick(d) + fist(*wr, math.degrees(t), .74, flip)
+        return playing([sh, el, wr], ws, fill, cuff(el, wr, 7) + turn(hand, *wr, cls), cls + '-arm', lit=lit)
+    s += striking((33, 80), (8.5, 95), (26, 103), (47.5, 113), [11.5, 9.6, 7.4], LT, -1, 'hitl', 1)
+    return s + striking((62.5, 80), (87.5, 94.5), (71, 103), (50.5, 114.4), [11.5, 9.6, 7.4], DK, None, 'hitr', -1)
 
 # ------------------------------------------------------------------ pianist + grand piano
 PX, PY = 1.94, STAGE                                    # keyboard end of the piano
@@ -297,7 +288,7 @@ def candelabra(cam, rid):
 
 PIANIST = (PX - .3, 3.74)
 
-def pianist(cam, rid, mv=False):
+def pianist(cam, rid):
     """(legs and bench, body with both hands on the keys): he sits sideways to us, facing the keyboard on the right."""
     F = f'url(#{rid}musink)'
     x, z = PIANIST
@@ -319,11 +310,11 @@ def pianist(cam, rid, mv=False):
     lh, rh = A(PX + .1, YK + .03, z + .24), A(PX + .1, YK + .03, z - .24)        # far (left) and near (right) hand on the keys
     D = 32                                                                       # sitting lowers his shoulders by this much
     lw, rw = (lh[0] - 11, lh[1] - 1), (rh[0] - 11, rh[1] - 1)
-    body = playing([(47, 53 + D), (58, 110), lw], [11.5, 9.6, 7.6], '#1C1212', cuff((58, 110), lw, 7.6) + flat_hand(*lw, 6, .95), mv, 'keyl')
+    body = playing([(47, 53 + D), (58, 110), lw], [11.5, 9.6, 7.6], '#1C1212', cuff((58, 110), lw, 7.6) + flat_hand(*lw, 6, .95), 'keyl')
     body += f'<path d="M24 {52 + D} Q27 {43 + D} 40 {41.4 + D} Q53 {42 + D} 55 {51 + D} L56 112 Q57 130 54 147 Q38 153 21 148 Q19.6 130 21.6 112Z" fill="{F}"/>'
     body += f'<path d="M46 {42.4 + D} L54 {60 + D} L54.8 {46 + D}Z" fill="#D8CFC0" opacity=".7"/><path d="M21 146.6 Q38 151.8 54 145.6" stroke="#3A2A26" stroke-width="1" fill="none"/>'
-    body += f'<path d="M24.4 {52 + D} L21.8 112 Q20 130 21.4 146" stroke="{RIMC}" stroke-width="1.5" fill="none" opacity=".6"/><g transform="translate(-6.5 {D})">{nod(F, '', mv, 'n-pno')}</g>'
-    body += playing([(37, 53.5 + D), (44, 114), rw], [13, 10.8, 8.4], LT, cuff((44, 114), rw, 8.2) + flat_hand(*rw, 4, 1.02), mv, 'keyr', lit=-1, rim_op=.5)
+    body += f'<path d="M24.4 {52 + D} L21.8 112 Q20 130 21.4 146" stroke="{RIMC}" stroke-width="1.5" fill="none" opacity=".6"/><g transform="translate(-6.5 {D})">{nod(F, '', 'n-pno')}</g>'
+    body += playing([(37, 53.5 + D), (44, 114), rw], [13, 10.8, 8.4], LT, cuff((44, 114), rw, 8.2) + flat_hand(*rw, 4, 1.02), 'keyr', lit=-1, rim_op=.5)
     return bench + g(legs), g(body)
 
 # ------------------------------------------------------------------ the whole band

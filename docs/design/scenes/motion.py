@@ -4,6 +4,7 @@ and, with the picture addresses of picker.py, out/mo-setting.dc.html (the settin
 import json, os, re, sys
 import phone as ph, phone_rooms as pr
 from phone_rooms import *  # noqa
+from candle import candle, flame
 
 LEVELS = {'light': 'A · Lights', 'calm': 'B · Calm', 'lively': 'C · Lively'}
 
@@ -62,30 +63,6 @@ def layer(svg, box=None, cls='', style=''):
 def glow(x, y, r, colour, cls):
     return f'<div class="gl {cls}" style="left:{(x - r) / K:.1f}px;top:{(y - r) / K:.1f}px;width:{2 * r / K:.1f}px;height:{2 * r / K:.1f}px;background:radial-gradient(closest-side,{colour},transparent)"></div>'
 
-def candle(cam, x, z):
-    """A stub of candle on a brass saucer, standing on the table edge. Returns (svg, top of the wick)."""
-    u = cam.scale(x, TY, z); X, Y = cam.pt(x, TY + .036, z)
-    w, h = u * .021, u * .105
-    s = f'<ellipse cx="{X + (u if x > 0 else -u)*.02:.1f}" cy="{Y + 1:.1f}" rx="{u*.066:.1f}" ry="{u*.03:.1f}" fill="#000" opacity=".45"/>'
-    s += f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="{u*.055:.1f}" ry="{u*.025:.1f}" fill="#7A5722"/><ellipse cx="{X:.1f}" cy="{Y - 1.3:.1f}" rx="{u*.05:.1f}" ry="{u*.021:.1f}" fill="#C9A15A"/><ellipse cx="{X:.1f}" cy="{Y - 1.3:.1f}" rx="{u*.034:.1f}" ry="{u*.013:.1f}" fill="#8A6428"/>'
-    s += f'<path d="M{X - w:.1f} {Y - 1.5:.1f} Q{X:.1f} {Y + 1.2:.1f} {X + w:.1f} {Y - 1.5:.1f} L{X + w:.1f} {Y - h:.1f} L{X - w:.1f} {Y - h:.1f}Z" fill="#D9C7A0"/><path d="M{X + w*.3:.1f} {Y - .6:.1f} L{X + w:.1f} {Y - 1.5:.1f} L{X + w:.1f} {Y - h:.1f} L{X + w*.3:.1f} {Y - h:.1f}Z" fill="#A88E66"/>'
-    s += f'<ellipse cx="{X:.1f}" cy="{Y - h:.1f}" rx="{w:.1f}" ry="{w*.42:.1f}" fill="#FFE9B8"/><path d="M{X:.1f} {Y - h:.1f} l0 -3" stroke="#2A1A10" stroke-width="1.2"/>'
-    return s, (X, Y - h - 2)
-
-def flame(x, y, u, n):
-    a, b = u * .026, u * .095
-    q = lambda k: f'M0 {-b*k:.1f} C{a*k:.1f} {-b*k*.55:.1f} {a*k*1.1:.1f} {-b*k*.12:.1f} 0 0 C{-a*k*1.1:.1f} {-b*k*.12:.1f} {-a*k:.1f} {-b*k*.55:.1f} 0 {-b*k:.1f}Z'
-    return f'<g transform="translate({x:.1f} {y:.1f})"><g class="flame f{n}"><path d="{q(1)}" fill="#FFB648"/><path d="{q(.66)}" fill="#FFF3CC"/></g></g>'
-
-def ashtray(cam, x, z):
-    """Glass ashtray with a cigarette. Returns (svg, glowing tip)."""
-    u = cam.scale(x, TY, z); X, Y = cam.pt(x, TY + .036, z)
-    s = f'<ellipse cx="{X:.1f}" cy="{Y + 1:.1f}" rx="{u*.078:.1f}" ry="{u*.034:.1f}" fill="#000" opacity=".4"/><path d="M{X - u*.07:.1f} {Y - u*.03:.1f} L{X - u*.058:.1f} {Y:.1f} Q{X:.1f} {Y + u*.03:.1f} {X + u*.058:.1f} {Y:.1f} L{X + u*.07:.1f} {Y - u*.03:.1f}Z" fill="#5E6E6C"/>'
-    s += f'<ellipse cx="{X:.1f}" cy="{Y - u*.03:.1f}" rx="{u*.07:.1f}" ry="{u*.028:.1f}" fill="#A9B8B2"/><ellipse cx="{X:.1f}" cy="{Y - u*.028:.1f}" rx="{u*.054:.1f}" ry="{u*.019:.1f}" fill="#2C3534"/>'
-    tx, ty = X - u * .012, Y - u * .042
-    s += f'<path d="M{X + u*.1:.1f} {Y - u*.062:.1f} L{tx:.1f} {ty:.1f}" stroke="#E8DCC4" stroke-width="{u*.02:.1f}"/><path d="M{X + u*.1:.1f} {Y - u*.062:.1f} l{-u*.036:.1f} {u*.0064:.1f}" stroke="#B4713A" stroke-width="{u*.02:.1f}"/><circle cx="{tx:.1f}" cy="{ty:.1f}" r="{u*.0115:.1f}" fill="#FF7A3A"/>'
-    return s, (tx, ty)
-
 def wisps(tip, height=150, wide=26):
     """Two thin trails of smoke that stay on the tip and curl more the higher they get."""
     tx, ty = tip
@@ -122,11 +99,12 @@ def flames(svg):
 def jazz(rid='mj'):
     """(everything in the room, the texts on top)"""
     cam = camera()
-    parts, d = pr.jazz_parts(cam, rid, mv=True)
+    parts, d = pr.jazz_parts(cam, rid)
     out, body = [], ''
     foot = {'bassist': cam.pt(-1.36, .22, 3.6)}
     for n, svg, box in parts:
         if n.startswith('shadow-'):                                            # no blur (redone every frame) and only the movements you can see on the curtain
+            svg = re.sub(r'<g class="right-cymbal">.*?</g>(<circle [^>]*/>)?</g>', '', svg)   # would stick out beside the pianist's head
             svg = re.sub(r' filter="url\(#\w+softsh\)"', '', svg)
             svg = re.sub(r' class="(?:nod [\w-]+|pluck|hit[lr](?:-arm)?|keyl|keyr)"', '', svg)
         if n == 'shadow-drummer': out.append('<div class="shades band">')
@@ -142,13 +120,10 @@ def jazz(rid='mj'):
                 out.append(layer(svg, box, 'mv sway band', f'transform-origin:{(fx - x0) / K:.1f}px {(fy - y0) / K:.1f}px'))
             else: out.append(layer(svg, box, 'band' if box else ''))
         body += svg
-    front = players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)])
-    tray, tip = ashtray(cam, .42, RY - .03); front += tray
-    lights = [candle(cam, x, .1) for x in (-1.035, 1.035)]
-    front += ''.join(c for c, _ in lights); out.append(layer(front)); body += front
+    front, lights, tip = pr.jazz_table(cam, rid); out.append(layer(front)); body += front
     tx, ty = cam.pt(0, TY, 0); u = cam.scale(0, TY, 0)
     out.append(f'<div class="gl lampglow" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
-    for i, (_, (x, y)) in enumerate(lights):
+    for i, (x, y) in enumerate(lights):
         v = cam.scale(1.03, TY, .1); inward = 1 if i == 0 else -1
         out.append(f'<div class="gl pool p{i}" style="left:{(x + inward*v*.12 - v*.42) / K:.1f}px;top:{(y - v*.12) / K:.1f}px;width:{v*.84 / K:.1f}px;height:{v*.5 / K:.1f}px;background:radial-gradient(closest-side,rgba(255,170,80,.34),transparent)"></div>')
         out.append(glow(x, y - v * .05, v * .26, 'rgba(255,190,100,.5)', f'pool p{i}'))
@@ -227,7 +202,7 @@ def setting(urls):
     return html.replace(old, js)
 
 if __name__ == '__main__':
-    setup(hb, sp, tr, jb); ph.ARM_FADE = True
+    setup(hb, sp, tr, jb)
     save = lambda n, h: open(os.path.join(BASE, 'out', n + '.dc.html'), 'w').write(h)
     for l in LEVELS:
         save('mo-jazz-' + l, board(l))
