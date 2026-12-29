@@ -154,12 +154,12 @@ def drummer(rid, mv=False):
         return (f'<path d="M{cx - rx} {top} L{cx - rx} {top + h} Q{cx} {top + h + ry*2:.1f} {cx + rx} {top + h} L{cx + rx} {top}Z" fill="{col}"/><path d="M{cx - rx + .8} {top + 2} L{cx - rx + .8} {top + h}" stroke="{RIMC}" stroke-width="1.2" opacity=".6"/>{lugs}'
                 f'<path d="M{cx - rx} {top + h} Q{cx} {top + h + ry*2:.1f} {cx + rx} {top + h}" stroke="#C9A15A" stroke-width="1.6" fill="none"/>'
                 f'<ellipse cx="{cx}" cy="{top}" rx="{rx}" ry="{ry:.1f}" fill="#D8CFC0" stroke="#C9A15A" stroke-width="1.6"/>')
-    ride = cymbal(106, 80, 21, 6)
-    s = tripod(-4, 90) + cymbal(-4, 88, 19, -4) + tripod(106, 82) + (turn(ride, 106, 80, 'ride') if mv else ride)
+    s = tripod(-4, 90) + cymbal(-4, 88, 19, -4) + tripod(106, 82) + cymbal(106, 80, 21, 6)
     # drummer behind the kit, on his stool
     s += f'<path d="M30 74 Q48 64 64 74 L67 132 L28 132Z" fill="{F}"/><g transform="translate(0 28)"><path d="M42 43.6 L48.6 62 L55 43.6Z" fill="#D8CFC0" opacity=".7"/>{bow_tie()}{nod(F, '', mv, 'n-drum')}</g>'
     # snare on its stand (left), floor tom on three legs (right)
-    s += '<path d="M17 130 L17 176" stroke="#6A5E50" stroke-width="2"/><path d="M17 172 L6 198 M17 172 L27 197 M5 134 L17 146 L29 134" stroke="#5A4E42" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + drum(17, 119, 15, 9, '#5A2018')
+    if mv: s += drum(48.5, 111, 16, 9, '#5A2018')                              # its stand is behind the bass drum
+    else: s += '<path d="M17 130 L17 176" stroke="#6A5E50" stroke-width="2"/><path d="M17 172 L6 198 M17 172 L27 197 M5 134 L17 146 L29 134" stroke="#5A4E42" stroke-width="1.8" fill="none" stroke-linecap="round"/>' + drum(17, 119, 15, 9, '#5A2018')
     s += '<path d="M69.4 150 L68.6 198 M98.6 150 L99.6 198 M84 160 L84 200" stroke="#6A5E50" stroke-width="2" stroke-linecap="round"/>' + drum(84, 124, 15, 34, '#5A2018')
     # bass drum with hoop, claws and spurs
     s += '<path d="M20 176 L10 199 M80 176 L90 199" stroke="#6A5E50" stroke-width="2.2" stroke-linecap="round"/>'
@@ -170,15 +170,14 @@ def drummer(rid, mv=False):
     # arms and sticks: one on the snare, one on the ride cymbal
     stick = lambda d: f'<path d="{d}" stroke="#D8B070" stroke-width="1.7" stroke-linecap="round"/>'
     if not mv: s += stick('M7.4 94 L-3.4 83.6 M88.6 94 L99.6 78.6')
-    if mv:                                                                     # hands above what they hit: snare on the left, ride on the right
+    if mv:                                                                     # elbows out, forearm and stick in one line down onto the snare in front of him
         def striking(sh, el, wr, tip, ws, fill, lit, cls, flip):
-            t = math.atan2(tip[1] - wr[1], tip[0] - wr[0])
-            d = f'M{wr[0] + math.cos(t):.1f} {wr[1] + math.sin(t):.1f} L{tip[0]} {tip[1]}'
-            hand = turn(f'<path d="{d}" stroke="#1A0C06" stroke-width="3" stroke-linecap="round"/>' + stick(d).replace('#D8B070', '#F2DDAE') 
-                        + fist(*wr, math.degrees(t), .8, flip), *wr, cls)
-            return playing([sh, el, wr], ws, fill, cuff(el, wr, 7.6) + hand, True, cls + '-arm', lit=lit)
-        s += striking((33, 80), (16.5, 104), (30, 106.5), (15.5, 117.4), [11.5, 9.6, 7.8], LT, -1, 'snare', -1)
-        return s + striking((62.5, 80), (78, 101), (80, 71), (98.4, 77.4), [11.5, 9.6, 7.8], DK, None, 'rideh', 1)
+            t = math.atan2(tip[1] - wr[1], tip[0] - wr[0]); c, n = math.cos(t), math.sin(t)
+            d = f'M{wr[0] - 3*c:.1f} {wr[1] - 3*n:.1f} L{tip[0]} {tip[1]}'
+            hand = f'<path d="{d}" stroke="#1A0C06" stroke-width="2.6" stroke-linecap="round"/>' + stick(d) + fist(*wr, math.degrees(t), .74, flip)
+            return playing([sh, el, wr], ws, fill, cuff(el, wr, 7) + turn(hand, *wr, cls), True, cls + '-arm', lit=lit)
+        s += striking((33, 80), (8.5, 95), (26, 101.6), (47.5, 110.6), [11.5, 9.6, 7.4], LT, -1, 'hitl', 1)
+        return s + striking((62.5, 80), (87.5, 94.5), (71, 101.6), (50.5, 112), [11.5, 9.6, 7.4], DK, None, 'hitr', -1)
     s += playing([(33, 80), (21, 106), (10.4, 96.4)], [11.5, 9.6, 7.8], LT, cuff((21, 106), (11.2, 97.1), 7.6) + fist(10.8, 96.8, 224, .8, -1), mv, 'tapl', stick('M7.4 94 L-3.4 83.6'), lit=-1)
     s += playing([(62.5, 80), (76, 105), (86.4, 95.4)], [11.5, 9.6, 7.8], DK, cuff((76, 105), (85.6, 96), 7.6) + fist(86, 95.8, -46, .8), mv, 'tapr', stick('M88.6 94 L99.6 78.6'))
     return s

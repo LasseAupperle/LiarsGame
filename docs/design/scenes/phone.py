@@ -86,6 +86,7 @@ def side_player(cam, rid, k):
     ground = poly([cam.pt(X + sg * a, .003, b) for a, b in ((.1, Z - .5), (.6, Z - .5), (.6, Z + .3), (.1, Z + .3))], '#000', f'opacity=".7" filter="url(#{rid}blur)"')
     return ground + chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120) + club_chair_arm(cam, rid, k)
 
+ARM_FADE = False
 def club_chair_arm(cam, rid, k):
     """Padded arm on the outer side of a side seat: it carries the elbow and hides the lap."""
     X, _, Z = SEATS_BEHIND[k]
@@ -98,7 +99,14 @@ def club_chair_arm(cam, rid, k):
     near, far = arch(z0), arch(z1)
     s = ''
     s += poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], '#3E180E')
-    s = poly([cam.pt(x1, .08, z0), near[0]] + far + [near[-1], cam.pt(x0, .08, z0)], '#6A2C1C') + s      # rolled top running back
+    side, front = '#6A2C1C', '#3E180E'
+    if ARM_FADE:                                                               # the chair side sinks into the dark near the floor
+        y0, y1 = cam.pt(x0, .5, z0)[1], cam.pt(x0, .08, z0)[1]
+        gid = f'{rid}arm{"l" if X < 0 else "r"}'
+        s = (f'<defs>' + ''.join(f'<linearGradient id="{gid}{n}" gradientUnits="userSpaceOnUse" x1="0" y1="{y0:.0f}" x2="0" y2="{y1:.0f}"><stop offset="0" stop-color="{c}"/><stop offset=".45" stop-color="{c}" stop-opacity=".55"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>' for n, c in (('s', side), ('f', front))) + '</defs>'
+             + poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], f'url(#{gid}f)'))
+        side = f'url(#{gid}s)'
+    s = poly([cam.pt(x1, .08, z0), near[0]] + far + [near[-1], cam.pt(x0, .08, z0)], side) + s      # rolled top running back
     s += f'<polyline points="{P(near)}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.6"/>'
     c = cam.pt(xm, .56, z0)
     s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="3" fill="#C9A15A" opacity=".8"/>'

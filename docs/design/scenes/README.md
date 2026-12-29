@@ -32,3 +32,11 @@ prop positions; the props themselves come from the desktop scenes. It builds thr
 Chosen: **B**, whole table in view. `phone_rooms.py` builds the four rooms (`out/ph-<room>.dc.html`) with one shared camera,
 table and seats; it stops when a colour or filter has no definition. `phone_shots.js` makes the pictures
 (`phone-<room>.jpg`) that the room picker shows on phones.
+
+## Background motion
+
+`python3 motion.py urls.json` builds the moving jazz club on a phone: `out/mo-jazz-{light,calm,lively}.dc.html`, one level each, and
+`out/mo-setting.dc.html`, the working "Background motion" setting (Off / Lights / Calm / Lively). One page holds all levels; a class on
+`.room` picks one, and "reduce motion" always wins. Every moving thing sits on its own small layer. The band is the same art as on desktop,
+cut at its joints (`mv=True` in `lib/jazzband.py`); its loops share whole beats (`--beat`). Not yet in the still pictures: the neck behind
+the chin, the snare in front of the drummer, the table candles, the ashtray and the fading chair sides.

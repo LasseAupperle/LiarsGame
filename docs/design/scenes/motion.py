@@ -5,7 +5,7 @@ import json, os, re, sys
 import phone as ph, phone_rooms as pr
 from phone_rooms import *  # noqa
 
-LEVELS = {'light': 'A · Light', 'calm': 'B · Calm', 'lively': 'C · Lively'}
+LEVELS = {'light': 'A · Lights', 'calm': 'B · Calm', 'lively': 'C · Lively'}
 
 CSS = '''
 .room{--k:1;--beat:1.15s}.lv-lively{--k:2;--beat:.66s}
@@ -22,20 +22,16 @@ CSS = '''
 @keyframes beam{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .pool{animation:cglow 2.3s ease-in-out infinite}.pool.p1{animation-duration:2.9s;animation-delay:-1.2s}
 .lampglow{animation:lampglow 6s ease-in-out infinite}@keyframes lampglow{0%,100%{opacity:.45}50%{opacity:1}}
-.pluck,.snare,.snare-arm,.rideh,.rideh-arm,.keyl,.keyr,.nod,.lean,.ride,.sway{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+.pluck,.hitl,.hitr,.hitl-arm,.hitr-arm,.keyl,.keyr,.nod,.lean,.sway{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 /* everything loops over whole beats and starts together, so the band plays in time */
 .pluck{animation-name:pluck;animation-duration:var(--beat)}
 @keyframes pluck{0%{transform:rotate(calc(var(--k)*1.1deg));animation-timing-function:ease-out}22%{transform:rotate(calc(var(--k)*-1.1deg))}70%{transform:rotate(0deg)}100%{transform:rotate(calc(var(--k)*1.1deg))}}
-.snare{animation-name:snare;animation-duration:calc(var(--beat)*2)}
-@keyframes snare{0%,100%{transform:rotate(calc(6deg + var(--k)*5deg))}30%{transform:rotate(calc(6deg + var(--k)*4deg))}42%{transform:rotate(calc(6deg + var(--k)*12deg));animation-timing-function:ease-in}50%{transform:rotate(0deg);animation-timing-function:ease-out}58%{transform:rotate(calc(6deg + var(--k)*6deg))}}
-.snare-arm{animation-name:snarea;animation-duration:calc(var(--beat)*2)}
-@keyframes snarea{0%,32%,60%,100%{transform:rotate(calc(var(--k)*-1.5deg))}42%{transform:rotate(calc(var(--k)*-4deg));animation-timing-function:ease-in}50%{transform:rotate(0deg)}}
-.rideh{animation-name:rideh;animation-duration:calc(var(--beat)*2)}
-@keyframes rideh{0%,100%{transform:rotate(0deg);animation-timing-function:ease-out}9%{transform:rotate(calc(-5deg + var(--k)*-4deg))}28%{transform:rotate(calc(-5deg + var(--k)*-3deg))}41%{transform:rotate(calc(-5deg + var(--k)*-9deg));animation-timing-function:ease-in}50%{transform:rotate(0deg);animation-timing-function:ease-out}58%{transform:rotate(calc(-5deg + var(--k)*-4deg))}74%{transform:rotate(calc(-5deg + var(--k)*-6deg));animation-timing-function:ease-in}83.3%{transform:rotate(0deg);animation-timing-function:ease-out}91%{transform:rotate(calc(-5deg + var(--k)*-6deg));animation-timing-function:ease-in}}
-.rideh-arm{animation-name:rideha;animation-duration:calc(var(--beat)*2)}
-@keyframes rideha{0%,50%,100%{transform:rotate(0deg)}40%{transform:rotate(calc(var(--k)*-1.4deg));animation-timing-function:ease-in}}
-.ride{animation-name:ride;animation-duration:calc(var(--beat)*2)}
-@keyframes ride{0%,44%,100%{transform:rotate(0deg)}6%{transform:rotate(calc(var(--k)*-1.2deg))}16%{transform:rotate(calc(var(--k)*.7deg))}28%{transform:rotate(calc(var(--k)*-.3deg))}50%{transform:rotate(0deg)}56%{transform:rotate(calc(var(--k)*-1.4deg))}66%{transform:rotate(calc(var(--k)*.8deg))}76%,83.3%{transform:rotate(0deg)}89%{transform:rotate(calc(var(--k)*-.9deg))}}
+.hitl{--s:-1deg;animation-name:hitl;animation-duration:calc(var(--beat)*2)}.hitr{--s:1deg;animation-name:hitr;animation-duration:calc(var(--beat)*2)}
+.hitl-arm{--s:-1deg;animation-name:hitla;animation-duration:calc(var(--beat)*2)}.hitr-arm{--s:1deg;animation-name:hitra;animation-duration:calc(var(--beat)*2)}
+@keyframes hitl{0%,100%{transform:rotate(calc(var(--s)*(5 + var(--k)*4)))}30%{transform:rotate(calc(var(--s)*(5 + var(--k)*3)))}42%{transform:rotate(calc(var(--s)*(6 + var(--k)*10)));animation-timing-function:ease-in}50%{transform:rotate(0deg);animation-timing-function:ease-out}58%{transform:rotate(calc(var(--s)*(5 + var(--k)*5)))}}
+@keyframes hitla{0%,32%,60%,100%{transform:rotate(calc(var(--s)*var(--k)*1.2))}42%{transform:rotate(calc(var(--s)*var(--k)*3.4));animation-timing-function:ease-in}50%{transform:rotate(0deg)}}
+@keyframes hitr{0%,100%{transform:rotate(0deg);animation-timing-function:ease-out}9%{transform:rotate(calc(var(--s)*(5 + var(--k)*4)))}28%{transform:rotate(calc(var(--s)*(5 + var(--k)*3)))}41%{transform:rotate(calc(var(--s)*(5 + var(--k)*8)));animation-timing-function:ease-in}50%{transform:rotate(0deg);animation-timing-function:ease-out}58%{transform:rotate(calc(var(--s)*(5 + var(--k)*4)))}74%{transform:rotate(calc(var(--s)*(5 + var(--k)*6)));animation-timing-function:ease-in}83.3%{transform:rotate(0deg);animation-timing-function:ease-out}91%{transform:rotate(calc(var(--s)*(5 + var(--k)*5)));animation-timing-function:ease-in}}
+@keyframes hitra{0%,50%,83.3%,100%{transform:rotate(0deg)}40%{transform:rotate(calc(var(--s)*var(--k)*2.4));animation-timing-function:ease-in}72%{transform:rotate(calc(var(--s)*var(--k)*1.4));animation-timing-function:ease-in}}
 .keyl{animation-name:keyl;animation-duration:calc(var(--beat)*4)}
 @keyframes keyl{0%,16%,37.5%,56%,100%{transform:rotate(0deg)}30%{transform:rotate(calc(var(--k)*-2.2deg))}80%{transform:rotate(calc(var(--k)*-1.4deg))}94%{transform:rotate(calc(var(--k)*-2.4deg))}}
 .keyr{animation-name:keyr;animation-duration:calc(var(--beat)*4)}
@@ -45,13 +41,15 @@ CSS = '''
 .n-drum{animation-name:nodd;animation-duration:calc(var(--beat)*2)}@keyframes nodd{0%,40%,70%,100%{transform:translateY(0)}52%{transform:translateY(calc(var(--k)*.8px))}}
 .lean{animation-name:lean;animation-duration:calc(var(--beat)*8);animation-delay:calc(var(--beat)*-2)}@keyframes lean{0%,100%{transform:rotate(calc(var(--k)*-.6deg))}50%{transform:rotate(calc(var(--k)*.9deg))}}
 .sway{animation-name:sway;animation-duration:calc(var(--beat)*8)}@keyframes sway{0%,100%{transform:rotate(calc(var(--k)*-.4deg))}45%{transform:rotate(calc(var(--k)*.45deg))}}
-.shades{position:absolute;inset:0;opacity:.5}
+.shades{position:absolute;inset:0;opacity:.58}
 .swing{animation:swing 7s ease-in-out infinite;transform-origin:var(--o)}.swing.l1{animation-duration:7.8s;animation-delay:-3s}@keyframes swing{0%,100%{transform:rotate(-.55deg)}50%{transform:rotate(.55deg)}}
 .wisp{animation:wisp 5.2s ease-in-out infinite;transform-origin:50% 100%}.wisp.w1{animation-duration:6.8s;animation-delay:-2.1s}
-@keyframes wisp{0%,100%{transform:scaleX(1) skewX(-3deg)}50%{transform:scaleX(-1) skewX(4deg)}}
+@keyframes wisp{0%,100%{transform:scaleX(1) skewX(-3deg)}50%{transform:scaleX(.5) skewX(5deg)}}
+.puff{animation:puff 4.8s linear infinite}.puff.q1{animation-delay:-1.6s}.puff.q2{animation-delay:-3.2s}
+@keyframes puff{0%{transform:translate(0,0) scale(.35);opacity:0}15%{opacity:1}55%{transform:translate(3px,-46px) scale(.8);opacity:.8}100%{transform:translate(-2px,-92px) scale(1.3);opacity:0}}
 .trail{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
-.still{display:none}
-@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.still{display:block;position:absolute;left:40px;top:928px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
+.still,.rmo{display:none}
+@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.trail,.dyn{display:none}.rmo{display:block}.still{display:block;position:absolute;left:40px;top:928px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
 '''
 
 def layer(svg, box=None, cls='', style=''):
@@ -68,7 +66,7 @@ def candle(cam, x, z):
     """A stub of candle on a brass saucer, standing on the table edge. Returns (svg, top of the wick)."""
     u = cam.scale(x, TY, z); X, Y = cam.pt(x, TY + .036, z)
     w, h = u * .021, u * .105
-    s = f'<ellipse cx="{X + u*.02:.1f}" cy="{Y + 1:.1f}" rx="{u*.066:.1f}" ry="{u*.03:.1f}" fill="#000" opacity=".45"/>'
+    s = f'<ellipse cx="{X + (u if x > 0 else -u)*.02:.1f}" cy="{Y + 1:.1f}" rx="{u*.066:.1f}" ry="{u*.03:.1f}" fill="#000" opacity=".45"/>'
     s += f'<ellipse cx="{X:.1f}" cy="{Y:.1f}" rx="{u*.055:.1f}" ry="{u*.025:.1f}" fill="#7A5722"/><ellipse cx="{X:.1f}" cy="{Y - 1.3:.1f}" rx="{u*.05:.1f}" ry="{u*.021:.1f}" fill="#C9A15A"/><ellipse cx="{X:.1f}" cy="{Y - 1.3:.1f}" rx="{u*.034:.1f}" ry="{u*.013:.1f}" fill="#8A6428"/>'
     s += f'<path d="M{X - w:.1f} {Y - 1.5:.1f} Q{X:.1f} {Y + 1.2:.1f} {X + w:.1f} {Y - 1.5:.1f} L{X + w:.1f} {Y - h:.1f} L{X - w:.1f} {Y - h:.1f}Z" fill="#D9C7A0"/><path d="M{X + w*.3:.1f} {Y - .6:.1f} L{X + w:.1f} {Y - 1.5:.1f} L{X + w:.1f} {Y - h:.1f} L{X + w*.3:.1f} {Y - h:.1f}Z" fill="#A88E66"/>'
     s += f'<ellipse cx="{X:.1f}" cy="{Y - h:.1f}" rx="{w:.1f}" ry="{w*.42:.1f}" fill="#FFE9B8"/><path d="M{X:.1f} {Y - h:.1f} l0 -3" stroke="#2A1A10" stroke-width="1.2"/>'
@@ -97,12 +95,13 @@ def wisps(tip, height=150, wide=26):
         d = 'M' + ' L'.join(f'{a + wide:.1f} {b + height:.1f}' for a, b in pts)
         out += (f'<svg class="ly wisp w{i}" viewBox="0 0 {wide * 2} {height}" width="{wide * 2 / K:.1f}" height="{height / K:.1f}" style="left:0;top:0" aria-hidden="true">'
                 f'<path d="{d}" fill="none" stroke="#D8CCC0" stroke-opacity="{o * .35:.2f}" stroke-width="{sw * 2.6}" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="{d}" fill="none" stroke="#E8DED2" stroke-opacity="{o}" stroke-width="{sw * .5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>')
+    out += ''.join(f'<div class="gl puff q{i}" style="left:{wide / K - 6:.1f}px;top:{height / K - 12:.1f}px;width:12px;height:20px;background:radial-gradient(closest-side,rgba(232,222,210,.34),transparent)"></div>' for i in range(3))      # these make it rise
     return f'<div class="ly trail" style="left:{(tx - wide) / K:.1f}px;top:{(ty - height) / K:.1f}px;width:{wide * 2 / K:.1f}px;height:{height / K:.1f}px">{out}</div>'
 
 def beams(cam, rid):
     """Two stage lights hanging above the picture; they sweep over the curtain behind the band."""
     out = ''
-    for i, (x, w, c, o) in enumerate(((150, 120, '#FFCF8A', .34), (430, 130, '#E88AA0', .28))):
+    for i, (x, w, c, o) in enumerate(((150, 120, '#FFCF8A', .28), (430, 130, '#E88AA0', .24))):
         end = cam.pt(0, .5, 4.2)[1]
         svg = (f'<defs><linearGradient id="{rid}beam{i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{c}" stop-opacity="{o}"/><stop offset=".6" stop-color="{c}" stop-opacity="{o*.6:.2f}"/><stop offset="1" stop-color="{c}" stop-opacity="0"/></linearGradient>'
                f'<filter id="{rid}bb{i}" x="-40%" y="-10%" width="180%" height="120%"><feGaussianBlur stdDeviation="12"/></filter></defs>'
@@ -129,7 +128,7 @@ def jazz(rid='mj'):
     for n, svg, box in parts:
         if n.startswith('shadow-'):                                            # no blur (redone every frame) and only the movements you can see on the curtain
             svg = re.sub(r' filter="url\(#\w+softsh\)"', '', svg)
-            svg = re.sub(r' class="(?:nod [\w-]+|pluck|snare|snare-arm|ride|keyl|keyr)"', '', svg)
+            svg = re.sub(r' class="(?:nod [\w-]+|pluck|hit[lr](?:-arm)?|keyl|keyr)"', '', svg)
         if n == 'shadow-drummer': out.append('<div class="shades band">')
         if n == 'stage': out.append('</div>')
         if n == 'haze': out += [layer(svg, None, 'mv spots'), beams(cam, rid)]
@@ -206,11 +205,11 @@ def setting(urls):
     seg = ('<div class="sg" role="group" aria-label="Background motion"><sc-for list="{{ levels }}" as="l" hint-placeholder-count="4"><button class="{{ l.on }}" aria-pressed="{{ l.pressed }}" onClick="{{ l.pick }}">{{ l.name }}</button></sc-for></div>')
     ths = ''.join(f'<div class="{"cur" if k == "jazz" else ""}"><img src="{U["room-" + k]}" alt=""><span>{n}</span></div>' for k, n in (('jazz', 'Jazz club'), ('speakeasy', 'Speakeasy'), ('train', 'Night train'), ('herringbone', 'Herringbone')))
     sheet = (f'<div class="sheet"><div class="grab"></div><h2 class="hh" style="font-size:24px">Your room</h2><div class="ths">{ths}</div>'
-             f'<div class="lb" style="margin-top:4px">Background motion</div>{seg}<div class="hp">{{{{ help }}}}</div></div>')
+             f'<div class="lb" style="margin-top:4px">Background motion</div>{seg}<div class="hp dyn">{{{{ help }}}}</div><div class="hp rmo">Stands still because Reduce motion is on.</div></div>')
     win = (f'<div class="win"><div class="tabs"><h2 class="hh" style="font-size:26px;padding:0 14px 12px">Settings</h2><span class="cur">Display</span><span>Sound</span><span>Accessibility</span><span>Controls</span></div>'
            f'<div style="padding:26px 28px"><h3 class="hh" style="font-size:22px;color:#EFE3CC">Display</h3>'
            f'<div class="st"><div class="lb">Table layout</div><div class="sg" style="grid-template-columns:1fr 1fr"><button class="cur">Round table</button><button>Compact</button></div></div>'
-           f'<div class="st" style="border:0"><div class="lb">Background motion</div>{seg}<div class="hp">{{{{ help }}}}</div><div class="hp">Only on your screen, in every room. If “Reduce motion” is on (under Accessibility), the background always stands still.</div></div></div></div>')
+           f'<div class="st" style="border:0"><div class="lb">Background motion</div>{seg}<div class="hp dyn">{{{{ help }}}}</div><div class="hp rmo">Stands still because Reduce motion is on.</div><div class="hp">Only on your screen, in every room. If “Reduce motion” is on (under Accessibility), the background always stands still.</div></div></div></div>')
     a = '</div></div>\n</x-dc>'
     assert html.count(a) == 1
     html = html.replace(a, sheet + '</div></div><div style="flex:1;min-width:0;padding-top:40px"><div class="cap" style="position:static">In the settings window</div>' + win + '</div></div>\n</x-dc>')
@@ -219,7 +218,7 @@ def setting(urls):
     js = """  constructor(props) { super(props); this.state = { lv: 'calm' }; }
   renderVals() {
     const lv = (this.state || { lv: 'calm' }).lv;
-    const L = [['off', 'Off', 'Nothing moves.'], ['light', 'Light', 'Only flames, lamps and stage lights.'], ['calm', 'Calm', 'Light, and people make small, slow movements.'], ['lively', 'Lively', 'Bigger and faster movements, swaying lamps and smoke.']];
+    const L = [['off', 'Off', 'Nothing moves.'], ['light', 'Lights', 'Only flames, lamps and stage lights.'], ['calm', 'Calm', 'Lights, and people make small, slow movements.'], ['lively', 'Lively', 'Bigger and faster movements, swaying lamps and smoke.']];
     return { lv, help: L.find((l) => l[0] === lv)[2], levels: L.map(([id, name]) => ({ name, on: id === lv ? 'cur' : '', pressed: id === lv ? 'true' : 'false', pick: () => this.setState({ lv: id }) })) };
   }
 """
@@ -228,7 +227,7 @@ def setting(urls):
     return html.replace(old, js)
 
 if __name__ == '__main__':
-    setup(hb, sp, tr, jb)
+    setup(hb, sp, tr, jb); ph.ARM_FADE = True
     save = lambda n, h: open(os.path.join(BASE, 'out', n + '.dc.html'), 'w').write(h)
     for l in LEVELS:
         save('mo-jazz-' + l, board(l))
