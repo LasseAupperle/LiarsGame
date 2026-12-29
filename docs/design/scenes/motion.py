@@ -5,14 +5,14 @@ import json, os, re, sys
 import phone as ph, phone_rooms as pr
 from phone_rooms import *  # noqa
 
-LEVELS = {'light': 'A · Light: flames, lamps and stage lights', 'calm': 'B · Calm: the band plays quietly', 'lively': 'C · Lively: bigger, faster, lamps and smoke'}
+LEVELS = {'light': 'A · Light', 'calm': 'B · Calm', 'lively': 'C · Lively'}
 
 CSS = '''
 .room{--k:1;--beat:1.15s}.lv-lively{--k:2;--beat:.66s}
 .lv-off *,.lv-light .band,.lv-light .band *{animation:none!important}
-.room:not(.lv-lively) .swing{animation:none}.room:not(.lv-lively) .trail{display:none}
+.room:not(.lv-lively) .swing{animation:none;will-change:auto}.lv-off *,.lv-light .band{will-change:auto!important}.room:not(.lv-lively) .trail{display:none}
 .ly{position:absolute;display:block;overflow:visible;pointer-events:none}
-.mv{will-change:transform}.gl{position:absolute;border-radius:50%;pointer-events:none;will-change:opacity}
+.full{overflow:hidden}.mv{will-change:transform}.gl{position:absolute;border-radius:50%;pointer-events:none;will-change:opacity}
 .flame{animation:flame 1.9s ease-in-out infinite}.flame.f1{animation-duration:2.3s;animation-delay:-.7s}.flame.f2{animation-duration:1.6s;animation-delay:-1.1s}
 @keyframes flame{0%,100%{transform:scale(1,1) skewX(0)}18%{transform:scale(.93,1.1) skewX(-5deg)}33%{transform:scale(1.05,.92) skewX(3deg)}52%{transform:scale(.96,1.14) skewX(6deg)}70%{transform:scale(1.04,.95) skewX(-3deg)}86%{transform:scale(.97,1.07) skewX(-6deg)}}
 .cglow{animation:cglow 2.7s ease-in-out infinite}
@@ -35,7 +35,7 @@ CSS = '''
 .rideh-arm{animation-name:rideha;animation-duration:calc(var(--beat)*2)}
 @keyframes rideha{0%,50%,100%{transform:rotate(0deg)}40%{transform:rotate(calc(var(--k)*-1.4deg));animation-timing-function:ease-in}}
 .ride{animation-name:ride;animation-duration:calc(var(--beat)*2)}
-@keyframes ride{0%,44%,100%{transform:rotate(0deg)}6%{transform:rotate(calc(var(--k)*1.2deg))}16%{transform:rotate(calc(var(--k)*-.7deg))}28%{transform:rotate(calc(var(--k)*.3deg))}50%{transform:rotate(0deg)}56%{transform:rotate(calc(var(--k)*1.4deg))}66%{transform:rotate(calc(var(--k)*-.8deg))}76%,83.3%{transform:rotate(0deg)}89%{transform:rotate(calc(var(--k)*.9deg))}}
+@keyframes ride{0%,44%,100%{transform:rotate(0deg)}6%{transform:rotate(calc(var(--k)*-1.2deg))}16%{transform:rotate(calc(var(--k)*.7deg))}28%{transform:rotate(calc(var(--k)*-.3deg))}50%{transform:rotate(0deg)}56%{transform:rotate(calc(var(--k)*-1.4deg))}66%{transform:rotate(calc(var(--k)*.8deg))}76%,83.3%{transform:rotate(0deg)}89%{transform:rotate(calc(var(--k)*-.9deg))}}
 .keyl{animation-name:keyl;animation-duration:calc(var(--beat)*4)}
 @keyframes keyl{0%,16%,37.5%,56%,100%{transform:rotate(0deg)}30%{transform:rotate(calc(var(--k)*-2.2deg))}80%{transform:rotate(calc(var(--k)*-1.4deg))}94%{transform:rotate(calc(var(--k)*-2.4deg))}}
 .keyr{animation-name:keyr;animation-duration:calc(var(--beat)*4)}
@@ -51,12 +51,13 @@ CSS = '''
 @keyframes wisp{0%,100%{transform:scaleX(1) skewX(-3deg)}50%{transform:scaleX(-1) skewX(4deg)}}
 .trail{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
 .still{display:none}
-@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.still{display:block;position:absolute;left:12px;right:12px;top:66px;z-index:5;font-size:12px;text-align:center;color:#EFE3CC;background:rgba(20,11,13,.9);border-radius:4px;padding:6px}}
+@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.still{display:block;position:absolute;left:40px;top:928px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
 '''
 
 def layer(svg, box=None, cls='', style=''):
     x0, y0, x1, y1 = box or (0, 0, PW, PH)
     x0, y0, x1, y1 = [round(v) for v in (x0, y0, x1, y1)]
+    cls += '' if box else ' full'
     return (f'<svg class="ly {cls}" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{(x1 - x0) / K:.2f}" height="{(y1 - y0) / K:.2f}" '
             f'style="left:{x0 / K:.2f}px;top:{y0 / K:.2f}px;{style}" aria-hidden="true">{svg}</svg>')
 
@@ -126,6 +127,9 @@ def jazz(rid='mj'):
     out, body = [], ''
     foot = {'bassist': cam.pt(-1.36, .22, 3.6)}
     for n, svg, box in parts:
+        if n.startswith('shadow-'):                                            # no blur (redone every frame) and only the movements you can see on the curtain
+            svg = re.sub(r' filter="url\(#\w+softsh\)"', '', svg)
+            svg = re.sub(r' class="(?:nod [\w-]+|pluck|snare|snare-arm|ride|keyl|keyr)"', '', svg)
         if n == 'shadow-drummer': out.append('<div class="shades band">')
         if n == 'stage': out.append('</div>')
         if n == 'haze': out += [layer(svg, None, 'mv spots'), beams(cam, rid)]
@@ -155,12 +159,15 @@ def jazz(rid='mj'):
         x, y = cam.pt(*l); s = lamp(cam, rid, *l); body += s; r = cam.scale(*l) * .3
         g = glow(x, y + r * .92, r, 'rgba(255,214,140,.42)', 'lampglow')                      # below the rim only: the shade is closed
         box = (x - 150, 0, x + 150, y + 150)
-        out.append(f'<div class="ly mv swing l{i}" style="left:0;top:0;width:390px;height:700px;--o:{x / K:.0f}px -160px">{g}{layer(s, box)}</div>')
+        out.append(f'<div class="ly mv swing l{i}" style="left:{(x - 150) / K:.1f}px;top:0;width:{300 / K:.0f}px;height:{(y + 150) / K:.1f}px;--o:{150 / K:.0f}px -160px">'
+                   f'<div style="position:absolute;left:{(150 - x) / K:.1f}px;top:0">{g}{layer(s, box)}</div></div>')
     top = f'<rect width="{PW}" height="{PH}" fill="url(#{rid}grade)"/>' + you_and_chair(cam, rid) + f'<rect width="{PW}" height="{PH}" fill="url(#{rid}vig)"/>'
     out.append(layer(top)); body += top
     d = defs_all(rid) + d
     miss = set(re.findall(r'url\(#([^)]+)\)', body)) - set(re.findall(r'id="([^"]+)"', body + d))
     assert not miss, f'jazz: no definition for {sorted(miss)}'
+    seen = set()                                                               # each definition once
+    d = re.sub(r'<(linearGradient|radialGradient|filter|clipPath|pattern|mask) id="([^"]+)".*?</\1>', lambda m: '' if m[2] in seen else (seen.add(m[2]) or m[0]), d, flags=re.S)
     room = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{d}</defs></svg>' + ''.join(out)
     return room, '<div class="tx">' + texts(cam) + '</div>'
 
@@ -168,7 +175,7 @@ STILL = '<div class="still">Your device asks for less motion, so this stands sti
 
 def board(level):
     html = screen(LEVELS[level], *jazz())
-    return html.replace('</style>', CSS + '</style>', 1).replace('<div class="room">', f'{STILL}<div class="room lv-{level}">', 1)
+    return html.replace('</style>', CSS + '</style>', 1).replace('<div class="room">', f'<div class="room lv-{level}">', 1).replace('<div class="ph">', STILL + '<div class="ph">', 1)
 
 # ---------------------------------------------------------------- the setting
 SET_CSS = '''
@@ -207,7 +214,7 @@ def setting(urls):
     a = '</div></div>\n</x-dc>'
     assert html.count(a) == 1
     html = html.replace(a, sheet + '</div></div><div style="flex:1;min-width:0;padding-top:40px"><div class="cap" style="position:static">In the settings window</div>' + win + '</div></div>\n</x-dc>')
-    html = html.replace('<div class="bd0">', '<div class="pair"><div class="bd0">', 1).replace('</style>', CSS + SET_CSS + '</style>', 1).replace('<div class="room">', f'{STILL}<div class="room lv-{{{{ lv }}}}">', 1)
+    html = html.replace('<div class="bd0">', '<div class="pair"><div class="bd0">', 1).replace('</style>', CSS + SET_CSS + '</style>', 1).replace('<div class="room">', f'<div class="room lv-{{{{ lv }}}}">', 1).replace('<div class="ph">', STILL + '<div class="ph">', 1)
     html = html.replace('"width":470', '"width":1330')
     js = """  constructor(props) { super(props); this.state = { lv: 'calm' }; }
   renderVals() {
