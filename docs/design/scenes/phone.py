@@ -47,6 +47,7 @@ def herringbone_room(cam, rid, L):
     if 'lamp' in L: b += hb.floor_lamp(Moved(cam, *L['lamp']), rid)
     return b
 
+NO_LAMPS = object()                                                            # the lamps are drawn on a layer of their own
 def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=None):
     b = lamp_pool(cam, rid, r=2.0)
     order = sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k]))
@@ -66,7 +67,8 @@ def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=
             b += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[kind](gx, gy, cam.scale(x, y, z))
     tx, ty = cam.pt(0, TY, 0); s = cam.scale(0, TY, 0)
     b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="{s*1.5:.0f}" ry="{s*.8:.0f}" fill="url(#{rid}tablelamp)"/>'
-    for l in pendants: b += lamp(cam, rid, *l, fn=lampfn)
+    if lampfn is not NO_LAMPS:
+        for l in pendants: b += lamp(cam, rid, *l, fn=lampfn)
     return b
 
 def lamp(cam, rid, x, y, z, fn=None):
