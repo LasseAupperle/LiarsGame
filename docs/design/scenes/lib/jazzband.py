@@ -3,7 +3,7 @@ World: stage floor at y = STAGE, from z = 3.05 (footlights) to the curtain at z 
 import math, random, re
 from cam import *
 import props3d as p3
-from scene import arm, fist, cuff, shoe, limb, SKIN
+from scene import arm, fist, cuff, shoe, limb, SKIN, turn, playing
 
 STAGE, CURTAIN = .34, 4.5
 RIMC = '#E8B070'
@@ -43,25 +43,6 @@ def on_curtain(art, foot, dx=24, dy=-15, k=1.04):
     return f'<g transform="translate({fx + dx:.1f} {fy + dy:.1f}) scale({k}) translate({-fx:.1f} {-fy:.1f})">{s}</g>'
 
 # ------------------------------------------------------------------ moving parts: figures are cut at their joints, so motion.py can turn the parts
-def turn(body, px, py, cls):
-    """body can rotate about (px, py); the page's CSS animates the class."""
-    return f'<g transform="translate({px:.2f} {py:.2f})"><g class="{cls}"><g transform="translate({-px:.2f} {-py:.2f})">{body}</g></g></g>'
-
-def playing(pts, ws, fill, hand, cls, lit=None, rim=RIMC, rim_op=.6):
-    """An arm with its hand. Forearm and hand turn about the elbow; outlines go under both fills, so the elbow shows no seam."""
-    edge = lambda ps: ''.join(q + ' fill="#050203" stroke="#050203" stroke-width="1.5" stroke-linejoin="round"/>' for q in ps)
-    full = lambda ps: ''.join(q + f' fill="{fill}"/>' for q in ps)
-    up, fore = limb(pts[:2], ws[:2]), limb(pts[1:], ws[1:])
-    e = pts[1]
-    s = edge(up) + turn(edge(fore), *e, cls) + full(up) + f'<circle cx="{pts[0][0]}" cy="{pts[0][1]}" r="{ws[0]/2 + .8:.2f}" fill="{fill}"/>'
-    s += turn(full(fore) + hand, *e, cls)
-    if lit:
-        (ax, ay), (bx, by) = pts[0], pts[1]
-        L = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / L, (bx - ax) / L
-        if nx * lit < 0: nx, ny = -nx, -ny
-        s += f'<path d="M{ax + nx*ws[0]*.45:.2f} {ay + ny*ws[0]*.45:.2f} L{bx + nx*ws[1]*.45:.2f} {by + ny*ws[1]*.45:.2f}" stroke="{rim}" stroke-width="1.5" stroke-opacity="{rim_op}" fill="none" stroke-linecap="round"/>'
-    return s
-
 def neck_first(h, F):
     """The same head with its neck behind the chin instead of over it."""
     neck = f'<rect x="44" y="25" width="10" height="18" fill="{F}"/>'

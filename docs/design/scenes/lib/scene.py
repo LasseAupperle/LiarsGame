@@ -148,6 +148,37 @@ def cuff(p, q, w, col='#CFC6B4', sw=2.0):
     L = math.hypot(q[0] - p[0], q[1] - p[1]); dx, dy = (q[0] - p[0]) / L, (q[1] - p[1]) / L
     return f'<line x1="{q[0] - dy*w/2:.2f}" y1="{q[1] + dx*w/2:.2f}" x2="{q[0] + dy*w/2:.2f}" y2="{q[1] - dx*w/2:.2f}" stroke="{col}" stroke-width="{sw}"/>'
 
+def turn(body, px, py, cls):
+    """body can rotate about (px, py); the page's CSS animates the class."""
+    return f'<g transform="translate({px:.2f} {py:.2f})"><g class="{cls}"><g transform="translate({-px:.2f} {-py:.2f})">{body}</g></g></g>'
+
+def playing(pts, ws, fill, hand, cls, lit=None, rim=RIM, rim_op=.6, seam=False):
+    """An arm with its hand. Forearm and hand turn about the elbow; outlines go under both fills, so the elbow shows no seam."""
+    edge = lambda ps: ''.join(q + ' fill="#050203" stroke="#050203" stroke-width="1.5" stroke-linejoin="round"/>' for q in ps)
+    full = lambda ps: ''.join(q + f' fill="{fill}"/>' for q in ps)
+    up, fore = limb(pts[:2], ws[:2]), limb(pts[1:], ws[1:])
+    e = pts[1]
+    s = edge(up) + turn(edge(fore), *e, cls) + full(up) + ('' if seam else f'<circle cx="{pts[0][0]}" cy="{pts[0][1]}" r="{ws[0]/2 + .8:.2f}" fill="{fill}"/>')
+    s += turn(full(fore) + hand, *e, cls)
+    if lit:
+        (ax, ay), (bx, by) = pts[0], pts[1]
+        L = math.hypot(bx - ax, by - ay); nx, ny = -(by - ay) / L, (bx - ax) / L
+        if nx * lit < 0: nx, ny = -nx, -ny
+        s += f'<path d="M{ax + nx*ws[0]*.45:.2f} {ay + ny*ws[0]*.45:.2f} L{bx + nx*ws[1]*.45:.2f} {by + ny*ws[1]*.45:.2f}" stroke="{rim}" stroke-width="1.5" stroke-opacity="{rim_op}" fill="none" stroke-linecap="round"/>'
+    return s
+
+def lay(cls, svg, box=None):
+    """Mark a part that motion.py puts on a layer of its own (cls: its css classes, box: x0, y0, x1, y1 on the canvas). Still pictures ignore it."""
+    return f'<!--lay {cls}|{",".join(f"{v:.0f}" for v in box) if box else ""}-->{svg}<!--/lay-->'
+
+def unlay(s):
+    return re.sub(r'<!--/?lay[^>]*-->', '', s)
+
+def head_on(neck, chin, F, body, cls):
+    """Neck first, in the shade of the chin; then the head, which can nod about the jaw."""
+    x, y, w, h = neck
+    return _neck(x, y, w, h, F) + f'<rect x="{x}" y="{chin - 5}" width="{w}" height="7.5" fill="#050203" opacity=".45"/>' + turn(body, x + w / 2, chin - 2, 'nod ' + cls)
+
 def shoe(cx, turn, k=1.0):
     """Polished shoe seen from the front and a little above; turn = toes out (- left, + right)."""
     t = turn
@@ -170,71 +201,68 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
     arms=False drops arms, hands and glass, for seated figures whose arms are drawn separately."""
     F = f'url(#{rid}musink)'
     DK, LT = '#2A1C18', '#30211C'                                              # sleeves away from / towards the light
-    head = f'<path d="M44 34 C36 34 33 26 34 18 C35 8 44 4 51 6 C59 8 62 16 60 24 C58 32 53 35 44 34Z" fill="{F}"/>'
+    head = head_on((42, 27, 11, 17), 34.5, F, f'<path d="M44 34 C36 34 33 26 34 18 C35 8 44 4 51 6 C59 8 62 16 60 24 C58 32 53 35 44 34Z" fill="{F}"/>'
+                   f'<path d="M32 12 Q47 6 64 12 Q48 16 32 12Z" fill="#0D0809"/><path d="M38 12 L40 0 Q47 -3 51 0 Q55 -3 59 0 L61 12Z" fill="#0D0809"/><path d="M39 8 L61 8" stroke="#5A3A2A" stroke-width="2"/><path d="{HEAD_RIM['suit']}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>', 'h-suit')
     if kind == 'suit':
         a_ = ''
         if arms:
             a_ = (arm([(33.5, 51.5), (24.5, 79), (31, 97)], [12.5, 10.5, 9], DK)                       # hand in his pocket
                   + f'<path d="M27.6 98.4 L35 95.8 L38.6 101.4 L30 105Z" fill="{SKIN}" stroke="#0A0504" stroke-width=".7"/>' + cuff((24.5, 79), (31, 97), 8.8)
                   + f'<path d="M27.4 105.4 L41 100 L43 112 L29 112Z" fill="#160C0D"/><path d="M27.4 105.2 L41 99.8" stroke="#6A5044" stroke-width="1.1"/>'
-                  + arm([(62.5, 51.5), (72.5, 80), (60, 74.5)], [12.5, 10.5, 8.5], LT, lit=1, rim=rim)
-                  + p3.glass_highball(52.5, 81, 125, '#B8782A') + cuff((72.5, 80), (60.4, 74.7), 8.4) + fist(59.6, 74.4, 186, .92, -1))
-        return (f'<ellipse cx="50" cy="199" rx="28" ry="4" fill="#000" opacity=".6"/>{head}{_neck(42, 27, 11, 17, F)}'
-                f'<path d="M32 12 Q47 6 64 12 Q48 16 32 12Z" fill="#0D0809"/><path d="M38 12 L40 0 Q47 -3 51 0 Q55 -3 59 0 L61 12Z" fill="#0D0809"/><path d="M39 8 L61 8" stroke="#5A3A2A" stroke-width="2"/>'
+                  + playing([(62.5, 51.5), (72.5, 80), (60, 74.5)], [12.5, 10.5, 8.5], LT, p3.glass_highball(52.5, 81, 125, '#B8782A') + cuff((72.5, 80), (60.4, 74.7), 8.4) + fist(59.6, 74.4, 186, .92, -1), 'sip', lit=1, rim=rim))
+        return (f'<ellipse cx="50" cy="199" rx="28" ry="4" fill="#000" opacity=".6"/>{head}'
                 f'{shoe(40, -1.2)}{shoe(55, 1.2)}'
                 f'<path d="M30 46 Q48 36 64 46 L68 112 L62 118 L60 193 L50 193 L48 128 L45 193 L35 193 L32 118 L27 112Z" fill="{F}"/>'
                 f'<path d="M42 46 L48 64 L54 46Z" fill="#D8CFC0" opacity=".7"/><path d="M46 48 L48 58 L50 48Z" fill="#5A1A20"/>'
-                f'<path d="{HEAD_RIM['suit']} {"M65.8 74" if arms else "M64 46"} L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{a_}{extra}')
+                f'<path d="{"M65.8 74" if arms else "M64 46"} L68 112" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{a_}{extra}')
     if kind == 'flapper':
-        h2 = f'<path d="M46 34 C38 34 36 26 37 18 C38 9 46 5 52 7 C59 9 61 16 60 24 C58 31 54 35 46 34Z" fill="{F}"/>'
+        h2 = head_on((45, 28, 8, 15), 35, F, f'<path d="M46 34 C38 34 36 26 37 18 C38 9 46 5 52 7 C59 9 61 16 60 24 C58 31 54 35 46 34Z" fill="{F}"/>'
+                     f'<path d="M37 16 Q48 8 60 16" stroke="#C9A15A" stroke-width="2.5" fill="none"/><path d="M58 14 Q66 2 62 -8 Q60 4 54 12Z" fill="#E8E1D0" opacity=".8"/><path d="{HEAD_RIM['flapper']}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>', 'h-flap')
         hem = lambda t: (28 * (1 - t) ** 2 + 100 * t * (1 - t) + 70 * t * t, 150 + 12 * t * (1 - t))   # the skirt's lower edge
         fr = ''.join(f'<path d="M{hem(i/20)[0]:.1f} {hem(i/20)[1]:.1f} l{(i - 10)*.09:.1f} {9.5 + (i % 2)*1.5}" stroke="#C9A15A" stroke-opacity=".6" stroke-width=".9"/>' for i in range(21))
         a_ = ''
         if arms:
             a_ = (arm([(38, 50), (25.5, 70), (34.5, 90)], [7.6, 6.4, 5], '#33221C')                     # hand on her hip
                   + cuff((25.5, 70), (33.6, 88), 5.4, '#C9A15A', 1.2) + fist(34.2, 89.4, 28, .74)
-                  + arm([(58.5, 50), (66.5, 74), (76, 65)], [7.6, 6.4, 4.8], SKIN, lit=1, rim=rim)
-                  + p3.glass_coupe(80.4, 69.4, 125, '#C88A3A') + cuff((66.5, 74), (75, 66), 5.2, '#C9A15A', 1.2) + fist(75.6, 65.2, -20, .72, -1))
-        return (f'<ellipse cx="50" cy="199" rx="24" ry="4" fill="#000" opacity=".6"/>{h2}{_neck(45, 28, 8, 15, F)}'
-                f'<path d="M37 16 Q48 8 60 16" stroke="#C9A15A" stroke-width="2.5" fill="none"/><path d="M58 14 Q66 2 62 -8 Q60 4 54 12Z" fill="#E8E1D0" opacity=".8"/>'
+                  + playing([(58.5, 50), (66.5, 74), (76, 65)], [7.6, 6.4, 4.8], SKIN, p3.glass_coupe(80.4, 69.4, 125, '#C88A3A') + cuff((66.5, 74), (75, 66), 5.2, '#C9A15A', 1.2) + fist(75.6, 65.2, -20, .72, -1), 'sip', lit=1, rim=rim))
+        return (f'<ellipse cx="50" cy="199" rx="24" ry="4" fill="#000" opacity=".6"/>{h2}'
                 f'<path d="M40.4 150 Q39.6 168 42.4 190 L47.6 190 Q49.4 168 48.4 150Z M52 150 Q51.2 168 53.4 190 L58.6 190 Q61.2 168 60.2 150Z" fill="#2A1C18"/>{pump(45, -.8)}{pump(56, .8)}'
                 f'<path d="M36 44 Q48 38 60 44 L62 100 L70 150 Q50 156 28 150 L36 100Z" fill="{F}"/>{fr}'
                 f'<path d="M28 150 Q50 156 70 150" stroke="#C9A15A" stroke-opacity=".75" stroke-width="1.4" fill="none"/>'
                 f'<path d="M35.8 104 Q49 109 62.6 104" stroke="#C9A15A" stroke-opacity=".45" stroke-width="1.6" fill="none"/>'
-                f'<path d="{HEAD_RIM['flapper']} M60.4 {"54" if arms else "44"} L62 100 {"L69.4 146" if arms else ""}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{a_}{extra}')
+                f'<path d="M60.4 {"54" if arms else "44"} L62 100 {"L69.4 146" if arms else ""}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{a_}{extra}')
     if kind == 'doorman':
         # rim light on his LEFT (the side his light comes from); arms folded across the chest
         return (f'<ellipse cx="50" cy="199" rx="34" ry="5" fill="#000" opacity=".6"/>{shoe(34, -1.4, 1.45)}{shoe(64, 1.4, 1.45)}'
-                f'<path d="M44 30 C35 30 32 22 33 14 C34 4 44 0 51 2 C60 4 63 12 61 20 C59 28 54 31 44 30Z" fill="{F}"/>{_neck(41, 24, 14, 18, F)}'
-                f'<path d="M30 8 Q31 -4 48 -5 Q62 -5 66 4 L80 8 Q70 13 56 11 L30 11Z" fill="#1A1210"/><path d="M66 5 L80 8" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/>'
+                + head_on((41, 24, 14, 18), 31, F, f'<path d="M44 30 C35 30 32 22 33 14 C34 4 44 0 51 2 C60 4 63 12 61 20 C59 28 54 31 44 30Z" fill="{F}"/><path d="M30 8 Q31 -4 48 -5 Q62 -5 66 4 L80 8 Q70 13 56 11 L30 11Z" fill="#1A1210"/><path d="M66 5 L80 8" stroke="#000" stroke-opacity=".4" stroke-width="1.5"/><path d="{HEAD_RIM['doorman']}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>', 'h-door') +
                 f'<path d="M20 44 Q48 32 78 44 L82 120 L76 124 L72 193 L56 193 L52 130 L46 130 L42 193 L26 193 L22 124 L16 120Z" fill="{F}"/>'
                 f'<path d="M42 44 L48 58 L54 44Z" fill="#D8CFC0" opacity=".55"/>'
-                # folded arms: his right arm goes under, the left one crosses over it and holds the upper arm
-                + arm([(25, 51), (17.5, 82), (66, 76.5)], [13, 11.5, 9], DK, lit=-1, rim=rim)
+                # folded arms: his right arm goes under, the left one crosses over it and holds the upper arm; they rise and fall with his breath
+                + turn(arm([(25, 51), (17.5, 82), (66, 76.5)], [13, 11.5, 9], DK, lit=-1, rim=rim)
                 + arm([(74, 51), (82, 80), (36, 72)], [13, 11.5, 9], LT)
                 + f'<path d="M66 71.5 L40 67.8" stroke="{rim}" stroke-width="1.3" stroke-opacity=".5" fill="none" stroke-linecap="round"/>'
                 f'<path d="M36.5 67.3 L34.3 76.3" stroke="#CFC6B4" stroke-width="2.2"/>'
                 f'<path d="M34.5 67.4 Q29 65.4 24.5 66.2 Q21 67 21.2 69 Q19.8 70 20.6 71.8 Q20 73.4 21.6 74.4 Q22.4 76.6 26 76.4 Q30 76.8 32.6 76Z" fill="#4A3228" stroke="#0A0504" stroke-width=".7"/>'
-                f'<path d="M21.6 69.2 L28 69.6 M21 71.9 L28 72 M22 74.5 L28 74.2" stroke="#0A0504" stroke-width=".7" fill="none"/>'
-                f'<path d="{HEAD_RIM['doorman']} M18.2 92 L16.6 118" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{extra}')
+                f'<path d="M21.6 69.2 L28 69.6 M21 71.9 L28 72 M22 74.5 L28 74.2" stroke="#0A0504" stroke-width=".7" fill="none"/>', 49, 100, 'breath') +
+                f'<path d="M18.2 92 L16.6 118" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".75"/>{extra}')
     if kind == 'waiter':
-        h3 = f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>'
+        h3 = head_on((44, 25, 10, 18), 33, F, f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/><path d="{HEAD_RIM['bare']}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>', 'h-wait')
         ty = 60.5                                                              # tray height
-        return (f'<ellipse cx="50" cy="199" rx="30" ry="4" fill="#000" opacity=".6"/>{h3}{_neck(44, 25, 10, 18, F)}{shoe(39, -1.2)}{shoe(53, 1.2)}'
+        return (f'<ellipse cx="50" cy="199" rx="30" ry="4" fill="#000" opacity=".6"/>{h3}{shoe(39, -1.2)}{shoe(53, 1.2)}'
                 f'<path d="M30 44 Q48 34 64 44 L66 112 L60 118 L58 193 L48 193 L47 124 L44 193 L34 193 L32 116 L28 110Z" fill="{F}"/>'
                 f'<path d="M40 44 L48 70 L56 44Z" fill="#E8E1D0" opacity=".85"/><path d="M42 45.6 L48 48.4 L54 45.6 L54 51.4 L48 48.8 L42 51.4Z" fill="#0B0607"/>'
                 # tray arm: elbow at his side, open hand under the tray, napkin over the forearm
-                + arm([(33.5, 50.5), (21.5, 80), (6.5, 68.5)], [12.5, 10.5, 8.5], DK) + cuff((21.5, 80), (7, 69), 8.4)
+                + turn(arm([(33.5, 50.5), (21.5, 80), (6.5, 68.5)], [12.5, 10.5, 8.5], DK) + cuff((21.5, 80), (7, 69), 8.4)
                 + f'<path d="M11.2 64.6 L18.4 70.2 L19.6 93.4 Q17.2 95.6 15 93.8 Q12.8 95.4 10.6 93.2Z" fill="#D8D0BE"/><path d="M14.4 68.4 L14.8 93 M17 70.4 L17.6 92" stroke="#8A8272" stroke-width=".7"/>'
                 f'<path d="M7.4 72.4 Q1.6 71.6 -.6 67.4 L-5.4 {ty + 2.4} L12 {ty + 2.4} Q11.4 66 9.6 68.4Z" fill="{SKIN}" stroke="#0A0504" stroke-width=".7"/>'
                 f'<path d="M-1.6 {ty + 3} L.8 67.2 M2.4 {ty + 3} L3.4 67 M6.4 {ty + 3} L6 67" stroke="#0A0504" stroke-width=".6"/>'
                 f'<ellipse cx="4" cy="{ty + 1}" rx="21" ry="4" fill="#8A8A86"/><ellipse cx="4" cy="{ty}" rx="19" ry="3.2" fill="#D8D8D0"/>'
-                f'{p3.glass_coupe(-4, ty, 110, "#C88A3A")}{p3.glass_martini(5.5, ty, 105)}{p3.glass_coupe(15, ty, 110, "#9E2A2B", "#F4EAD5")}'
+                f'{p3.glass_coupe(-4, ty, 110, "#C88A3A")}{p3.glass_martini(5.5, ty, 105)}{p3.glass_coupe(15, ty, 110, "#9E2A2B", "#F4EAD5")}', 33.5, 50.5, 'tray')
                 # the other arm hangs at his side
                 + arm([(61.8, 50.5), (69.5, 79), (67.6, 103)], [12.5, 10.5, 8.5], LT, lit=1, rim=rim, fore=True)
                 + f'<path d="M64 104.4 L71.2 104.8 Q72.6 109.6 71.4 114.2 Q70.4 117.2 68 117 Q64.8 116.6 64.4 112.6 Q62.2 111.6 62.6 108Z" fill="{SKIN}" stroke="#0A0504" stroke-width=".7"/>'
                 f'<path d="M66.8 111.6 L66.9 116.4 M69.2 111.6 L69.2 116.4" stroke="#0A0504" stroke-width=".6"/>' + cuff((69.5, 79), (67.5, 104), 8.6)
-                + f'<path d="{HEAD_RIM['bare']}" stroke="{rim}" stroke-width="1.6" fill="none" opacity=".6"/>{extra}')
+                + extra)
     raise ValueError(kind)
 
 def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False, arms=True):
@@ -250,30 +278,31 @@ def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror
 def barman_art(rid, ty, rim='#FFB070'):
     """Barman behind a counter whose top is at art y = ty: (body, arms). Light comes from his left (screen right)."""
     F = f'url(#{rid}musink)'
-    body = (f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>{_neck(44, 25, 10, 18, F)}'
+    body = (head_on((44, 25, 10, 18), 33, F, f'<path d="M46 32 C38 32 35 24 36 16 C37 6 46 2 53 4 C61 6 63 14 62 22 C60 30 55 33 46 32Z" fill="{F}"/>'
             f'<path d="M36.3 14.5 C37 6 46 2 53 4 C58.2 5.3 60.6 9.2 61.2 13.6 Q50 7.6 36.3 14.5Z" fill="#0B0607"/>'
+            f'<path d="{HEAD_RIM['bare']}" stroke="{rim}" stroke-opacity=".6" stroke-width="1.7" fill="none"/>', 'h-bar') +
             f'<path d="M28 44 Q48 34 68 44 L70 120 L66 198 L30 198 L26 120Z" fill="{F}"/>'
             # waistcoat: shirt front in the V, lapels, buttons; long apron from the waist
             f'<path d="M39.5 42 L48 69 L56.5 42 Q48 39 39.5 42Z" fill="#CFC6B4" opacity=".85"/>'
             f'<path d="M39.5 42 L48 69 L56.5 42" fill="none" stroke="#6A4A40" stroke-opacity=".8" stroke-width="1.3"/><path d="M48 69 L48 101" stroke="#050203" stroke-width="1"/>'
             + ''.join(f'<circle cx="50.4" cy="{by}" r="1.1" fill="#B08A48"/>' for by in (74, 82, 90, 98)) +
             f'<path d="M27.6 103 Q48 107 69 103 L67.6 198 L29.6 198Z" fill="#5A5248"/><path d="M27.6 103 Q48 107 69 103" stroke="#8A8070" stroke-width="1.4" fill="none"/>'
-            f'<path d="M42 47 L48 50 L54 47 L54 53 L48 50 L42 53Z" fill="#0B0607"/>'
-            f'<path d="{HEAD_RIM['bare']}" stroke="{rim}" stroke-opacity=".6" stroke-width="1.7" fill="none"/>')
+            f'<path d="M42 47 L48 50 L54 47 L54 53 L48 50 L42 53Z" fill="#0B0607"/>')
     sleeve, skin = '#4E443B', '#3E2A22'                                       # white shirt sleeves in the half-dark
     y = ty
-    arms = (arm([(29.5, 52), (19, y - 7), (36.5, y - 9)], [10, 9, 7.5], '#40372F', seam=True)
-            + arm([(67, 52), (78, y - 7), (60, y - 9.5)], [10, 9, 7.5], sleeve, lit=1, rim=rim, rim_op=.6, seam=True)
-            + f'<path d="M20.2 {y - 20.6:.1f} L29 {y - 17.8:.1f} M77 {y - 20.6:.1f} L68.2 {y - 17.8:.1f}" stroke="#16100E" stroke-width="2"/>'   # sleeve garters
-            # the glass he polishes, cloth in his other hand
-            f'<path d="M42.5 {y - 3:.1f} L41.5 {y - 25:.1f} L54 {y - 25:.1f} L53 {y - 3:.1f}Z" fill="#CFE3E0" opacity=".38"/>'
+    left = (arm([(29.5, 52), (19, y - 7), (36.5, y - 9)], [10, 9, 7.5], '#40372F', seam=True)
+            # the glass he polishes
+            + f'<path d="M42.5 {y - 3:.1f} L41.5 {y - 25:.1f} L54 {y - 25:.1f} L53 {y - 3:.1f}Z" fill="#CFE3E0" opacity=".38"/>'
             f'<path d="M41.6 {y - 24.6:.1f} L53.9 {y - 24.6:.1f}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M44 {y - 22:.1f} L44.6 {y - 6:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>'
-            f'<path d="M50 {y - 17:.1f} Q56 {y - 19:.1f} 60 {y - 14:.1f} Q62 {y - 7:.1f} 58.5 {y - .5:.1f} L55 {y - 3:.1f} L52 {y + .5:.1f} L49.5 {y - 5:.1f}Z" fill="#CFC6B4" stroke="#7A7264" stroke-width=".6"/>'
-            f'<path d="M37 {y - 12.8:.1f} L37 {y - 5.4:.1f} M60.4 {y - 13.2:.1f} L60.4 {y - 5.8:.1f}" stroke="#E8E1D0" stroke-opacity=".75" stroke-width="1.8"/>'
+            f'<path d="M37 {y - 12.8:.1f} L37 {y - 5.4:.1f}" stroke="#E8E1D0" stroke-opacity=".75" stroke-width="1.8"/>'
             f'<path d="M37.6 {y - 12.4:.1f} L43 {y - 13:.1f} Q48.5 {y - 13.4:.1f} 48.4 {y - 11.4:.1f} Q49.6 {y - 10:.1f} 48.2 {y - 8.8:.1f} Q48.8 {y - 7.2:.1f} 47 {y - 6.4:.1f} Q46.6 {y - 4.8:.1f} 43.6 {y - 5:.1f} L37.6 {y - 5.8:.1f}Z" fill="{skin}" stroke="#0A0504" stroke-width=".7"/>'
-            f'<path d="M43.4 {y - 11:.1f} L48 {y - 11:.1f} M43.4 {y - 8.8:.1f} L48 {y - 8.8:.1f} M43.4 {y - 6.8:.1f} L46.8 {y - 6.6:.1f}" stroke="#0A0504" stroke-width=".6"/>'
+            f'<path d="M43.4 {y - 11:.1f} L48 {y - 11:.1f} M43.4 {y - 8.8:.1f} L48 {y - 8.8:.1f} M43.4 {y - 6.8:.1f} L46.8 {y - 6.6:.1f}" stroke="#0A0504" stroke-width=".6"/>')
+    hand = (f'<path d="M50 {y - 17:.1f} Q56 {y - 19:.1f} 60 {y - 14:.1f} Q62 {y - 7:.1f} 58.5 {y - .5:.1f} L55 {y - 3:.1f} L52 {y + .5:.1f} L49.5 {y - 5:.1f}Z" fill="#CFC6B4" stroke="#7A7264" stroke-width=".6"/>'                       # cloth in his other hand
+            f'<path d="M60.4 {y - 13.2:.1f} L60.4 {y - 5.8:.1f}" stroke="#E8E1D0" stroke-opacity=".75" stroke-width="1.8"/>'
             f'<path d="M59.8 {y - 12.8:.1f} L55.4 {y - 13.6:.1f} Q51.6 {y - 13.4:.1f} 52 {y - 11.6:.1f} Q50.6 {y - 10.2:.1f} 52 {y - 9:.1f} Q51.4 {y - 7.6:.1f} 53.4 {y - 7:.1f} L59.8 {y - 6.4:.1f}Z" fill="{skin}" stroke="#0A0504" stroke-width=".7"/>'
             f'<path d="M52.4 {y - 11.4:.1f} L56.6 {y - 11.2:.1f} M52.2 {y - 9.1:.1f} L56.6 {y - 9:.1f}" stroke="#0A0504" stroke-width=".6"/>')
+    arms = (left + playing([(67, 52), (78, y - 7), (60, y - 9.5)], [10, 9, 7.5], sleeve, hand, 'polish', lit=1, rim=rim, seam=True)
+            + f'<path d="M20.2 {y - 20.6:.1f} L29 {y - 17.8:.1f} M77 {y - 20.6:.1f} L68.2 {y - 17.8:.1f}" stroke="#16100E" stroke-width="2"/>')   # sleeve garters
     return body, arms
 
 def bar_gap(cam, rid, xwall, xback, top, z0, z1):

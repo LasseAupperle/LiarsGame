@@ -135,6 +135,7 @@ def jazz_parts(cam, rid):
             fig(jb.bassist(rid), -1.36, 3.6), fig(jb.saxophonist(rid), -.53, 3.5)]
     names = ('drummer', 'piano', 'bassist', 'sax')
     shs = [jb.on_curtain(re.sub(r'<polygon [^>]*class="noshadow"[^>]*/>|<clipPath.*?</clipPath>', '', a, flags=re.S), f, dx=30, dy=-24) for a, f in figs]
+    shs = [re.sub(r'<g class="right-cymbal">.*?</g>(<circle [^>]*/>)?</g>', '', q) for q in shs]   # its shadow would stick out beside the pianist's head
     # one shadow per musician, so it can move along; they are faded together, so overlaps do not get darker
     parts += [('shadow-' + n, f'<g filter="url(#{rid}softsh)">{q}</g>', (f[0] - 150, 0, f[0] + (330 if n == 'piano' else 200), f[1] + 20)) for n, q, (_, f) in zip(names, shs, figs)]
     # stage floor and front

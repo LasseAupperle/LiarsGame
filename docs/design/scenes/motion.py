@@ -49,8 +49,10 @@ CSS = '''
 .puff{animation:puff 4.8s linear infinite}.puff.q1{animation-delay:-1.6s}.puff.q2{animation-delay:-3.2s}
 @keyframes puff{0%{transform:translate(0,0) scale(.35);opacity:0}15%{opacity:1}55%{transform:translate(3px,-46px) scale(.8);opacity:.8}100%{transform:translate(-2px,-92px) scale(1.3);opacity:0}}
 .trail{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+/* standing still, the lights rest half way, as in the still pictures */
+.lv-off .gl{opacity:.55}.lv-off .beam{opacity:.5}
 .still,.rmo{display:none}
-@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.trail,.dyn{display:none}.rmo{display:block}.still{display:block;position:absolute;left:40px;top:928px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
+@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.gl{opacity:.55}.beam{opacity:.5}.trail,.dyn{display:none}.rmo{display:block}.still{display:block;position:absolute;left:40px;top:928px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
 '''
 
 def layer(svg, box=None, cls='', style=''):
@@ -104,7 +106,6 @@ def jazz(rid='mj'):
     foot = {'bassist': cam.pt(-1.36, .22, 3.6)}
     for n, svg, box in parts:
         if n.startswith('shadow-'):                                            # no blur (redone every frame) and only the movements you can see on the curtain
-            svg = re.sub(r'<g class="right-cymbal">.*?</g>(<circle [^>]*/>)?</g>', '', svg)   # would stick out beside the pianist's head
             svg = re.sub(r' filter="url\(#\w+softsh\)"', '', svg)
             svg = re.sub(r' class="(?:nod [\w-]+|pluck|hit[lr](?:-arm)?|keyl|keyr)"', '', svg)
         if n == 'shadow-drummer': out.append('<div class="shades band">')
