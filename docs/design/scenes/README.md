@@ -18,3 +18,7 @@ The jazz club (board 9d) was made before this folder existed; its final look is 
 ## Room picker options
 `picker_shots.js` renders the clean room pictures and full game screens, `picker.py urls.json` builds the
 clickable boards A–D (`out/pick-*.dc.html`). `urls.json` maps `room-<look>` / `game-<look>` to picture addresses.
+
+Chosen: **B**. `picker_final.py urls.json` builds the final screens (`out/room-*.dc.html`): "Your room" in the lobby,
+the window with four cards, and switching from the in-game menu. The room is a per-player, on-device
+setting; it is never sent to the server.
