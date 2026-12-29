@@ -167,12 +167,31 @@ def playing(pts, ws, fill, hand, cls, lit=None, rim=RIM, rim_op=.6, seam=False):
         s += f'<path d="M{ax + nx*ws[0]*.45:.2f} {ay + ny*ws[0]*.45:.2f} L{bx + nx*ws[1]*.45:.2f} {by + ny*ws[1]*.45:.2f}" stroke="{rim}" stroke-width="1.5" stroke-opacity="{rim_op}" fill="none" stroke-linecap="round"/>'
     return s
 
-def lay(cls, svg, box=None):
-    """Mark a part that motion.py puts on a layer of its own (cls: its css classes, box: x0, y0, x1, y1 on the canvas). Still pictures ignore it."""
-    return f'<!--lay {cls}|{",".join(f"{v:.0f}" for v in box) if box else ""}-->{svg}<!--/lay-->'
+def lay(cls, svg, box=None, origin=None):
+    """Mark a part that motion.py puts on a layer of its own. cls: its css classes, box: x0, y0, x1, y1 on the canvas,
+    origin: the point the whole layer turns about. Parts must not contain other parts. Still pictures drop the marks (unlay)."""
+    nums = lambda v: ','.join(f'{q:.1f}' for q in v) if v else ''
+    return f'<!--lay {cls}|{nums(box)}|{nums(origin)}-->{svg}<!--/lay-->'
 
 def unlay(s):
-    return re.sub(r'<!--/?lay[^>]*-->', '', s)
+    return re.sub(r'<!--/?(?:lay|win)[^>]*-->', '', s)
+
+def pieces(s):
+    """[(cls or None, svg, box, origin)] in drawing order; cls None = everything between the marked parts."""
+    out, at = [], 0
+    for m in re.finditer(r'<!--lay ([^|]*)\|([^|]*)\|([^-]*(?:-[\d.][^-]*)*)-->(.*?)<!--/lay-->', s, re.S):
+        assert '<!--lay' not in m[4], 'a part inside a part: ' + m[1]
+        if s[at:m.start()].strip(): out.append((None, s[at:m.start()], None, None))
+        f = lambda t: tuple(map(float, t.split(','))) if t else None
+        out.append((m[1], m[4], f(m[2]), f(m[3]))); at = m.end()
+    if s[at:].strip(): out.append((None, s[at:], None, None))
+    return out
+
+def scaled(s, a, b, k):
+    """Everything in s moved so that point a lands on b, k times as large; marked parts stay marked."""
+    t = f'<g transform="translate({b[0]:.1f} {b[1]:.1f}) scale({k}) translate({-a[0]:.1f} {-a[1]:.1f})">'
+    p = lambda v: v and tuple(b[i % 2] + (q - a[i % 2]) * k for i, q in enumerate(v))
+    return ''.join(lay(c, t + q + '</g>', p(box), p(o)) if c is not None else t + q + '</g>' for c, q, box, o in pieces(s))
 
 def head_on(neck, chin, F, body, cls):
     """Neck first, in the shade of the chin; then the head, which can nod about the jaw."""
@@ -265,7 +284,7 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
                 + extra)
     raise ValueError(kind)
 
-def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False, arms=True):
+def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror=False, arms=True, live=None):
     """mirror=True flips the figure so its rim light (and held drink) face the other way."""
     sx, sy = cam.pt(x, y0, z)
     hpx = cam.scale(x, y0, z) * height
@@ -273,7 +292,8 @@ def standing(cam, rid, x, z, kind, height=1.8, y0=0.0, rim=RIM, extra='', mirror
     art = person_art(kind, rid, rim, extra, arms)
     if mirror:
         art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
-    return f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
+    s = f'<svg x="{sx - w/2:.1f}" y="{sy - hpx:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
+    return s if live is None else lay(live, s, (sx - w*.8, sy - hpx*1.08, sx + w*.8, sy + hpx*.04), (sx, sy))      # live: css classes of the layer it moves on
 
 def barman_art(rid, ty, rim='#FFB070'):
     """Barman behind a counter whose top is at art y = ty: (body, arms). Light comes from his left (screen right)."""
@@ -319,7 +339,8 @@ def barman(cam, rid, x, z, counter_h, rim='#FFB070'):
     wb = hpx * .5
     body, arms = barman_art(rid, 200 - counter_h / 1.82 * 200, rim)
     box = f'x="{fx - wb/2:.1f}" y="{fy - hpx:.1f}" width="{wb:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible"'
-    return f'<svg {box}>{body}</svg>', f'<svg {box}>{arms}</svg>'
+    b4 = (fx - wb*.6, fy - hpx*1.03, fx + wb*.6, fy + 4)
+    return lay('band', f'<svg {box}>{body}</svg>', b4), lay('band', f'<svg {box}>{arms}</svg>', b4)
 
 # ---------------------------------------------------------------- light + shadow
 def cast(cam, rid, x, z, h, w, light, op, y0=0.0, maxlen=2.2, zmax=None, blur='blur2'):

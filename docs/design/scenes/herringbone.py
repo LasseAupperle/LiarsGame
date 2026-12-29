@@ -77,7 +77,8 @@ def sunburst_mirror(cam, rid):
 def fan_sconce(cam, rid, x, y):
     bx, by = cam.pt(x, y, WALLZ - .03)
     sc = cam.scale(x, y, WALLZ)
-    s = f'<circle cx="{bx:.1f}" cy="{by - sc*.05:.1f}" r="{sc*.75:.1f}" fill="url(#{rid}warmwall)"/>'
+    R, my = sc * .75, by - sc * .05
+    s = lay('wallglow' + (' g1' if x > 0 else ''), f'<circle cx="{bx:.1f}" cy="{my:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, my - R, bx + R, my + R))
     w = sc * .14
     s += f'<path d="M{bx - w:.1f} {by:.1f} A{w:.1f} {w:.1f} 0 0 1 {bx + w:.1f} {by:.1f}Z" fill="#F7DFA8"/>'
     for k in range(-2, 3):
@@ -85,6 +86,11 @@ def fan_sconce(cam, rid, x, y):
         s += f'<line x1="{bx:.1f}" y1="{by:.1f}" x2="{e[0]:.1f}" y2="{e[1]:.1f}" stroke="#C9A15A" stroke-width="1"/>'
     s += f'<rect x="{bx - w*.6:.1f}" y="{by:.1f}" width="{w*1.2:.1f}" height="{w*.25:.1f}" fill="#C9A15A"/>'
     return s
+
+def fire_tongue(cx_, base, h_, w_, col, op, lean, n):
+    d = (f'M{-w_/2:.1f} 0 C{-w_*.75:.1f} {-h_*.35:.1f} {-w_*.1 + lean*.4:.1f} {-h_*.5:.1f} {lean:.1f} {-h_:.1f} '
+         f'C{w_*.2 + lean*.6:.1f} {-h_*.6:.1f} {w_*.72:.1f} {-h_*.4:.1f} {w_/2:.1f} 0Z')
+    return f'<g transform="translate({cx_:.1f} {base:.1f})"><path class="tongue t{n}" d="{d}" fill="{col}" opacity="{op}"/></g>'
 
 def fireplace(cam, rid):
     x0, x1 = FIRE['x0'], FIRE['x1']
@@ -117,21 +123,22 @@ def fireplace(cam, rid):
     fx0, fx1 = cam.pt(ox0 + .1, .16, zf)[0], cam.pt(ox1 - .1, .16, zf)[0]
     fy = cam.pt(0, .17, zf)[1]; ft = cam.pt(0, .56, zf)[1]
     w = fx1 - fx0
-    s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*1.2:.1f}" ry="{(fy - ft)*1.9:.1f}" fill="url(#{rid}fireglow)"/>'
+    fm, clip, q = (fx0 + fx1) / 2, f'<g clip-path="url(#{rid}fbox)">', wall_quad(cam, ox0, ox1, z, oy0, oy1)
+    inside = (min(p[0] for p in q) - 1, min(p[1] for p in q) - 1, max(p[0] for p in q) + 1, max(p[1] for p in q) + 1)
+    s += '</g>' + lay('fglow', f'{clip}<ellipse cx="{fm:.1f}" cy="{fy:.1f}" rx="{w*1.2:.1f}" ry="{(fy - ft)*1.9:.1f}" fill="url(#{rid}fireglow)"/></g>', inside) + clip
     a_, b_ = cam.pt(ox0 + .08, oy0, zf), cam.pt(ox1 - .08, oy0, zf)
     s += f'<ellipse cx="{(a_[0]+b_[0])/2:.1f}" cy="{a_[1]:.1f}" rx="{w*.42:.1f}" ry="4" fill="#FF7A2A" opacity=".55" filter="url(#{rid}blur2)"/>'     # embers on the floor
-    s += f'<g filter="url(#{rid}blur1)">'
-    def flame(cx_, base, h_, w_, col, op, lean=0):
-        return (f'<path d="M{cx_ - w_/2:.1f} {base:.1f} C{cx_ - w_*.75:.1f} {base - h_*.35:.1f} {cx_ - w_*.1 + lean*.4:.1f} {base - h_*.5:.1f} {cx_ + lean:.1f} {base - h_:.1f} '
-                f'C{cx_ + w_*.2 + lean*.6:.1f} {base - h_*.6:.1f} {cx_ + w_*.72:.1f} {base - h_*.4:.1f} {cx_ + w_/2:.1f} {base:.1f}Z" fill="{col}" opacity="{op}"/>')
     H_ = fy - ft
-    for t_, hh, ww, ln in ((.14, .62, .28, -2), (.33, 1.0, .34, 1.5), (.52, 1.22, .38, -1), (.71, .95, .34, 2), (.87, .58, .26, 1)):
-        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#F2702A', .9, ln)
-    for t_, hh, ww, ln in ((.2, .5, .24, -1), (.37, .76, .28, 1), (.55, .92, .3, -.6), (.74, .68, .26, 1)):
-        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#FFB648', .95, ln)
-    for t_, hh, ww, ln in ((.36, .52, .2, .6), (.55, .66, .24, -.4), (.73, .46, .18, .5)):
-        s += flame(fx0 + w*t_, fy + 1, H_*hh, w*ww, '#FFEFB4', .95, ln)
-    s += '</g>'
+    # three rows of tongues, dark to bright; each tongue can lick about its own foot
+    n_ = 0; tongues = ''
+    for col, op, row in (('#F2702A', .9, ((.14, .62, .28, -2), (.33, 1.0, .34, 1.5), (.52, 1.22, .38, -1), (.71, .95, .34, 2), (.87, .58, .26, 1))),
+                         ('#FFB648', .95, ((.2, .5, .24, -1), (.37, .76, .28, 1), (.55, .92, .3, -.6), (.74, .68, .26, 1))),
+                         ('#FFEFB4', .95, ((.36, .52, .2, .6), (.55, .66, .24, -.4), (.73, .46, .18, .5)))):
+        for t_, hh, ww, ln in row:
+            tongues += fire_tongue(fx0 + w*t_, fy + 1, H_*hh, w*ww, col, op, ln, n_ % 5); n_ += 1
+    s += '</g>' + lay('fire', f'{clip}<g filter="url(#{rid}blur1)">{tongues}</g></g>', inside)
+    sparks = ''.join(f'<circle class="spark k{i}" cx="{fm + (i - 1.5)*w*.13:.1f}" cy="{fy - H_*.3:.1f}" r="1.5" fill="#FFC060" opacity="0"/>' for i in range(4))
+    s += lay('sparks', f'{clip}{sparks}</g>', inside) + clip
     # logs lying in an iron grate on feet
     lr = cam.scale(0, .15, zf) * .035
     for t0_, t1_, dy, col in ((.08, .62, -1.5, '#3A1E10'), (.4, .94, -1.2, '#442414'), (.2, .82, -5.6, '#321A0E')):
@@ -144,7 +151,7 @@ def fireplace(cam, rid):
     s += '</g>'
     q = wall_quad(cam, ox0, ox1, z, oy0, oy1)                                # lit inner edge of the marble
     s += f'<polyline points="{P([q[0], q[3], q[2], q[1]])}" fill="none" stroke="#FFB070" stroke-opacity=".35" stroke-width="1.2"/>'
-    s += f'<ellipse cx="{(fx0 + fx1)/2:.1f}" cy="{fy:.1f}" rx="{w*.95:.1f}" ry="{H_*.9:.1f}" fill="url(#{rid}firelight)" opacity=".7"/>'
+    s += lay('fglow', f'<ellipse cx="{fm:.1f}" cy="{fy:.1f}" rx="{w*.95:.1f}" ry="{H_*.9:.1f}" fill="url(#{rid}firelight)" opacity=".7"/>', (fm - w, fy - H_, fm + w, fy + H_))
     # brass fender: a rail on posts round three sides of the hearth
     fz, fa, fb, fh = z - .32, x0 + .04, x1 - .04, .13
     s += f'<path d="M{P([cam.pt(fa, .042, fz), cam.pt(fb, .042, fz)]).replace(" ", " L")}" stroke="#000" stroke-opacity=".4" stroke-width="3" fill="none"/>'
@@ -171,10 +178,13 @@ def fireplace(cam, rid):
     for dx in (-.42, .42):
         cx_, cy_ = cam.pt((x0 + x1) / 2 + dx, 1.12, z - .08)
         s += f'<rect x="{cx_ - 1.5:.1f}" y="{cy_ - msc*.18:.1f}" width="3" height="{msc*.18:.1f}" fill="#C9A15A"/><rect x="{cx_ - 1.6:.1f}" y="{cy_ - msc*.26:.1f}" width="3.2" height="{msc*.08:.1f}" fill="#F4EAD5"/>'
-        s += f'<circle cx="{cx_:.1f}" cy="{cy_ - msc*.28:.1f}" r="{max(6, msc*.06):.1f}" fill="url(#{rid}glow)"/><ellipse cx="{cx_:.1f}" cy="{cy_ - msc*.28:.1f}" rx="1.8" ry="3.2" fill="#FFD48A"/>'
+        R, ym, i = max(6, msc*.06), cy_ - msc*.28, int(dx > 0)
+        s += lay(f'pool p{i}', f'<circle cx="{cx_:.1f}" cy="{ym:.1f}" r="{R:.1f}" fill="url(#{rid}glow)"/>', (cx_ - R, ym - R, cx_ + R, ym + R))
+        s += lay('', turn(f'<ellipse cx="{cx_:.1f}" cy="{ym:.1f}" rx="1.8" ry="3.2" fill="#FFD48A"/>', cx_, ym + 3.2, f'flame f{i}'), (cx_ - 6, ym - 9, cx_ + 6, ym + 5))
     # firelight on the floor in front of the hearth
     gx, gy = cam.pt((x0 + x1) / 2, 0, WALLZ - .9)
-    s += f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{cam.scale(gx, 0, WALLZ) * 1.3:.1f}" ry="{cam.scale(gx, 0, WALLZ) * .4:.1f}" fill="url(#{rid}firelight)" opacity=".6"/>'
+    rx, ry = cam.scale(gx, 0, WALLZ) * 1.3, cam.scale(gx, 0, WALLZ) * .4
+    s += lay('fglow', f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="url(#{rid}firelight)" opacity=".6"/>', (gx - rx, gy - ry, gx + rx, gy + ry))
     return s
 
 def gramophone(cam, rid):
@@ -202,7 +212,10 @@ def gramophone(cam, rid):
     rx_ = x - .04
     s += p3.cylinder(cam, rx_, zc, .125, .92, .932, '#050302', '#120A08')
     s += f'<polygon points="{P(p3.proj(cam, p3.ring(cam, rx_, zc, .09, 0, 32), .933))}" fill="none" stroke="#5A4A40" stroke-opacity=".7" stroke-width=".7"/>'
-    s += poly(p3.proj(cam, p3.ring(cam, rx_, zc, .042, 0, 20), .933), '#8A2A2E')
+    c0, ax_, az_ = cam.pt(rx_, .933, zc), cam.pt(rx_ + .1, .933, zc), cam.pt(rx_, .933, zc + .1)
+    flat = f'matrix({ax_[0] - c0[0]:.3f} {ax_[1] - c0[1]:.3f} {az_[0] - c0[0]:.3f} {az_[1] - c0[1]:.3f} {c0[0]:.2f} {c0[1]:.2f})'      # one unit = 10 cm on the record
+    s += lay('band', f'<g transform="{flat}"><g class="spin"><circle r=".42" fill="#8A2A2E"/><path d="M-.3 -.08 A.31 .31 0 0 1 .3 -.08Z" fill="#E8DCC4"/><path d="M-.2 .16 L.2 .16" stroke="#E8DCC4" stroke-width=".07"/><path d="M.55 0 L1.15 0" stroke="#6A5A50" stroke-opacity=".55" stroke-width=".05"/></g></g>',
+             (c0[0] - 1.3*(ax_[0] - c0[0]), c0[1] - 16, c0[0] + 1.3*(ax_[0] - c0[0]), c0[1] + 16))
     bx, by = cam.pt(x + .15, .92, z + .1)                                      # the horn stands on the back corner of the box
     hx, hy = cam.pt(x + .05, 1.45, z + .05)
     sc = cam.scale(x, 1.2, z)

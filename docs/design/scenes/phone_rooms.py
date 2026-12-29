@@ -28,7 +28,7 @@ def texts(cam):
 def finish(cam, rid, room, defs_, name, lampfn=None, table=None):
     """Table, players and the game's texts over a room: the same in all four; a room may bring its own table (drinks, candles)."""
     table = table or players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=PROPS)
-    b = room + table + ''.join(lamp(cam, rid, *l, fn=lampfn) for l in LAMPS)
+    b = unlay(room) + table + ''.join(lamp(cam, rid, *l, fn=lampfn) for l in LAMPS)
     b += f'<rect width="{PW}" height="{PH}" fill="url(#{rid}grade)"/>'
     b += you_and_chair(cam, rid)
     b += f'<rect width="{PW}" height="{PH}" fill="url(#{rid}vig)"/>'
@@ -37,10 +37,10 @@ def finish(cam, rid, room, defs_, name, lampfn=None, table=None):
     return screen(name, wrap(rid, b, defs_), texts(cam))
 
 def herringbone(cam, rid):
-    L = dict(mirror=(0, 1.86, .56), sconces=[(-1.13, 1.86), (1.2, 1.86)], fire=(-1.835, 0), gram=(1.98, 0), firek=1.15)
+    L = dict(mirror=(0, 1.86, .56), sconces=[(-1.13, 1.86), (1.2, 1.86)], fire=(-1.835, 0), gram=(1.9, 0), firek=1.15)
     b = herringbone_room(cam, rid, L)
-    x, z = -1.08, 2.85                                                         # the woman choosing a record, now behind Sanne
-    b += blob(cam, rid, x, z, .3, .55) + standing(cam, rid, x, z, 'flapper', 1.68, mirror=True)
+    x, z = -.9, 2.85                                                         # the woman choosing a record, now behind Sanne
+    b += blob(cam, rid, x, z, .3, .55) + standing(cam, rid, x, z, 'flapper', 1.68, mirror=True, live='dance band')
     return b, defs_all(rid) + hb.extra_defs(rid), None
 
 def rect(): return f'<rect width="{PW}" height="{PH}"'
@@ -62,15 +62,15 @@ def speakeasy(cam, rid):
     sp.WALLZ = wz - mz; sp.BAR.update(z0=1.25, z1=wz - mz - .02)
     b += sp.bar_side_wall(bar_cam, rid, rng) + sp.bar(bar_cam, rid, rng, stock=((1.45, 'coupe'),), jug=2.1)
     sp.WALLZ = wz0; sp.BAR.update(old)
-    b += blob(cam, rid, 1.41, 2.9, .32, .6) + cast(cam, rid, 1.41, 2.9, 1.95, .55, (1.015, 2.18, 3.18), .45, maxlen=1.3) + standing(cam, rid, 1.41, 2.9, 'doorman', 1.9)
-    return b, defs_all(rid) + sp.extra_defs(rid), sp.enamel_pendant
+    b += blob(cam, rid, 1.41, 2.9, .32, .6) + cast(cam, rid, 1.41, 2.9, 1.95, .55, (1.015, 2.18, 3.18), .45, maxlen=1.3) + standing(cam, rid, 1.41, 2.9, 'doorman', 1.9, live='band')
+    return b, defs_all(rid) + sp.extra_defs(rid), sp.enamel_pendant, with_ashtray(cam, rid)[0]
 
 def train(cam, rid):
     rng = random.Random(30)
     old, tr.WALLZ = tr.WALLZ, 3.15
     b = rect() + ' fill="#0C0706"/>' + tr.wall(cam, rid, rng) + tr.luggage_racks(Moved(cam, .95, 0, -.1), rid, rng) + tr.clerestory(cam, rid) + tr.floor(cam, rid, rng)
     b += tr.dining_table(cam, rid, 1.3, 2.55, guest='suit', side=-1, second_glass=False)
-    b += blob(cam, rid, -1.12, 2.65, .3, .6) + standing(cam, rid, -1.12, 2.65, 'waiter', 1.8)
+    b += blob(cam, rid, -1.12, 2.65, .3, .6) + standing(cam, rid, -1.12, 2.65, 'waiter', 1.8, live='balance band')
     tr.WALLZ = old
     return b, defs_all(rid) + tr.extra_defs(rid), tr.tulip_pendant
 
@@ -88,10 +88,14 @@ def jazz(cam, rid):
 
 def jazz_table(cam, rid):
     """Players and table with the drinks, two candles and an ashtray. Returns (svg, tops of the candles, tip of the cigarette)."""
-    front = players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)])
-    tray, tip = ashtray(cam, .42, RY - .03)
+    front, tip = with_ashtray(cam, rid)
     lights = [candle(cam, x, .1) for x in (-1.035, 1.035)]
-    return front + tray + ''.join(c for c, _ in lights), [t for _, t in lights], tip
+    return front + ''.join(c for c, _ in lights), [t for _, t in lights], tip
+
+def with_ashtray(cam, rid):
+    """The table as in every room, with an ashtray in place of one stack of chips. Returns (svg, tip of the cigarette)."""
+    tray, tip = ashtray(cam, .42, RY - .03)
+    return players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)]) + tray, tip
 
 def ashtray(cam, x, z):
     """Glass ashtray with a cigarette. Returns (svg, glowing tip)."""

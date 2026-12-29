@@ -119,7 +119,12 @@ def door(cam, rid):
             px, py = cam.pt(x0 + .07 + i * (x1 - x0 - .14) / 6, yb + .035, z - .005)
             s += f'<circle cx="{px:.1f}" cy="{py:.1f}" r="2.1" fill="#4A4440"/>'
     # peephole slot, open, warm light behind, two bars
-    s += poly(wall_quad(cam, x0 + .27, x1 - .27, z - .005, 1.45, 1.58), f'url(#{rid}slot)')
+    slot = wall_quad(cam, x0 + .27, x1 - .27, z - .005, 1.45, 1.58)
+    s += poly(slot, f'url(#{rid}slot)')
+    # someone walks past on the other side now and then: a head and shoulders, waiting out of sight beside the slot
+    ax, ay = min(p[0] for p in slot), min(p[1] for p in slot); bx, by = max(p[0] for p in slot), max(p[1] for p in slot); sh = by - ay
+    hx = ax - sh * .95
+    s += lay('peep', f'<clipPath id="{rid}peep"><polygon points="{P(slot)}"/></clipPath><g clip-path="url(#{rid}peep)"><path class="passer" style="--w:{bx - ax + sh*2.1:.0f}px" d="M{hx - sh*.42:.1f} {ay + sh*.5:.1f} a{sh*.42:.1f} {sh*.4:.1f} 0 0 1 {sh*.84:.1f} 0 l0 {sh*.1:.1f} q{sh*.36:.1f} {sh*.12:.1f} {sh*.4:.1f} {sh*.6:.1f} l{-sh*1.64:.1f} 0 q{sh*.04:.1f} {-sh*.48:.1f} {sh*.4:.1f} {-sh*.6:.1f}Z" fill="#2A1208"/></g>', (ax - 2, ay - 2, bx + 2, by + 2))
     for i in (1, 2):
         xx = x0 + .27 + i * (x1 - x0 - .54) / 3
         s += poly(wall_quad(cam, xx - .006, xx + .006, z - .006, 1.45, 1.58), '#1A1210')
@@ -137,8 +142,8 @@ def caged_bulb(cam, rid, x, y, z):
     bx, by = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     r = sc * .05
-    s = f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{sc * 1.1:.1f}" fill="url(#{rid}warmwall)"/>'
-    s += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{sc * .3:.1f}" fill="url(#{rid}glow)"/>'
+    R = sc * 1.1
+    s = lay('bulb', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{sc * .3:.1f}" fill="url(#{rid}glow)"/>', (bx - R, by - R, bx + R, by + R))
     s += f'<rect x="{bx - r*.5:.1f}" y="{by - r*2.4:.1f}" width="{r:.1f}" height="{r*.9:.1f}" fill="#3A3028"/>'
     s += f'<line x1="{bx:.1f}" y1="{by - r*2.4:.1f}" x2="{bx:.1f}" y2="{by - r*4:.1f}" stroke="#1A1410" stroke-width="2"/>'
     s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{r*.75:.1f}" ry="{r:.1f}" fill="#FFF2C8"/>'

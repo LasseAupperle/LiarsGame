@@ -57,7 +57,9 @@ def clerestory(cam, rid):
     return s
 
 def landscape(cam, rid, rng):
-    """One continuous moonlit landscape far behind the wall, seen through every window."""
+    """One continuous moonlit landscape far behind the wall, seen through every window. The hills, the poles and the streaks
+    repeat every T units and are drawn twice, so that motion.py can let each of them roll past at its own speed without a seam."""
+    T = W
     s = f'<rect width="{W}" height="{H}" fill="url(#{rid}night)"/>'
     mx, my = cam.pt(1.25, 1.62, WALLZ)
     for i in range(90):
@@ -66,25 +68,28 @@ def landscape(cam, rid, rng):
             s += f'<circle cx="{x_:.0f}" cy="{y_:.0f}" r="{r_:.1f}" fill="#fff" opacity="{o_:.2f}"/>'
     s += f'<defs><radialGradient id="{rid}moonglow"><stop offset="0" stop-color="#F4EAD5" stop-opacity=".34"/><stop offset=".4" stop-color="#C8D0E8" stop-opacity=".12"/><stop offset="1" stop-color="#C8D0E8" stop-opacity="0"/></radialGradient></defs>'
     s += f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="62" fill="url(#{rid}moonglow)"/><circle cx="{mx:.1f}" cy="{my:.1f}" r="15" fill="#F4EAD5"/><circle cx="{mx - 4:.1f}" cy="{my - 3:.1f}" r="3.5" fill="#D8CFC0" opacity=".6"/>'
-    base = cam.pt(0, 1.18, WALLZ)[1]
-    far = ' '.join(f'{x},{base - 26 - 14*math.sin(x/61) - 9*math.sin(x/23):.0f}' for x in range(0, W + 10, 10))
-    s += f'<polygon points="0,{H} {far} {W},{H}" fill="#070B16"/>'
-    near = ' '.join(f'{x},{base - 4 - 8*math.sin(x/37 + 1) - 5*math.sin(x/11):.0f}' for x in range(0, W + 10, 10))
-    s += f'<polygon points="0,{H} {near} {W},{H}" fill="#020307"/>'
-    for i in range(12):                                                       # far farmhouse lights
-        s += f'<circle cx="{rng.random()*W:.0f}" cy="{base - 6 - rng.random()*12:.0f}" r="1.3" fill="#FFC870" opacity=".8"/>'
+    base = cam.pt(0, 1.18, WALLZ)[1]; low = cam.pt(0, WIN_Y0, WALLZ)[1] + 6
+    wave = lambda x, period, ph=0: math.sin(2 * math.pi * max(1, round(T / period)) * x / T + ph)
+    roll = lambda cls, q, top: lay('roll ' + cls, q + f'<g transform="translate({T} 0)">{q}</g>', (0, top, 2 * T, low))
+    hill = lambda f, col: f'<polygon points="0,{low:.0f} ' + ' '.join(f'{x},{f(x):.0f}' for x in [*range(0, T, 10), T]) + f' {T},{low:.0f}" fill="{col}"/>'
+    ridge = lambda x: base - 26 - 14*wave(x, 383) - 9*wave(x, 145)
+    farms = [(4 + rng.random()*(T - 8), rng.random()) for i in range(12)]     # far farmhouse lights, always on the hill, never in the sky
+    s += roll('far', hill(ridge, '#070B16') + ''.join(f'<circle cx="{x:.0f}" cy="{ridge(x) + 5 + r*9:.0f}" r="1.3" fill="#FFC870" opacity=".8"/>' for x, r in farms), base - 60)
+    s += roll('near', hill(lambda x: base - 4 - 8*wave(x, 232, 1) - 5*wave(x, 69), '#020307'), base - 24)
+    st = ''
     for i in range(28):                                                       # motion streaks
-        y = base - 30 + rng.random() * 50
-        s += f'<rect x="{rng.random()*W:.0f}" y="{y:.0f}" width="{30+rng.random()*90:.0f}" height="1.2" fill="#BFD0F0" opacity="{.08+rng.random()*.14:.2f}"/>'
-    for x in range(-260, W + 260, 260):                                       # telegraph poles, blurred by speed
-        s += f'<g filter="url(#{rid}blur2)" opacity=".75"><rect x="{x + 60:.0f}" y="{base - 70:.0f}" width="4" height="80" fill="#05070D"/><rect x="{x + 50:.0f}" y="{base - 66:.0f}" width="24" height="3" fill="#05070D"/></g>'
+        y = base - 30 + rng.random() * 50; w_ = 30 + rng.random()*90; x = rng.random()*(T - w_)
+        st += f'<rect x="{x:.0f}" y="{y:.0f}" width="{w_:.0f}" height="1.2" fill="#BFD0F0" opacity="{.08+rng.random()*.14:.2f}"/>'
+    s += roll('streak', st, base - 34)
+    n = max(1, round(T / 260))                                                # telegraph poles, blurred by speed
+    s += roll('poles', ''.join(f'<g filter="url(#{rid}blur2)" opacity=".75"><rect x="{x + 60:.0f}" y="{base - 70:.0f}" width="4" height="80" fill="#05070D"/><rect x="{x + 50:.0f}" y="{base - 66:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
     return s
 
 def wall(cam, rid, rng):
     s = ''
     # window openings show the landscape through a clip path
     clips = ''.join(f'<polygon points="{P(wall_quad(cam, cx - WIN_W/2, cx + WIN_W/2, WALLZ, WIN_Y0, WIN_Y1))}"/>' for cx in WINDOWS)
-    s += f'<clipPath id="{rid}win">{clips}</clipPath><g clip-path="url(#{rid}win)">{landscape(cam, rid, rng)}</g>'
+    s += f'<clipPath id="{rid}win">{clips}</clipPath><!--win--><g clip-path="url(#{rid}win)">{landscape(cam, rid, rng)}</g><!--/win-->'
     # mahogany panels around the windows
     edges = [-7]
     for cx in WINDOWS:
@@ -104,6 +109,7 @@ def wall(cam, rid, rng):
         x += .92
     s += f'<rect width="{W}" height="{H}" filter="url(#{rid}woodgrain)" opacity=".18"/>'
     # brass window frames + sill, and a reflection streak on the glass
+    drapes = rods = ''
     for cx in WINDOWS:
         q = wall_quad(cam, cx - WIN_W/2, cx + WIN_W/2, WALLZ - .004, WIN_Y0, WIN_Y1)
         s += f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-width="3.5"/>'
@@ -117,15 +123,18 @@ def wall(cam, rid, rng):
             ex = cx + sg * (WIN_W/2 + .02)
             top = cam.pt(ex, WIN_Y1 + .07, WALLZ - .03); tie = cam.pt(ex - sg*.12, WIN_Y0 + .35, WALLZ - .04); bot = cam.pt(ex + sg*.05, WIN_Y0 - .02, WALLZ - .04)
             out_ = cam.pt(ex + sg*.2, WIN_Y1 + .07, WALLZ - .03); out_b = cam.pt(ex + sg*.18, WIN_Y0 - .02, WALLZ - .04)
-            s += f'<path d="M{top[0]:.1f} {top[1]:.1f} Q{tie[0] - sg*6:.1f} {(top[1] + tie[1])/2:.1f} {tie[0]:.1f} {tie[1]:.1f} Q{bot[0]:.1f} {(tie[1] + bot[1])/2:.1f} {bot[0]:.1f} {bot[1]:.1f} L{out_b[0]:.1f} {out_b[1]:.1f} L{out_[0]:.1f} {out_[1]:.1f}Z" fill="url(#{rid}velvet)"/>'
-            s += f'<ellipse cx="{tie[0] + sg*4:.1f}" cy="{tie[1]:.1f}" rx="5" ry="2.5" fill="#C9A15A"/>'
+            drapes += f'<path d="M{top[0]:.1f} {top[1]:.1f} Q{tie[0] - sg*6:.1f} {(top[1] + tie[1])/2:.1f} {tie[0]:.1f} {tie[1]:.1f} Q{bot[0]:.1f} {(tie[1] + bot[1])/2:.1f} {bot[0]:.1f} {bot[1]:.1f} L{out_b[0]:.1f} {out_b[1]:.1f} L{out_[0]:.1f} {out_[1]:.1f}Z" fill="url(#{rid}velvet)"/>'
+            drapes += f'<ellipse cx="{tie[0] + sg*4:.1f}" cy="{tie[1]:.1f}" rx="5" ry="2.5" fill="#C9A15A"/>'
         rl, rr = cam.pt(cx - WIN_W/2 - .22, WIN_Y1 + .07, WALLZ - .03), cam.pt(cx + WIN_W/2 + .22, WIN_Y1 + .07, WALLZ - .03)
-        s += f'<line x1="{rl[0]:.1f}" y1="{rl[1]:.1f}" x2="{rr[0]:.1f}" y2="{rr[1]:.1f}" stroke="#C9A15A" stroke-width="2.5"/>'
+        rods += f'<line x1="{rl[0]:.1f}" y1="{rl[1]:.1f}" x2="{rr[0]:.1f}" y2="{rr[1]:.1f}" stroke="#C9A15A" stroke-width="2.5"/>'
+    y0 = cam.pt(0, WIN_Y1 + .07, WALLZ - .03)[1]
+    s += lay('drapes band', drapes, (0, y0 - 2, W, cam.pt(0, WIN_Y0 - .1, WALLZ - .04)[1] + 4), (W/2, y0)) + rods
     # brass sconces between the windows
     for x in (-2.0, 0.0, 2.0):
         bx, by = cam.pt(x, 1.55, WALLZ - .03)
         sc = cam.scale(x, 1.55, WALLZ)
-        s += f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{sc*.6:.1f}" fill="url(#{rid}warmwall)"/>'
+        R = sc * .6
+        s += lay('wallglow', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, by - R, bx + R, by + R))
         s += f'<rect x="{bx - 1.5:.1f}" y="{by:.1f}" width="3" height="{sc*.12:.1f}" fill="#8A6A30"/>'
         s += f'<path d="M{bx - sc*.06:.1f} {by:.1f} Q{bx:.1f} {by - sc*.16:.1f} {bx + sc*.06:.1f} {by:.1f}Z" fill="url(#{rid}frost)"/>'
     s += poly(wall_quad(cam, -7, 7, WALLZ - .01, 0, .1), '#140804')
@@ -261,7 +270,8 @@ def table_lamp(cam, rid, x, y, z):
     bx, by = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     sh = sc * .16; sw = sc * .12
-    s = f'<circle cx="{bx:.1f}" cy="{by - sc*.3:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}warmwall)"/>'
+    R, my = sc * .9, by - sc * .3
+    s = lay('wallglow g1', f'<circle cx="{bx:.1f}" cy="{my:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, my - R, bx + R, my + R))
     s += f'<rect x="{bx - 1.6:.1f}" y="{by - sc*.24:.1f}" width="3.2" height="{sc*.24:.1f}" fill="#C9A15A"/>'
     s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{sc*.05:.1f}" ry="{sc*.015:.1f}" fill="#8A6A30"/>'
     s += f'<path d="M{bx - sw*.5:.1f} {by - sc*.36:.1f} L{bx + sw*.5:.1f} {by - sc*.36:.1f} L{bx + sw:.1f} {by - sc*.2:.1f} L{bx - sw:.1f} {by - sc*.2:.1f}Z" fill="url(#{rid}lampshade)"/>'
@@ -290,9 +300,9 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False, second_glass=
         # seated guest: the figure lowered so the hips sit on the seat, clipped at the table top
         cut = cam.pt(x, .76, z - d)[1]
         clip_id = f'{rid}dg{int((x + 9) * 10)}'
-        s += f'<clipPath id="{clip_id}"><rect x="0" y="0" width="{W}" height="{cut:.1f}"/></clipPath><g clip-path="url(#{clip_id})">'
-        s += standing(cam, rid, x, zg, guest, 1.8, y0=SIT, mirror=mirror, arms=False)
-        s += '</g>'
+        gx, gy = cam.pt(x, SIT, zg); gh = cam.scale(x, SIT, zg) * 1.8
+        s += lay('band', f'<clipPath id="{clip_id}"><rect x="0" y="0" width="{W}" height="{cut:.1f}"/></clipPath><g clip-path="url(#{clip_id})">'
+                 + standing(cam, rid, x, zg, guest, 1.8, y0=SIT, mirror=mirror, arms=False) + '</g>', (gx - gh*.4, gy - gh*1.08, gx + gh*.4, cut))
     # table back legs
     for lx in (x - a + .06, x + a - .06):
         s += p3.pole(cam, lx, z + d - .06, .018, 0, .76, '#2A170C')

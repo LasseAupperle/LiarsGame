@@ -27,7 +27,7 @@ class Moved:
 
 def wrap(rid, body, defs_):
     return (f'<svg viewBox="0 0 {PW} {PH}" width="390" height="700" style="position:absolute;left:0;top:0;display:block" aria-hidden="true">'
-            f'<defs>{defs_}</defs>{body}</svg>')
+            f'<defs>{defs_}</defs>{unlay(body)}</svg>')
 
 # ---------------------------------------------------------------- herringbone lounge, tall
 def herringbone_room(cam, rid, L):
@@ -42,7 +42,7 @@ def herringbone_room(cam, rid, L):
     b += f'<rect y="{cam.pt(0, 0, hb.WALLZ)[1]:.0f}" width="{PW}" height="{PH}" filter="url(#{rid}woodgrain)" opacity=".35"/>'
     b += hb.rug(cam, rid)
     k = L.get('firek', 1); fx, fy = cam.pt(3.15 + L['fire'][0], 0, hb.WALLZ)            # a little taller where heads hide the fire
-    b += f'<g transform="translate({fx:.1f} {fy:.1f}) scale({k}) translate({-fx:.1f} {-fy:.1f})">{hb.fireplace(Moved(cam, *L["fire"]), rid)}</g>'
+    b += scaled(hb.fireplace(Moved(cam, *L['fire']), rid), (fx, fy), (fx, fy), k)
     b += hb.gramophone(Moved(cam, *L['gram']), rid)
     if 'lamp' in L: b += hb.floor_lamp(Moved(cam, *L['lamp']), rid)
     return b
