@@ -22,3 +22,9 @@ clickable boards A–D (`out/pick-*.dc.html`). `urls.json` maps `room-<look>` / 
 Chosen: **B**. `picker_final.py urls.json` builds the final screens (`out/room-*.dc.html`): "Your room" in the lobby,
 the window with four cards, and switching from the in-game menu. The room is a per-player, on-device
 setting; it is never sent to the server.
+
+## Phone rooms
+
+`phone.py` draws the rooms for a tall screen (390 x 700 between the top bar and the buttons) with their own camera, table and
+prop positions; the props themselves come from the desktop scenes. It now builds three layout options in the Herringbone lounge
+(`out/ph-opt-{a,b,c}.dc.html`): long table, whole table in view, from above.
