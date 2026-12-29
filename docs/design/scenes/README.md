@@ -14,3 +14,7 @@ Python generators for the illustrated table backgrounds on the design canvas
 Checks: build a scene inventory (see the visual-design-rounds skill) and render contact
 sheets with `.claude/skills/visual-design-rounds/scripts/contact_sheet.js`.
 The jazz club (board 9d) was made before this folder existed; its final look is the reference.
+
+## Room picker options
+`picker_shots.js` renders the clean room pictures and full game screens, `picker.py urls.json` builds the
+clickable boards A–D (`out/pick-*.dc.html`). `urls.json` maps `room-<look>` / `game-<look>` to picture addresses.
