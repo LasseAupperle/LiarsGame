@@ -91,8 +91,7 @@ GAME_D = f'''{bigs('50% 0%', 'game')}
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop" role="dialog" aria-label="Your room" style="width: 392px; padding: 8px 14px 14px; gap: 8px">{HEAD(22)}
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">{card(112, 13, False)}</div><span class="muted" style="font-size: 12px; padding-top: 4px">{ALSO} The game goes on.</span></div></sc-if>'''
 
-GAME_P = f'''<div style="position: absolute; left: 0; right: 0; top: 56px; height: 560px">{bigs()}</div>
-<div style="position: absolute; left: 0; right: 0; top: 56px; bottom: 0; background: linear-gradient(180deg, rgba(20,11,13,0) 380px, #140B0D 556px)"></div>
+GAME_P = f'''<div style="position: absolute; left: 0; right: 0; top: 56px; bottom: 0">{bigs('50% 0%', 'phone')}</div>
 <div style="position: absolute; left: 0; right: 0; top: 0; height: 56px; box-sizing: border-box; padding: 0 8px 0 16px; background: #140B0D; border-bottom: 1px solid rgba(201,161,90,.25); display: flex; align-items: center; justify-content: space-between"><span class="muted" style="font-size: 12px; letter-spacing: .14em">TABLE <b class="h" style="color: #EBCB8B; letter-spacing: .16em; font-size: 17px">K7Q2X</b></span><button class="ib" aria-label="Menu" aria-expanded="{{{{ expanded }}}}" onClick="{{{{ toggle }}}}" style="background: {{{{ dotBg }}}}">{DOTS}</button></div>
 <sc-if value="{{{{ isMenu }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="sheet" role="menu" aria-label="Table menu" style="gap: 4px"><div class="grab" style="margin-bottom: 10px"></div>{menu()}</div></sc-if>
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="sheet" role="dialog" aria-label="Your room" style="gap: 12px"><div class="grab"></div>{HEAD(24)}
@@ -100,7 +99,7 @@ GAME_P = f'''<div style="position: absolute; left: 0; right: 0; top: 56px; heigh
 <span class="muted" style="font-size: 12px; text-align: center">{ALSO}</span></div></sc-if>'''
 
 def page(key, title, d, p, cap_d, cap_p, view, room=0):
-    data = [dict(id=i, name=n, desc=t, room=U['room-' + i], game=U['game-' + i], short={'speakeasy': 'Speakeasy', 'herringbone': 'Herringbone'}.get(i, n)) | {'def': df} for i, n, t, df in ROOMS]
+    data = [dict(id=i, name=n, desc=t, room=U['room-' + i], game=U['game-' + i], phone=U['phone-' + i], short={'speakeasy': 'Speakeasy', 'herringbone': 'Herringbone'}.get(i, n)) | {'def': df} for i, n, t, df in ROOMS]
     html = f'''<!doctype html>
 <html lang="en">
 <head>

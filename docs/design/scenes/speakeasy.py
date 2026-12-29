@@ -274,7 +274,7 @@ def barrel_table_props(cam, rid):
     s += p3.glass_coupe(gx, gy, sc * .9, '#C88A3A')
     return s
 
-def bar(cam, rid, rng):
+def bar(cam, rid, rng, stock=((.9, 'coupe'), (1.55, 'high'), (2.4, 'martini')), jug=2.75):
     """Rough plank bar along the left wall; its front faces the room (plane x = BAR['front'])."""
     xb, xf, z0, z1, hgt = BAR['back'], BAR['front'], BAR['z0'], BAR['z1'], BAR['h']
     s = ''
@@ -303,11 +303,11 @@ def bar(cam, rid, rng):
     s += cast(cam, rid, -3.78, 1.75, 1.82, .5, (-3.98, 2.0, 1.7), .38, y0=hgt + th, maxlen=.62)
     s += arms
     ty = hgt + th
-    for z, kind in ((.9, 'coupe'), (1.55, 'high'), (2.4, 'martini')):
+    for z, kind in stock:
         gx, gy = cam.pt(xf - .16, ty, z); gs = cam.scale(xf, ty, z)
         s += {'coupe': p3.glass_coupe, 'high': p3.glass_highball, 'martini': p3.glass_martini}[kind](gx, gy, gs)
     # a stoneware jug on the counter
-    jx, jy = cam.pt(xf - .2, ty, 2.75); js = cam.scale(xf, ty, 2.75)
+    jx, jy = cam.pt(xf - .2, ty, jug); js = cam.scale(xf, ty, jug)
     w, h = js * .16, js * .22
     s += f'<path d="M{jx - w*.5:.1f} {jy:.1f} Q{jx - w*.55:.1f} {jy - h*.7:.1f} {jx - w*.2:.1f} {jy - h*.8:.1f} L{jx - w*.12:.1f} {jy - h:.1f} L{jx + w*.12:.1f} {jy - h:.1f} L{jx + w*.2:.1f} {jy - h*.8:.1f} Q{jx + w*.55:.1f} {jy - h*.7:.1f} {jx + w*.5:.1f} {jy:.1f}Z" fill="#B8A88A"/><path d="M{jx - w*.5:.1f} {jy - h*.35:.1f} L{jx + w*.5:.1f} {jy - h*.35:.1f} L{jx + w*.5:.1f} {jy:.1f} L{jx - w*.5:.1f} {jy:.1f}Z" fill="#6A4A2A"/>'
     return s

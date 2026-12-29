@@ -270,7 +270,7 @@ def table_lamp(cam, rid, x, y, z):
         s += f'<line x1="{fx:.1f}" y1="{by - sc*.2:.1f}" x2="{fx:.1f}" y2="{by - sc*.17:.1f}" stroke="#C26A3A" stroke-width="1"/>'
     return s
 
-def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
+def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False, second_glass=True):
     """Small table against the wall: white cloth to the floor, fringed lamp, place settings.
     guest: (kind, hat) of a seated guest behind it (lower body hidden by the cloth)."""
     a, d = .34, .28
@@ -342,7 +342,8 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False):
         s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.075:.1f}" ry="{sc*.027:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
     if guest:
         s += diner_arms(cam, rid, x, z, zg, d, guest, -side)
-    gx, gy = cam.pt(x + side * .29, .76, z + .11); s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
+    gx, gy = cam.pt(x + side * .29, .76, z + .11)
+    if second_glass: s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s
 

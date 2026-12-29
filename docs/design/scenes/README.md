@@ -26,5 +26,9 @@ setting; it is never sent to the server.
 ## Phone rooms
 
 `phone.py` draws the rooms for a tall screen (390 x 700 between the top bar and the buttons) with their own camera, table and
-prop positions; the props themselves come from the desktop scenes. It now builds three layout options in the Herringbone lounge
+prop positions; the props themselves come from the desktop scenes. It builds three layout options in the Herringbone lounge
 (`out/ph-opt-{a,b,c}.dc.html`): long table, whole table in view, from above.
+
+Chosen: **B**, whole table in view. `phone_rooms.py` builds the four rooms (`out/ph-<room>.dc.html`) with one shared camera,
+table and seats; it stops when a colour or filter has no definition. `phone_shots.js` makes the pictures
+(`phone-<room>.jpg`) that the room picker shows on phones.

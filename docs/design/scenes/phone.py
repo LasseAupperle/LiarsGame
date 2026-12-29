@@ -41,12 +41,13 @@ def herringbone_room(cam, rid, L):
     b += floor_rect(cam, -7, -4, 7, hb.WALLZ, '#3A2414') + herringbone(cam, rng, '#4E321C', '#20120A', (-7, 7, -3.2, hb.WALLZ))
     b += f'<rect y="{cam.pt(0, 0, hb.WALLZ)[1]:.0f}" width="{PW}" height="{PH}" filter="url(#{rid}woodgrain)" opacity=".35"/>'
     b += hb.rug(cam, rid)
-    b += hb.fireplace(Moved(cam, *L['fire']), rid)
+    k = L.get('firek', 1); fx, fy = cam.pt(3.15 + L['fire'][0], 0, hb.WALLZ)            # a little taller where heads hide the fire
+    b += f'<g transform="translate({fx:.1f} {fy:.1f}) scale({k}) translate({-fx:.1f} {-fy:.1f})">{hb.fireplace(Moved(cam, *L["fire"]), rid)}</g>'
     b += hb.gramophone(Moved(cam, *L['gram']), rid)
     if 'lamp' in L: b += hb.floor_lamp(Moved(cam, *L['lamp']), rid)
     return b
 
-def players_table(cam, rid, pendants, chairs=False, props=(), foot=True):
+def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=None):
     b = lamp_pool(cam, rid, r=2.0)
     order = sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k]))
     for k in order:
@@ -65,12 +66,12 @@ def players_table(cam, rid, pendants, chairs=False, props=(), foot=True):
             b += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[kind](gx, gy, cam.scale(x, y, z))
     tx, ty = cam.pt(0, TY, 0); s = cam.scale(0, TY, 0)
     b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="{s*1.5:.0f}" ry="{s*.8:.0f}" fill="url(#{rid}tablelamp)"/>'
-    for l in pendants: b += lamp(cam, rid, *l)
+    for l in pendants: b += lamp(cam, rid, *l, fn=lampfn)
     return b
 
-def lamp(cam, rid, x, y, z):
+def lamp(cam, rid, x, y, z, fn=None):
     """The desktop pendant, hung above the heads and without its light cone (it would lie as haze over the faces)."""
-    s = p3.pendant(cam, rid, x, y, z)
+    s = (fn or p3.pendant)(cam, rid, x, y, z)
     return s[:s.rindex('<path ')]
 
 def side_player(cam, rid, k):
@@ -79,7 +80,9 @@ def side_player(cam, rid, k):
     X, Y, Z = SEATS_BEHIND[k]
     x, y, s = place_at(cam, k)
     bot = cam.pt(X, .5, Z - .3)[1]
-    return chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120) + club_chair_arm(cam, rid, k)
+    sg = -1 if X < 0 else 1
+    ground = poly([cam.pt(X + sg * a, .003, b) for a, b in ((.1, Z - .5), (.6, Z - .5), (.6, Z + .3), (.1, Z + .3))], '#000', f'opacity=".7" filter="url(#{rid}blur)"')
+    return ground + chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120) + club_chair_arm(cam, rid, k)
 
 def club_chair_arm(cam, rid, k):
     """Padded arm on the outer side of a side seat: it carries the elbow and hides the lap."""
@@ -91,7 +94,8 @@ def club_chair_arm(cam, rid, k):
     r, xm = (x1 - x0) / 2, (x0 + x1) / 2
     arch = lambda z: [cam.pt(xm + r * math.cos(math.pi * i / n), .56 + r * math.sin(math.pi * i / n), z) for i in range(n + 1)]
     near, far = arch(z0), arch(z1)
-    s = poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], '#3E180E')
+    s = ''
+    s += poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], '#3E180E')
     s = poly([cam.pt(x1, .08, z0), near[0]] + far + [near[-1], cam.pt(x0, .08, z0)], '#6A2C1C') + s      # rolled top running back
     s += f'<polyline points="{P(near)}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.6"/>'
     c = cam.pt(xm, .56, z0)
@@ -144,7 +148,7 @@ CSS = '''body{margin:0}.bd0{box-sizing:border-box;background:#0C0607;padding:40p
 .pl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;z-index:1}
 .plate{position:relative;display:flex;align-items:center;gap:6px;height:28px;box-sizing:border-box;background:rgba(20,11,13,.92);padding:0 7px 1px 9px;border-radius:4px;border:1px solid rgba(201,161,90,.45);white-space:nowrap}
 .plate i{position:absolute;left:0;bottom:0;height:2px;background:#C9A15A;border-radius:0 0 0 3px}.me{border-color:#EBCB8B}.me .n{color:#EBCB8B}
-.plate .n{font-size:13px;font-weight:600}.plate .sc{font-family:'Playfair Display',serif;font-weight:700;font-size:17px;color:#EBCB8B;line-height:1}
+.plate .n{font-size:13px;font-weight:600;max-width:60px;overflow:hidden;text-overflow:ellipsis}.plate .sc{font-family:'Playfair Display',serif;font-weight:700;font-size:17px;color:#EBCB8B;line-height:1}
 .cnt2{background:#F4EAD5;color:#1D1410;font-size:11px;font-weight:700;border-radius:3px;padding:1px 5px;line-height:15px}
 .crown{width:16px;height:12px;flex:none}
 .tturn{font-size:10px;font-weight:800;letter-spacing:.14em;color:#1E1406;background:#C9A15A;border-radius:3px;padding:1px 6px}
