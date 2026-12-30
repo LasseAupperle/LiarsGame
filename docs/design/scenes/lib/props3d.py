@@ -52,7 +52,7 @@ def pole(cam, x, z, r, y0, y1, fill, extra=''):
 def shadow(cam, rid, x, z, r, op=.6, blur='blur2'):
     return poly(proj(cam, ring(cam, x, z, r, 0, 32), .002), '#000', f'opacity="{op}" filter="url(#{rid}{blur})"')
 
-def rrect_pts(a, b, r, n=10):
+def rrect_pts(a, b, r, n=30):
     pts = []
     corners = [(a - r, b - r, 0), (-(a - r), b - r, 90), (-(a - r), -(b - r), 180), (a - r, -(b - r), 270)]
     for cx, cz, start in corners:
@@ -61,10 +61,10 @@ def rrect_pts(a, b, r, n=10):
             pts.append((cx + r * math.cos(t), cz + r * math.sin(t)))
     return pts
 
-def rrect(cam, a, b, r, y, n=10):
+def rrect(cam, a, b, r, y, n=30):
     return proj(cam, rrect_pts(a, b, r, n), y)
 
-def rrect_front_band(cam, a, b, r, y0, y1, n=10):
+def rrect_front_band(cam, a, b, r, y0, y1, n=30):
     pts = rrect_pts(a, b, r, n)
     # visible faces: outward normal pointing to the camera (z < 0 side), i.e. points on the front half
     m = len(pts)
@@ -143,39 +143,96 @@ def cafe_table3d(cam, rid, x, z):
     s += f'<circle cx="{px:.0f}" cy="{py - sc*.1:.0f}" r="{sc*.85:.0f}" fill="url(#{rid}candle)"/>'
     s += f'<path d="M{px - sc*.04:.0f} {py:.0f} L{px - sc*.05:.0f} {py - sc*.14:.0f} Q{px:.0f} {py - sc*.2:.0f} {px + sc*.05:.0f} {py - sc*.14:.0f} L{px + sc*.04:.0f} {py:.0f}Z" fill="#F7DFA8" opacity=".55"/>'
     s += f'<ellipse cx="{px:.0f}" cy="{py - sc*.09:.0f}" rx="{sc*.012:.1f}" ry="{sc*.03:.1f}" fill="#FFF1C4"/>'
-    gx, gy = cam.pt(x + .18, .75, z - .05)
-    s += glass_coupe(gx, gy, sc * .7, '#C88A3A')
+    s += place_glass(cam, 'coupe', x + .18, .75, z - .05, .7)
     return s
 
-def glass_coupe(x, y, s, liquid='#C88A3A', garnish='#9E1A1A'):
-    # s = pixels per metre; coupe ~ 0.16 m tall
-    w = s * .11; h = s * .16
-    return (f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{w*.35:.1f}" ry="{w*.1:.1f}" fill="#CFE3E0" opacity=".5"/>'
-            f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{y - h*.55:.1f}" stroke="#CFE3E0" stroke-opacity=".7" stroke-width="{max(.8, w*.06):.1f}"/>'
-            f'<path d="M{x - w*.5:.1f} {y - h:.1f} Q{x - w*.48:.1f} {y - h*.56:.1f} {x:.1f} {y - h*.55:.1f} Q{x + w*.48:.1f} {y - h*.56:.1f} {x + w*.5:.1f} {y - h:.1f}Z" fill="#CFE3E0" opacity=".28"/>'
-            f'<path d="M{x - w*.44:.1f} {y - h*.9:.1f} Q{x - w*.4:.1f} {y - h*.6:.1f} {x:.1f} {y - h*.59:.1f} Q{x + w*.4:.1f} {y - h*.6:.1f} {x + w*.44:.1f} {y - h*.9:.1f}Z" fill="{liquid}" opacity=".9"/>'
-            f'<ellipse cx="{x:.1f}" cy="{y - h*.9:.1f}" rx="{w*.44:.1f}" ry="{w*.08:.1f}" fill="#F0C070" opacity=".6"/>'
-            f'<circle cx="{x + w*.18:.1f}" cy="{y - h*.95:.1f}" r="{w*.09:.1f}" fill="{garnish}"/>'
-            f'<path d="M{x - w*.38:.1f} {y - h*.96:.1f} Q{x - w*.36:.1f} {y - h*.7:.1f} {x - w*.14:.1f} {y - h*.62:.1f}" stroke="#fff" stroke-opacity=".55" stroke-width="{max(.6, w*.05):.1f}" fill="none"/>')
+def tilt(cam, x, y, z):
+    """How open a small level circle looks at this spot: its height divided by its width."""
+    return max(.2, min(.75, (cam.pt(x, y, z - .02)[1] - cam.pt(x, y, z + .02)[1]) / (.04 * cam.scale(x, y, z))))
 
-def glass_martini(x, y, s, liquid='#E8E4C8'):
-    w = s * .12; h = s * .17
-    return (f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{w*.33:.1f}" ry="{w*.09:.1f}" fill="#CFE3E0" opacity=".5"/>'
-            f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{y - h*.5:.1f}" stroke="#CFE3E0" stroke-opacity=".7" stroke-width="{max(.8, w*.05):.1f}"/>'
-            f'<path d="M{x - w*.5:.1f} {y - h:.1f} L{x:.1f} {y - h*.5:.1f} L{x + w*.5:.1f} {y - h:.1f}Z" fill="#CFE3E0" opacity=".28"/>'
-            f'<path d="M{x - w*.4:.1f} {y - h*.9:.1f} L{x:.1f} {y - h*.52:.1f} L{x + w*.4:.1f} {y - h*.9:.1f}Z" fill="{liquid}" opacity=".75"/>'
-            f'<line x1="{x - w*.05:.1f}" y1="{y - h*1.05:.1f}" x2="{x + w*.12:.1f}" y2="{y - h*.68:.1f}" stroke="#8A6A30" stroke-width="{max(.6, w*.03):.1f}"/>'
-            f'<circle cx="{x + w*.06:.1f}" cy="{y - h*.78:.1f}" r="{w*.08:.1f}" fill="#6B7A2A"/>'
-            f'<path d="M{x - w*.4:.1f} {y - h*.97:.1f} L{x - w*.12:.1f} {y - h*.66:.1f}" stroke="#fff" stroke-opacity=".5" stroke-width="{max(.6, w*.05):.1f}"/>')
+HELD_TILT = .4                                                                # a glass in someone's hand is higher up and further away
 
-def glass_highball(x, y, s, liquid='#B8782A'):
-    w = s * .075; h = s * .14
-    e = lambda yy, r, **k: f'<ellipse cx="{x:.1f}" cy="{yy:.1f}" rx="{r:.1f}" ry="{r*.3:.1f}" ' + ' '.join(f'{a.replace("_", "-")}="{v}"' for a, v in k.items()) + '/>'      # seen from a little above, like the stemmed glasses
-    round_ = lambda y0, y1, r0, r1: f'M{x - r0:.1f} {y0:.1f} L{x - r1:.1f} {y1:.1f} A{r1:.1f} {r1*.3:.1f} 0 0 0 {x + r1:.1f} {y1:.1f} L{x + r0:.1f} {y0:.1f} A{r0:.1f} {r0*.3:.1f} 0 0 1 {x - r0:.1f} {y0:.1f}Z'
-    return (e(y + w*.05, w*.72, fill='#000', opacity='.35') + f'<path d="{round_(y, y - h, w*.5, w*.55)}" fill="#CFE3E0" opacity=".25"/>'
-            f'<path d="{round_(y - h*.06, y - h*.65, w*.46, w*.49)}" fill="{liquid}" opacity=".85"/>' + e(y - h*.65, w*.49, fill='#F0B45A', opacity='.55') + e(y - h, w*.55, fill='none', stroke='#E6F2F0', stroke_opacity='.6', stroke_width=f'{max(.6, w*.05):.1f}') +
-            f'<rect x="{x - w*.3:.1f}" y="{y - h*.6:.1f}" width="{w*.3:.1f}" height="{w*.3:.1f}" fill="#fff" opacity=".35" transform="rotate(12 {x:.1f} {y - h*.5:.1f})"/>'
-            f'<line x1="{x - w*.42:.1f}" y1="{y - h*.95:.1f}" x2="{x - w*.4:.1f}" y2="{y - h*.1:.1f}" stroke="#fff" stroke-opacity=".5" stroke-width="{max(.6, w*.06):.1f}"/>')
+def _ell(x, y, rx, e, **k):
+    return f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="{rx:.1f}" ry="{rx * e:.1f}" ' + ' '.join(f'{a.replace("_", "-")}="{v}"' for a, v in k.items()) + '/>'
+
+def _rim(x, y, r, e, w):
+    """Glass rim: a thin ring, brighter along the near edge."""
+    return (_ell(x, y, r, e, fill='#E6F2F0', fill_opacity='.07', stroke='#DCEBE8', stroke_opacity='.5', stroke_width=f'{w:.1f}') +
+            f'<path d="M{x - r*.94:.1f} {y + r*e*.34:.1f} A{r:.1f} {r*e:.1f} 0 0 0 {x + r*.6:.1f} {y + r*e*.8:.1f}" stroke="#fff" stroke-opacity=".6" stroke-width="{w:.1f}" fill="none"/>')
+
+def glass_coupe(x, y, s, liquid='#C88A3A', garnish='#9E1A1A', e=HELD_TILT):
+    """Coupe, ~0.16 m tall. s = pixels per metre, (x, y) = middle of the foot, e = how open circles look there (tilt)."""
+    w, h = s * .11, s * .16
+    r, yr = w * .5, y - h                                                      # rim
+    rl, yl = w * .45, y - h * .93                                              # surface of the drink
+    ys, lw = y - h * .5, max(.6, w * .05)                                      # bottom of the bowl
+    bowl = lambda r_, y_, b: f'M{x - r_:.1f} {y_:.1f} C{x - r_*.96:.1f} {y_ + (b - y_)*.75:.1f} {x - r_*.45:.1f} {b:.1f} {x:.1f} {b:.1f} C{x + r_*.45:.1f} {b:.1f} {x + r_*.96:.1f} {y_ + (b - y_)*.75:.1f} {x + r_:.1f} {y_:.1f} A{r_:.1f} {r_*e:.1f} 0 0 0 {x - r_:.1f} {y_:.1f}Z'
+    return (_ell(x, y, w*.36, e, fill='#CFE3E0', fill_opacity='.3', stroke='#CFE3E0', stroke_opacity='.5', stroke_width=f'{lw*.8:.1f}') +
+            f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{ys:.1f}" stroke="#CFE3E0" stroke-opacity=".75" stroke-width="{max(.8, w*.06):.1f}"/>'
+            f'<path d="{bowl(r, yr, ys)}" fill="#CFE3E0" opacity=".24"/><path d="{bowl(rl, yl, ys - h*.03)}" fill="{liquid}" opacity=".92"/>' +
+            _ell(x, yl, rl, e, fill='#F0C070', opacity='.55') +
+            f'<circle cx="{x + w*.16:.1f}" cy="{yl - w*.04:.1f}" r="{w*.09:.1f}" fill="{garnish}"/>' + _rim(x, yr, r, e, lw) +
+            f'<path d="M{x - w*.43:.1f} {yr + h*.13:.1f} Q{x - w*.36:.1f} {yr + h*.36:.1f} {x - w*.16:.1f} {yr + h*.44:.1f}" stroke="#fff" stroke-opacity=".5" stroke-width="{lw:.1f}" fill="none"/>')
+
+def glass_martini(x, y, s, liquid='#E8E4C8', e=HELD_TILT):
+    w, h = s * .12, s * .17
+    r, yr = w * .5, y - h
+    rl, yl = w * .42, y - h * .92
+    ys, lw = y - h * .47, max(.6, w * .045)
+    cone = lambda r_, y_, b: f'M{x - r_:.1f} {y_ + r_*e*.3:.1f} L{x:.1f} {b:.1f} L{x + r_:.1f} {y_ + r_*e*.3:.1f} L{x + r_:.1f} {y_:.1f} A{r_:.1f} {r_*e:.1f} 0 0 0 {x - r_:.1f} {y_:.1f}Z'
+    return (_ell(x, y, w*.34, e, fill='#CFE3E0', fill_opacity='.3', stroke='#CFE3E0', stroke_opacity='.5', stroke_width=f'{lw*.8:.1f}') +
+            f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{ys:.1f}" stroke="#CFE3E0" stroke-opacity=".75" stroke-width="{max(.8, w*.05):.1f}"/>'
+            f'<path d="{cone(r, yr, ys)}" fill="#CFE3E0" opacity=".24"/><path d="{cone(rl, yl, ys - h*.03)}" fill="{liquid}" opacity=".6"/>' +
+            _ell(x, yl, rl, e, fill='#F6F2DC', opacity='.4') +
+            f'<circle cx="{x + w*.02:.1f}" cy="{yl + w*.06:.1f}" r="{w*.085:.1f}" fill="#7A8A32"/>'
+            f'<line x1="{x - w*.08:.1f}" y1="{yl + w*.14:.1f}" x2="{x + w*.42:.1f}" y2="{yr - w*.2:.1f}" stroke="#B08A48" stroke-width="{max(.6, w*.035):.1f}"/>' + _rim(x, yr, r, e, lw) +
+            f'<path d="M{x - w*.4:.1f} {yr + h*.13:.1f} L{x - w*.12:.1f} {yr + h*.4:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="{lw:.1f}"/>')
+
+def glass_highball(x, y, s, liquid='#B8782A', e=HELD_TILT):
+    """Whisky tumbler, ~0.1 m tall: you look down into it, onto the drink and an ice cube."""
+    r0, r1, h = s * .036, s * .042, s * .1
+    yr, yl, yb = y - h, y - h * .56, y - h * .12                               # rim, surface of the drink, top of the thick glass bottom
+    ra = lambda y_: r0 + (r1 - r0) * (y - y_) / h - s * .0025                  # inside radius at that height
+    lw = max(.6, r1 * .1)
+    cup = lambda ya, r_a, y_, r_b: f'M{x - r_b:.1f} {y_:.1f} L{x - r_a:.1f} {ya:.1f} A{r_a:.1f} {r_a*e:.1f} 0 0 0 {x + r_a:.1f} {ya:.1f} L{x + r_b:.1f} {y_:.1f} A{r_b:.1f} {r_b*e:.1f} 0 0 0 {x - r_b:.1f} {y_:.1f}Z'
+    rl, k = ra(yl), r1 * .44
+    ix, iy = x + r1 * .16, yl + rl * e * .1                                    # ice cube: top face and two sides, half under the surface
+    top = [(ix - k, iy), (ix - k*.1, iy + k*e*.95), (ix + k, iy + k*e*.1), (ix + k*.1, iy - k*e*.85)]
+    d = k * .5
+    return (_ell(x + r0*.25, y + r0*.12, r0*1.5, e, fill='#000', opacity='.35') + f'<path d="{cup(y, r0, yr, r1)}" fill="#CFE3E0" opacity=".22"/>'
+            f'<path d="{cup(yb, ra(yb), yl, rl)}" fill="{liquid}" opacity=".9"/>' + _ell(x, yl, rl, e, fill='#E8A84E', opacity='.75') +
+            poly([top[0], top[1], (top[1][0], top[1][1] + d), (top[0][0], top[0][1] + d)], '#fff', 'opacity=".2"') + poly([top[1], top[2], (top[2][0], top[2][1] + d), (top[1][0], top[1][1] + d)], '#fff', 'opacity=".12"') +
+            poly(top, '#fff', 'opacity=".5"') + _rim(x, yr, r1, e, lw) +
+            f'<path d="M{x - r0:.1f} {y:.1f} A{r0:.1f} {r0*e:.1f} 0 0 0 {x + r0:.1f} {y:.1f}" stroke="#E6F2F0" stroke-opacity=".35" stroke-width="{lw:.1f}" fill="none"/>'
+            f'<line x1="{x - r1*.84:.1f}" y1="{yr + r1*e*.75:.1f}" x2="{x - r0*.84:.1f}" y2="{y - h*.06:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="{lw:.1f}"/>')
+
+GLASS = {'coupe': glass_coupe, 'martini': glass_martini, 'high': glass_highball}
+
+def place_glass(cam, kind, x, y, z, k=1.0, **kw):
+    """A drink standing at (x, y, z), seen from the camera's own angle."""
+    gx, gy = cam.pt(x, y, z)
+    return GLASS[kind](gx, gy, cam.scale(x, y, z) * k, e=tilt(cam, x, y, z), **kw)
+
+def bottle(x, y, sc, h, w, col, e=HELD_TILT, label='#E8DCC4'):
+    """Standing bottle with a round foot; h and w in metres."""
+    H_, r = sc * h, sc * w / 2
+    return (_ell(x + r*.3, y + r*.1, r*1.35, e, fill='#000', opacity='.45') +
+            f'<path d="M{x - r*.36:.1f} {y - H_:.1f} L{x + r*.36:.1f} {y - H_:.1f} L{x + r*.36:.1f} {y - H_*.62:.1f} Q{x + r:.1f} {y - H_*.55:.1f} {x + r:.1f} {y - H_*.45:.1f} L{x + r:.1f} {y:.1f} A{r:.1f} {r*e:.1f} 0 0 1 {x - r:.1f} {y:.1f} L{x - r:.1f} {y - H_*.45:.1f} Q{x - r:.1f} {y - H_*.55:.1f} {x - r*.36:.1f} {y - H_*.62:.1f}Z" fill="{col}"/>'
+            f'<path d="M{x - r:.1f} {y - H_*.36:.1f} A{r:.1f} {r*e:.1f} 0 0 0 {x + r:.1f} {y - H_*.36:.1f} L{x + r:.1f} {y - H_*.12:.1f} A{r:.1f} {r*e:.1f} 0 0 1 {x - r:.1f} {y - H_*.12:.1f}Z" fill="{label}" opacity=".7"/>'
+            f'<rect x="{x - r*.36:.1f}" y="{y - H_*1.03:.1f}" width="{r*.72:.1f}" height="{H_*.1:.1f}" rx=".6" fill="#1A100A"/>'
+            f'<line x1="{x - r*.6:.1f}" y1="{y - H_*.46:.1f}" x2="{x - r*.6:.1f}" y2="{y - H_*.05:.1f}" stroke="#fff" stroke-opacity=".25" stroke-width="{max(.6, r*.2):.1f}"/>')
+
+def jug(x, y, sc, h=.22, w=.16, e=HELD_TILT, text=True):
+    """Stoneware jug: cream top, brown dipped foot, one ear."""
+    H_, r = sc * h, sc * w / 2
+    ring_ = lambda yy, rr, sw: f'A{rr:.1f} {rr*e:.1f} 0 0 {sw}'
+    s = (_ell(x + r*.2, y + r*.08, r*1.25, e, fill='#000', opacity='.45') +
+         f'<path d="M{x + r*.36:.1f} {y - H_*.86:.1f} Q{x + r*1.4:.1f} {y - H_*.84:.1f} {x + r*.94:.1f} {y - H_*.5:.1f}" stroke="#8A7A60" stroke-width="{max(1.2, sc*.016):.1f}" fill="none"/>'
+         f'<path d="M{x - r:.1f} {y:.1f} Q{x - r*1.1:.1f} {y - H_*.7:.1f} {x - r*.4:.1f} {y - H_*.8:.1f} L{x - r*.24:.1f} {y - H_:.1f} L{x + r*.24:.1f} {y - H_:.1f} L{x + r*.4:.1f} {y - H_*.8:.1f} Q{x + r*1.1:.1f} {y - H_*.7:.1f} {x + r:.1f} {y:.1f} {ring_(y, r, 1)} {x - r:.1f} {y:.1f}Z" fill="#B8A88A"/>'
+         f'<path d="M{x - r*1.02:.1f} {y - H_*.35:.1f} {ring_(y, r, 0)} {x + r*1.02:.1f} {y - H_*.35:.1f} L{x + r:.1f} {y:.1f} {ring_(y, r, 1)} {x - r:.1f} {y:.1f}Z" fill="#6A4A2A"/>' +
+         _ell(x, y - H_, r*.24, e, fill='#3A2A1A', stroke='#D0C2A4', stroke_width='.8'))
+    if text: s += f'<text x="{x:.1f}" y="{y - H_*.44:.1f}" text-anchor="middle" font-family="DM Sans,sans-serif" font-weight="800" font-size="{H_*.18:.1f}" fill="#3A2A1A">XXX</text>'
+    return s
 
 def poker_table(cam, rid, a, b, r, y, felt=('#6E2230', '#4E1722', '#36101A')):
     rail_w, track_w = .17, .09
@@ -223,7 +280,7 @@ def table_base(cam, a, b, r, y):
     """Solid body under the rail: closes the slit between the raised rail and the lower wood ring."""
     return poly(rrect(cam, a - .03, b - .03, r - .03, y + .03), '#1C0E08')
 
-def cord(rid, x, y1, w=2.0, y0=0.0, o0=.3):
+def cord(rid, x, y1, w=2.0, y0=0.0, o0=.7):
     """Cloth lamp cord from the lamp cap (y1) up to y0, fading from solid to opacity o0.
     A thin rect, not a line: a bounding-box gradient paints nothing on a line without width."""
     g = f'{rid}cord{int(x)}'

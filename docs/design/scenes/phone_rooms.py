@@ -45,6 +45,17 @@ def herringbone(cam, rid):
 
 def rect(): return f'<rect width="{PW}" height="{PH}"'
 
+def wall_shelf(cam, rid, xa, xb, yb):
+    """Short shelf flat on the back wall between barman and chalkboard: three bottles and a jug, two brackets under the board."""
+    k, d, t = cam.scale(0, 1.5, sp.WALLZ), 5, 3.2                              # px per metre; depth of the board as you see it; its thickness
+    s = f'<rect x="{xa + 2}" y="{yb - 30}" width="{xb - xa}" height="46" rx="6" fill="#000" opacity=".4" filter="url(#{rid}blur2)"/>'
+    for x in (xa + 8, xb - 8):                                                 # brackets
+        s += f'<path d="M{x} {yb + t + 9} L{x} {yb + t}" stroke="#0E0A08" stroke-width="2.6" stroke-linecap="round"/><path d="M{x - .8} {yb + t + 9} L{x - .8} {yb + t + 1}" stroke="#5A4A3C" stroke-width=".7"/>'
+    s += poly([(xa + 1, yb - d), (xb - 1, yb - d), (xb, yb), (xa, yb)], '#4A2E18') + f'<rect x="{xa}" y="{yb}" width="{xb - xa}" height="{t}" fill="#6A4224"/><path d="M{xa} {yb + .4} H{xb}" stroke="#C08A50" stroke-opacity=".6" stroke-width=".8"/>'
+    y = yb - 2.2
+    s += p3.bottle(xa + 6, y, k, .24, .055, '#2E4A2A', .3) + p3.bottle(xa + 16.5, y, k, .2, .058, '#7A4A1A', .3) + p3.jug(xa + 30, y, k, .17, .095, .3, text=False) + p3.bottle(xb - 6, y, k, .25, .055, '#6A3A1A', .3)
+    return s
+
 def speakeasy(cam, rid):
     rng = random.Random(18)
     wz0, sp.WALLZ = sp.WALLZ, 3.3                                              # the back wall stands closer, so board and door fit
@@ -60,7 +71,7 @@ def speakeasy(cam, rid):
     mx, mz = 2.33, .92
     bar_cam = Moved(cam, mx, mz)
     sp.WALLZ = wz - mz; sp.BAR.update(z0=1.25, z1=wz - mz - .02)
-    b += sp.bar_side_wall(bar_cam, rid, rng) + sp.bar(bar_cam, rid, rng, stock=((1.45, 'coupe'),), jug=2.1)
+    b += sp.bar_side_wall(bar_cam, rid, rng, shelves=()) + wall_shelf(cam, rid, 50, 98, 109) + sp.bar(bar_cam, rid, rng, stock=((1.45, 'coupe'),), jug=None)
     sp.WALLZ = wz0; sp.BAR.update(old)
     b += blob(cam, rid, 1.41, 2.9, .32, .6) + cast(cam, rid, 1.41, 2.9, 1.95, .55, (1.015, 2.18, 3.18), .45, maxlen=1.3) + standing(cam, rid, 1.41, 2.9, 'doorman', 1.9, live='band')
     return b, defs_all(rid) + sp.extra_defs(rid), sp.enamel_pendant, with_ashtray(cam, rid)[0]

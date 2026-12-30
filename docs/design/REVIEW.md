@@ -48,6 +48,7 @@ Nothing has been changed yet. **✓** = checked again afterwards in the picture 
 | B19 | Text that is too faint: hats and colours already taken, "Select 1–3 cards", "Sitting out", two chat names. | |
 | B20 | "Music while waiting only" is the wrong name: the music only gets quieter on your turn. | ✓ |
 
+Update: B1–B8 are fixed in all four rooms, on desktop and phone (30 December 2026). B3 was already solved by the bordered pot plate of the game screen.
 Update: the screens of B9–B20 have been drawn again (canvas pages “Game screen”, “Missing screens” and “All other screens”).
 The old boards on the page “Exploration” still show the mistakes; they stay as history and are labelled “earlier version”.
 

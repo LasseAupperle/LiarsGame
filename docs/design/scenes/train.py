@@ -244,7 +244,7 @@ def diner_arms(cam, rid, x, z, zg, d, guest, hs):
         if holds:
             # glass stands on the cloth, the fingers close around its stem
             bx, by = cam.pt(x + sg * .085, .762, z - .1); gs = cam.scale(x, .76, z) * .9
-            s += p3.glass_coupe(bx, by, gs, '#C88A3A' if guest == 'flapper' else '#B8782A')
+            s += p3.glass_coupe(bx, by, gs, '#C88A3A' if guest == 'flapper' else '#B8782A', e=p3.tilt(cam, x, .762, z))
             hx, hy = bx, by - gs * .055
             s += f'<path d="M{wr[0] - dy*wwr*u*.36:.2f} {wr[1] + dx*wwr*u*.36:.2f} L{hx - hs*1.5*k:.2f} {hy + 3*k:.2f} L{hx - hs*3.2*k:.2f} {hy + .6*k:.2f} L{hx - hs*2.6*k:.2f} {hy - 2.4*k:.2f} L{wr[0] + dy*wwr*u*.36:.2f} {wr[1] - dx*wwr*u*.36:.2f}Z" fill="#241612" stroke="#241612" stroke-width="{1.6*k:.2f}" stroke-linejoin="round"/>'
             for j in (-.9, 1.0):                                                       # creases between the fingers
@@ -354,8 +354,7 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False, second_glass=
         s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.075:.1f}" ry="{sc*.027:.1f}" fill="#D8D2C4" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1"/>'
     if guest:
         s += diner_arms(cam, rid, x, z, zg, d, guest, -side)
-    gx, gy = cam.pt(x + side * .29, .76, z + .11)
-    if second_glass: s += p3.glass_martini(gx, gy, cam.scale(x, .76, z) * .9)
+    if second_glass: s += p3.place_glass(cam, 'martini', x + side * .29, .76, z + .11, .9)
     s += table_lamp(cam, rid, x - side * .3, .76, z + .2)
     return s
 
@@ -371,7 +370,7 @@ def scene(cam, rid):
     b += dining_table(cam, rid, *DTABLES[0], guest='flapper', side=1, mirror=True)
     b += dining_table(cam, rid, *DTABLES[1], guest='suit', side=-1)
     # steward with a tray, standing in the aisle next to the right-hand table
-    sx, sz = 2.35, 2.25
+    sx, sz = 2.42, 2.25
     b += blob(cam, rid, sx, sz, .3, .6)
     b += cast(cam, rid, sx, sz, 1.8, .45, (3.2, LAMP_H, 2.46), .3, maxlen=1.0)
     b += standing(cam, rid, sx, sz, 'waiter', 1.8, live='balance band')

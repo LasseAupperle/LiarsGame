@@ -64,8 +64,7 @@ def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=
         if z > 1 and 'far' not in SEATED: continue                            # nobody there: no drink either
         if kind == 'chips': b += chip_stack(cam, x, y, z, 4, '#9E2A2B') + chip_stack(cam, x + .06, y, z - .012, 3, '#E8DCC4')
         else:
-            gx, gy = cam.pt(x, y, z)
-            b += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[kind](gx, gy, cam.scale(x, y, z))
+            b += p3.place_glass(cam, kind, x, y, z)
     tx, ty = cam.pt(0, TY, 0); s = cam.scale(0, TY, 0)
     b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="{s*1.5:.0f}" ry="{s*.8:.0f}" fill="url(#{rid}tablelamp)"/>'
     if lampfn is not NO_LAMPS:
@@ -90,27 +89,50 @@ def side_player(cam, rid, k):
     if k in OFFLINE: fig = f'<g opacity=".5" stroke-dasharray="5 5">{fig}</g>'
     return ground + chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig + club_chair_arm(cam, rid, k)
 
+def hull(pts):
+    """Outline around all points (the silhouette of a straight roll between its two ends)."""
+    pts = sorted(set(pts)); out = []
+    for seq in (pts, pts[::-1]):
+        h = []
+        for p in seq:
+            while len(h) > 1 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0: h.pop()
+            h.append(p)
+        out += h[:-1]
+    return out
+
 def club_chair_arm(cam, rid, k):
-    """Padded arm on the outer side of a side seat: it carries the elbow and hides the lap."""
+    """Front of a club chair on the outer side of a side seat: rolled arm with piping, seat front running in under the table, wooden foot."""
     X, _, Z = SEATS_BEHIND[k]
     sg = -1 if X < 0 else 1
-    x0, x1 = sorted((X + sg * .29, X + sg * .45))
     z0, z1 = Z - .3, Z + .12
-    n = 14
-    r, xm = (x1 - x0) / 2, (x0 + x1) / 2
-    arch = lambda z: [cam.pt(xm + r * math.cos(math.pi * i / n), .56 + r * math.sin(math.pi * i / n), z) for i in range(n + 1)]
-    near, far = arch(z0), arch(z1)
-    y0, y1 = cam.pt(x0, .5, z0)[1], cam.pt(x0, .08, z0)[1]                      # the sides darken towards the floor, where they stand in their own shadow
+    xm, R, w, n = X + sg * .37, .092, .068, 18                                 # middle of the arm, its roll, half width of the panel below
+    yr = .56
+    a0 = -math.asin(math.sqrt(1 - (w / R) ** 2))                               # the roll runs round until it meets the panel
+    roll = lambda z: [cam.pt(xm + R * math.cos(a0 + (math.pi - 2 * a0) * i / n), yr + R * math.sin(a0 + (math.pi - 2 * a0) * i / n), z) for i in range(n + 1)]
+    near, far = roll(z0), roll(z1)
+    foot, base = .075, .12
+    pb = [cam.pt(xm - w, base, z0), cam.pt(xm + w, base, z0)]
     gid = f'{rid}arm{"l" if X < 0 else "r"}'
-    grads = ''.join(f'<linearGradient id="{gid}{n}" gradientUnits="userSpaceOnUse" x1="0" y1="{y0:.0f}" x2="0" y2="{y1:.0f}"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="#0B0605"/></linearGradient>' for n, c in (('s', '#6A2C1C'), ('f', '#3E180E')))
-    fl = [cam.pt(x, .003, z) for x, z in ((x0 - .1, z0 - .2), (x1 + .12, z0 - .2), (x1 + .12, z1 + .2), (x0 - .1, z1 + .2))]
-    ground = f'<defs>{grads}</defs>' + poly(fl, '#060303', f'opacity=".6" filter="url(#{rid}blur)"')
-    s = poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], f'url(#{gid}f)')
-    s = poly([cam.pt(x1, .08, z0), near[0]] + far + [near[-1], cam.pt(x0, .08, z0)], f'url(#{gid}s)') + s      # rolled top running back
-    s += f'<polyline points="{P(near)}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.6"/>'
-    s = ground + s
-    c = cam.pt(xm, .56, z0)
-    s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="3" fill="#C9A15A" opacity=".8"/>'
+    y0, y1 = cam.pt(xm, .6, z0)[1], cam.pt(xm, base, z0)[1]
+    grads = ''.join(f'<linearGradient id="{gid}{q}" gradientUnits="userSpaceOnUse" x1="0" y1="{y0:.0f}" x2="0" y2="{y1:.0f}"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="{e}"/></linearGradient>' for q, c, e in (('s', '#6A2C1C', '#1E0C08'), ('f', '#54221A', '#22100B')))
+    q = lambda xa, xb, ya, yb, z: [cam.pt(xa, ya, z), cam.pt(xb, ya, z), cam.pt(xb, yb, z), cam.pt(xa, yb, z)]
+    xi = X - sg * .3                                                           # the seat front runs on to the other arm, under the table
+    fl = [cam.pt(xm + sg * .16, .003, z0 - .16), cam.pt(xi, .003, z0 - .16), cam.pt(xi, .003, z1), cam.pt(xm + sg * .16, .003, z1)]
+    s = f'<defs>{grads}</defs>' + poly(fl, '#060303', f'opacity=".7" filter="url(#{rid}blur)"')
+    s += poly(q(xm - sg * w, xi, .46, base, z0 + .03), f'url(#{gid}s)') + poly(q(xm - sg * w, xi, .53, .43, z0 + .015), '#5E271A')                                  # apron and seat cushion
+    a, b = cam.pt(xm - sg * w, .43, z0 + .015), cam.pt(xi, .43, z0 + .015)
+    s += f'<path d="M{a[0]:.1f} {a[1]:.1f} L{b[0]:.1f} {b[1]:.1f}" stroke="#0E0504" stroke-width="1.6"/>' + poly(q(xm - sg * w, xi, base, base - .03, z0 + .02), '#2A170C')
+    s += poly(hull(near + far), f'url(#{gid}s)')                     # rolled top running back to the chair
+    h0, h1 = cam.pt(xm - .02, yr + R * .97, z0), cam.pt(xm - .02, yr + R * .97, z1)
+    s += f'<path d="M{h0[0]:.1f} {h0[1]:.1f} L{h1[0]:.1f} {h1[1]:.1f}" stroke="#C8705A" stroke-opacity=".22" stroke-width="7" stroke-linecap="round" filter="url(#{rid}blur2)"/>'
+    ft = [cam.pt(xm - .05, base, z0), cam.pt(xm + .05, base, z0), cam.pt(xm + .034, .015, z0), cam.pt(xm - .034, .015, z0)]
+    c0, c1 = cam.pt(xm - .036, .035, z0), cam.pt(xm + .036, .035, z0)
+    s += poly(ft, '#3E2413') + poly([c0, c1, ft[2], ft[3]], '#A8823E')          # turned foot with a brass cap
+    s += poly(q(xm - w - .008, xm + w + .008, base + .02, base - .015, z0), '#4A2C17')           # plinth
+    panel = near + [pb[0], pb[1]]
+    s += poly(panel, f'url(#{gid}f)') + f'<polygon points="{P(panel)}" fill="none" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1.3" stroke-linejoin="round"/>'
+    c, r = cam.pt(xm, yr, z0), cam.scale(xm, yr, z0) * R
+    s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{r*.6:.1f}" fill="none" stroke="#1A0906" stroke-opacity=".7" stroke-width="1.2"/><circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="2.6" fill="#C9A15A" opacity=".85"/>'      # where the leather is gathered
     return s
 
 # ---------------------------------------------------------------- the phone screen around it (approved phone design)

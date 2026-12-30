@@ -174,7 +174,7 @@ def fireplace(cam, rid):
     mx, my = cam.pt((x0 + x1) / 2, 1.12, z - .08)
     msc = cam.scale(mx, 1.12, z)
     s += f'<rect x="{mx - msc*.1:.1f}" y="{my - msc*.22:.1f}" width="{msc*.2:.1f}" height="{msc*.22:.1f}" rx="{msc*.03:.1f}" fill="#2A1A0C" stroke="#C9A15A" stroke-width="1.2"/>'
-    s += f'<circle cx="{mx:.1f}" cy="{my - msc*.12:.1f}" r="{msc*.06:.1f}" fill="#E8DCC4"/><line x1="{mx:.1f}" y1="{my - msc*.12:.1f}" x2="{mx:.1f}" y2="{my - msc*.16:.1f}" stroke="#2A1A0C" stroke-width="1"/>'
+    s += f'<circle cx="{mx:.1f}" cy="{my - msc*.12:.1f}" r="{msc*.06:.1f}" fill="#E8DCC4"/>' + clock_face(mx, my - msc*.12, msc*.06)
     for dx in (-.42, .42):
         cx_, cy_ = cam.pt((x0 + x1) / 2 + dx, 1.12, z - .08)
         s += f'<rect x="{cx_ - 1.5:.1f}" y="{cy_ - msc*.18:.1f}" width="3" height="{msc*.18:.1f}" fill="#C9A15A"/><rect x="{cx_ - 1.6:.1f}" y="{cy_ - msc*.26:.1f}" width="3.2" height="{msc*.08:.1f}" fill="#F4EAD5"/>'
@@ -302,7 +302,7 @@ def drinks_trolley(cam, rid, x, z):
     for dx, dz in ((-.33, -.18), (.33, -.18)):
         s += leg(dx, dz, BR)
     # decanter: foot, drink inside the glass, stopper sitting in the neck
-    dxw, dzw = x - .12, z + .02
+    dxw, dzw = x - .17, z - .04
     bx, by = cam.pt(dxw, .78, dzw); sc = cam.scale(x, .78, z)
     s += stand(dxw, .78, dzw, .07, .45)
     body = (f'M{bx - sc*.062:.1f} {by:.1f} C{bx - sc*.1:.1f} {by - sc*.07:.1f} {bx - sc*.075:.1f} {by - sc*.13:.1f} {bx - sc*.024:.1f} {by - sc*.155:.1f} L{bx - sc*.02:.1f} {by - sc*.21:.1f} L{bx - sc*.03:.1f} {by - sc*.222:.1f} '
@@ -315,13 +315,18 @@ def drinks_trolley(cam, rid, x, z):
     s += (f'<path d="M{bx - sc*.017:.1f} {by - sc*.2:.1f} L{bx - sc*.02:.1f} {by - sc*.226:.1f} L{bx + sc*.02:.1f} {by - sc*.226:.1f} L{bx + sc*.017:.1f} {by - sc*.2:.1f}Z" fill="#CFE3E0" opacity=".6"/>'
           f'<path d="M{bx:.1f} {by - sc*.285:.1f} L{bx + sc*.03:.1f} {by - sc*.252:.1f} L{bx + sc*.012:.1f} {by - sc*.224:.1f} L{bx - sc*.012:.1f} {by - sc*.224:.1f} L{bx - sc*.03:.1f} {by - sc*.252:.1f}Z" fill="#A9BDBA"/>'
           f'<path d="M{bx:.1f} {by - sc*.285:.1f} L{bx - sc*.03:.1f} {by - sc*.252:.1f} L{bx - sc*.004:.1f} {by - sc*.25:.1f}Z" fill="#E8F4F2" opacity=".8"/>')
-    for px, pz, r in ((x + .1, z - .06, .036), (x + .23, z - .03, .03)):
+    for px, pz, r in ((x + .26, z + .05, .03),):
         s += stand(px, .78, pz, r, .42)
-    gx, gy = cam.pt(x + .1, .78, z - .06); g2, gy2 = cam.pt(x + .23, .78, z - .03)
-    s += p3.glass_highball(gx, gy, sc * .9, '#9A4A1A') + p3.glass_coupe(g2, gy2, sc * .9, '#C88A3A')
+    s += p3.place_glass(cam, 'coupe', x + .26, .78, z + .05, .9) + p3.place_glass(cam, 'high', x + .07, .78, z - .08, .9, liquid='#9A4A1A')
     return s
 
-def oval_floor(cam, cx, cz, rx, rz, y, n=96):
+def clock_face(x, y, r):
+    """Hour marks and two hands at ten past ten."""
+    at = lambda deg, k: (x + r * k * math.sin(math.radians(deg)), y - r * k * math.cos(math.radians(deg)))
+    ln = lambda deg, a, b, w: '<line x1="{:.1f}" y1="{:.1f}" x2="{:.1f}" y2="{:.1f}" stroke="#1A0E06" stroke-width="{:.2f}" stroke-linecap="round"/>'.format(*at(deg, a), *at(deg, b), w)
+    return ''.join(ln(d, .8, .9, r*.09) for d in (0, 90, 180, 270)) + ln(305, 0, .5, r*.17) + ln(60, 0, .74, r*.12) + f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r*.1:.2f}" fill="#1A0E06"/>'
+
+def oval_floor(cam, cx, cz, rx, rz, y, n=240):
     return [cam.pt(cx + rx * math.cos(2 * math.pi * i / n), y, cz + rz * math.sin(2 * math.pi * i / n)) for i in range(n)]
 
 def rug(cam, rid):
@@ -358,10 +363,10 @@ def scene(cam, rid):
     b += cast(cam, rid, x, z, 1.68, .4, (FLOOR_LAMP[0], 1.9, FLOOR_LAMP[2]), .3, maxlen=1.2, zmax=WALLZ - .05)
     b += standing(cam, rid, x, z, 'flapper', 1.68, mirror=True, live='dance band')
     # butler beside the fireplace, trolley in front of him; the fire is on his right
-    b += blob(cam, rid, 4.05, 2.75, .3, .6)
-    b += cast(cam, rid, 4.05, 2.75, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
-    b += standing(cam, rid, 4.05, 2.75, 'waiter', 1.8, mirror=True, live='band butler')
-    b += drinks_trolley(cam, rid, 3.12, 1.0)
+    b += blob(cam, rid, 4.12, 2.75, .3, .6)
+    b += cast(cam, rid, 4.12, 2.75, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
+    b += standing(cam, rid, 4.12, 2.75, 'waiter', 1.8, mirror=True, live='band butler')
+    b += drinks_trolley(cam, rid, 3.06, .82)
     b += lamp_pool(cam, rid, r=2.3)
     b += table_block(cam, rid, PENDANTS)
     b += f'<rect width="{W}" height="{H}" fill="url(#{rid}grade)"/>'

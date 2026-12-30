@@ -44,7 +44,7 @@ def bricks(cam, rng, rid):
     out.append(poly(wall_quad(cam, -6, 6, WALLZ - .002, 0, 4.4), f'url(#{rid}wallshade)'))
     return ''.join(out)
 
-def bar_side_wall(cam, rid, rng):
+def bar_side_wall(cam, rid, rng, shelves=(1.4, 1.85)):
     """Left side wall behind the bar (plane x = BAR['wall']), brick + shelves of bottles and jugs."""
     xw = BAR['wall']
     out = [poly(side_quad(cam, xw, -1, WALLZ, 0, 4.4), '#24100C')]
@@ -66,7 +66,7 @@ def bar_side_wall(cam, rid, rng):
         out.append(poly(wall_quad(cam, xw, xw + k, WALLZ - .003, 0, 4.4), '#000', f'opacity="{op}"'))
     # shelves: boards standing out from the wall on iron brackets, stock in front of its own shadow
     DEP, TH = .15, .035
-    for sy in (1.4, 1.85):
+    for sy in shelves:
         sz0, sz1 = BAR['z0'] + .2, BAR['z1'] - .06
         out.append(poly(side_quad(cam, xw + .004, sz0, sz1 + .04, sy - .17, sy - TH), '#000', f'opacity=".42" filter="url(#{rid}blur2)"'))
         out.append(poly([cam.pt(xw, sy, sz0), cam.pt(xw + DEP, sy, sz0), cam.pt(xw + DEP, sy, sz1), cam.pt(xw, sy, sz1)], '#3C2413'))
@@ -276,13 +276,10 @@ def barrel_table_props(cam, rid):
     s += f'<path d="M{bx - sc*.012:.1f} {by - sc*.09:.1f} L{bx - sc*.016:.1f} {by - sc*.06:.1f} M{bx + sc*.012:.1f} {by - sc*.09:.1f} L{bx + sc*.018:.1f} {by - sc*.05:.1f}" stroke="#EDE3CC" stroke-width="1.4"/>'
     s += f'<rect x="{bx - sc*.01:.1f}" y="{by - sc*.14:.1f}" width="{sc*.02:.1f}" height="{sc*.05:.1f}" fill="#EDE3CC"/>'
     s += lay('', turn(f'<ellipse cx="{bx:.1f}" cy="{by - sc*.16:.1f}" rx="{sc*.012:.1f}" ry="{sc*.026:.1f}" fill="#FFE2A0"/>', bx, by - sc*.137, 'flame f0'), (bx - 8, by - sc*.16 - 10, bx + 8, by - sc*.16 + 8))
-    gx, gy = cam.pt(x - .2, 1.0, z - .1)
-    s += p3.glass_highball(gx, gy, sc * .9, '#B8782A')
-    gx, gy = cam.pt(x + .22, 1.0, z - .05)
-    s += p3.glass_coupe(gx, gy, sc * .9, '#C88A3A')
+    s += p3.place_glass(cam, 'high', x - .2, 1.0, z - .1, .9) + p3.place_glass(cam, 'coupe', x + .22, 1.0, z - .05, .9)
     return s
 
-def bar(cam, rid, rng, stock=((.9, 'coupe'), (1.55, 'high'), (2.4, 'martini')), jug=2.75):
+def bar(cam, rid, rng, stock=((.9, 'coupe'), (1.55, 'high'), (2.12, 'martini')), jug=2.75):
     """Rough plank bar along the left wall; its front faces the room (plane x = BAR['front'])."""
     xb, xf, z0, z1, hgt = BAR['back'], BAR['front'], BAR['z0'], BAR['z1'], BAR['h']
     s = ''
@@ -312,12 +309,9 @@ def bar(cam, rid, rng, stock=((.9, 'coupe'), (1.55, 'high'), (2.4, 'martini')), 
     s += arms
     ty = hgt + th
     for z, kind in stock:
-        gx, gy = cam.pt(xf - .16, ty, z); gs = cam.scale(xf, ty, z)
-        s += {'coupe': p3.glass_coupe, 'high': p3.glass_highball, 'martini': p3.glass_martini}[kind](gx, gy, gs)
-    # a stoneware jug on the counter
-    jx, jy = cam.pt(xf - .2, ty, jug); js = cam.scale(xf, ty, jug)
-    w, h = js * .16, js * .22
-    s += f'<path d="M{jx - w*.5:.1f} {jy:.1f} Q{jx - w*.55:.1f} {jy - h*.7:.1f} {jx - w*.2:.1f} {jy - h*.8:.1f} L{jx - w*.12:.1f} {jy - h:.1f} L{jx + w*.12:.1f} {jy - h:.1f} L{jx + w*.2:.1f} {jy - h*.8:.1f} Q{jx + w*.55:.1f} {jy - h*.7:.1f} {jx + w*.5:.1f} {jy:.1f}Z" fill="#B8A88A"/><path d="M{jx - w*.5:.1f} {jy - h*.35:.1f} L{jx + w*.5:.1f} {jy - h*.35:.1f} L{jx + w*.5:.1f} {jy:.1f} L{jx - w*.5:.1f} {jy:.1f}Z" fill="#6A4A2A"/>'
+        s += p3.place_glass(cam, kind, xf - .16, ty, z)
+    if jug:                                                                    # a stoneware jug on the counter
+        s += p3.jug(*cam.pt(xf - .2, ty, jug), cam.scale(xf, ty, jug), e=p3.tilt(cam, xf, ty, jug), text=False)
     return s
 
 def bar_stools(cam, rid):

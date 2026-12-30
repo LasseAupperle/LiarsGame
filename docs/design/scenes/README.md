@@ -5,7 +5,8 @@ Python generators for the illustrated table backgrounds on the design canvas
 
 - `lib/cam.py` – one camera for everything (shift lens), floors, walls, projection helpers.
 - `lib/props3d.py` – true-3D props: poker table, stools, café table, bentwood chairs, pendant
-  lamps, glassware.
+  lamps, glassware. Put a drink down with `place_glass(cam, kind, x, y, z)`: it works out how far
+  you look into the glass at that spot. Held glasses use `HELD_TILT`.
 - `lib/scene.py` – everything shared by every background: seated opponents, your seat, chip
   stacks, rail drinks, plaques, light/shadow helpers, standing people, page builder
   (`page_head.html` / `frame_top.html` are the canvas page chrome).

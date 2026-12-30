@@ -318,7 +318,7 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
                 + f'<path d="M11.2 64.6 L18.4 70.2 L19.6 93.4 Q17.2 95.6 15 93.8 Q12.8 95.4 10.6 93.2Z" fill="#D8D0BE"/><path d="M14.4 68.4 L14.8 93 M17 70.4 L17.6 92" stroke="#8A8272" stroke-width=".7"/>'
                 f'<path d="M7.4 72.4 Q1.6 71.6 -.6 67.4 L-5.4 {ty + 2.4} L12 {ty + 2.4} Q11.4 66 9.6 68.4Z" fill="{SKIN}" stroke="#0A0504" stroke-width=".7"/>'
                 f'<path d="M-1.6 {ty + 3} L.8 67.2 M2.4 {ty + 3} L3.4 67 M6.4 {ty + 3} L6 67" stroke="#0A0504" stroke-width=".6"/>'
-                f'<ellipse cx="4" cy="{ty + 1}" rx="21" ry="4" fill="#8A8A86"/><ellipse cx="4" cy="{ty}" rx="19" ry="3.2" fill="#D8D8D0"/>'
+                f'<ellipse cx="4" cy="{ty + 1}" rx="21" ry="6" fill="#8A8A86"/><ellipse cx="4" cy="{ty}" rx="19" ry="5" fill="#D8D8D0"/>'
                 f'{p3.glass_coupe(-4, ty, 110, "#C88A3A")}{p3.glass_martini(5.5, ty, 105)}{p3.glass_coupe(15, ty, 110, "#9E2A2B", "#F4EAD5")}', 33.5, 50.5, 'tray')
                 # the other arm hangs at his side
                 + arm([(61.8, 50.5), (69.5, 79), (67.6, 103)], [12.5, 10.5, 8.5], LT, lit=1, rim=rim, fore=True)
@@ -355,8 +355,8 @@ def barman_art(rid, ty, rim='#FFB070'):
     y = ty
     left = (arm([(29.5, 52), (19, y - 7), (36.5, y - 9)], [10, 9, 7.5], '#40372F', seam=True)
             # the glass he polishes
-            + f'<path d="M42.5 {y - 3:.1f} L41.5 {y - 25:.1f} L54 {y - 25:.1f} L53 {y - 3:.1f}Z" fill="#CFE3E0" opacity=".38"/>'
-            f'<path d="M41.6 {y - 24.6:.1f} L53.9 {y - 24.6:.1f}" stroke="#fff" stroke-opacity=".7" stroke-width="1"/><path d="M44 {y - 22:.1f} L44.6 {y - 6:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>'
+            + f'<path d="M42.5 {y - 3:.1f} L41.5 {y - 25:.1f} A6.25 2.4 0 0 1 54 {y - 25:.1f} L53 {y - 3:.1f} A5.25 2 0 0 1 42.5 {y - 3:.1f}Z" fill="#CFE3E0" opacity=".38"/>'
+            f'<ellipse cx="47.75" cy="{y - 25:.1f}" rx="6.1" ry="2.4" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".9"/><path d="M44 {y - 22:.1f} L44.6 {y - 6:.1f}" stroke="#fff" stroke-opacity=".45" stroke-width="1"/>'
             f'<path d="M37 {y - 12.8:.1f} L37 {y - 5.4:.1f}" stroke="#E8E1D0" stroke-opacity=".75" stroke-width="1.8"/>'
             f'<path d="M37.6 {y - 12.4:.1f} L43 {y - 13:.1f} Q48.5 {y - 13.4:.1f} 48.4 {y - 11.4:.1f} Q49.6 {y - 10:.1f} 48.2 {y - 8.8:.1f} Q48.8 {y - 7.2:.1f} 47 {y - 6.4:.1f} Q46.6 {y - 4.8:.1f} 43.6 {y - 5:.1f} L37.6 {y - 5.8:.1f}Z" fill="{skin}" stroke="#0A0504" stroke-width=".7"/>'
             f'<path d="M43.4 {y - 11:.1f} L48 {y - 11:.1f} M43.4 {y - 8.8:.1f} L48 {y - 8.8:.1f} M43.4 {y - 6.8:.1f} L46.8 {y - 6.6:.1f}" stroke="#0A0504" stroke-width=".6"/>')
@@ -457,15 +457,13 @@ def rail_props(cam, rid):
     s = ''
     for key, x, glass, extra in [('left', -1.3, 'coupe', 'chips'), ('far', 0.0, 'martini', 'ash'), ('right', 1.3, 'high', 'chips')]:
         if key not in SEATED: continue
-        gx, gy = cam.pt(x + .44, y, rail_z(x + .44)); gs = cam.scale(x, y, zb)
-        s += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[glass](gx, gy, gs)
+        s += p3.place_glass(cam, glass, x + .38, y, rail_z(x + .38))
         if extra == 'chips':
             s += chip_stack(cam, x - .4, y, rail_z(x - .4) + .01, 3, '#E8DCC4') + chip_stack(cam, x - .46, y, rail_z(x - .46), 4, '#9E2A2B')
         else:
             s += ashtray(cam, rid, x - .44, y, zb)
     zn = -zb
-    gx, gy = cam.pt(1.25, y, zn); gs = cam.scale(1.25, y, zn)
-    s += p3.glass_highball(gx, gy, gs, '#B8782A')
+    s += p3.place_glass(cam, 'high', 1.25, y, zn)
     s += chip_stack(cam, -.6, y, zn, 5, '#1E1A1C') + chip_stack(cam, -.54, y, zn + .012, 3, '#9E2A2B')
     return s
 

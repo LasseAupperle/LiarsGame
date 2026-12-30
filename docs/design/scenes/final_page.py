@@ -28,6 +28,13 @@ def jazz(src, live=False):
         m = re.search(r'<svg x="' + x0 + r'(\.\d+)?" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 100 200"[^>]*>', fr)
         e = fr.index('</svg>', m.end())
         fr = fr[:m.end()] + person_art(kind, 'r9', rim='#C49A6C') + fr[e:]
+    # B7 her glass and the bar stool behind the suit no longer touch: she a step to the left, the stool a little nearer
+    assert fr.count('<svg x="674') == 1
+    fr = fr.replace('<svg x="674', '<svg x="666')
+    a, b = '<polygon points="790.6,313.9 788.0', '<ellipse cx="761" cy="238" rx="8" ry="3" fill="#FFD9C0" opacity=".18"/>'
+    assert fr.count(a) == 1 and fr.count(b) == 1
+    i, j = fr.index(a), fr.index(b) + len(b)
+    fr = fr[:i] + '<g transform="translate(9 6)">' + fr[i:j] + '</g>' + fr[j:]
     # H8 the waiter too: jointed arms, a hand under his tray, shoes
     m = re.search(r'<svg x="187\.5" y="120" width="85"[^>]*>', fr)
     fr = fr[:m.end()] + person_art('waiter', 'r9', rim='#E8B070') + fr[fr.index('</svg>', m.end()):]
@@ -43,13 +50,18 @@ def jazz(src, live=False):
     first = chair_back(x + s_ / 2, y, s_, 'r9', cam.pt(SEATS_BEHIND[order[0]][0], .47, SEATS_BEHIND[order[0]][2])[1], s_ * .86)
     ped = pedestal(cam, 'r9'); ped = ped[:ped.index('/>') + 2]                # its first shape marks where the players end
     fr = between(first, ped, ''.join(seated_player(cam, 'r9', k) for k in order if k in SEATED))
+    fns = (p3.rrect, p3.rrect_pts, p3.rrect_front_band); keep = [f.__defaults__ for f in fns]
+    for f in fns: f.__defaults__ = (10,)                                      # the source still has the table with coarse corners: that text is looked up
+    old = p3.poker_table(cam, 'r9', TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
+    for f, d in zip(fns, keep): f.__defaults__ = d
     table = p3.poker_table(cam, 'r9', TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
     tx, ty = cam.pt(0, TY, 0)
     glow = f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
-    fr = between(table, glow, p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY) + table + rail_props(cam, 'r9'))                 # drinks and chips stand on the rail
+    fr = between(old, glow, p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY) + table + rail_props(cam, 'r9'))                 # drinks and chips stand on the rail
     fr, n = re.subn(r'<line x1="([\d.]+)" y1="[\d.]+" x2="[\d.]+" y2="([\d.]+)" stroke="url\(#r9cordfade\)"[^>]*/>',
                     lambda m: p3.cord('r9', float(m[1]), float(m[2]) + 1.5, 1.4), fr)
     assert n == 2
+    fr = redraw_glasses(fr, cam)
     you = '110 94 110 124 Z" fill="#0B0607" stroke="#D4A93E"'
     i = fr.index(you, fr.index('<svg class="scene"'))                         # the figure in the scene, not the sidebar avatar
     assert you not in fr[i + 1:]
@@ -94,6 +106,18 @@ def jazz(src, live=False):
     html, _ = board_html([fr], 'Jazz club')
     return html
 
+def redraw_glasses(fr, cam):
+    """The drinks on the bar and the guest table are still flat in the source: same spots, current glasses."""
+    E, n = r'[^>]*/>', '([\\d.]+)'
+    foot = rf'<ellipse cx="{n}" cy="{n}" rx="{n}" ry="[\d.]+" fill="#CFE3E0" opacity="\.5"/><line{E}<path{E}<path{E}'
+    at = lambda y: .55 if y > 300 else max(.4, .4 + (y - 215) / 1000)         # further away you look flatter over the counter
+    fr, a = re.subn(foot + rf'<ellipse{E}<circle{E}<path{E}', lambda m: p3.glass_coupe(float(m[1]), float(m[2]), float(m[3]) / .0385, e=at(float(m[2]))), fr)
+    fr, b = re.subn(foot + rf'<line{E}<circle{E}<path{E}', lambda m: p3.glass_martini(float(m[1]), float(m[2]), float(m[3]) / .0396, e=at(float(m[2]))), fr)
+    fr, c = re.subn(rf'<path d="M{n} {n} L[\d.]+ [\d.]+ L[\d.]+ [\d.]+ L{n} {n}Z" fill="#CFE3E0" opacity="\.25"/><path{E}<rect{E}<line{E}',
+                    lambda m: p3.glass_highball((float(m[1]) + float(m[3])) / 2, float(m[2]), (float(m[3]) - float(m[1])) / .0675, e=at(float(m[2]))), fr)
+    print('glasses redrawn', a, b, c)
+    return fr
+
 def jazz_marks(fr, cam):
     """Mark what can move besides the band: lights, flames, staff and guests, and the hanging lamps."""
     def mark(a, b, cls, box, origin=None, art=lambda q: q):                     # from a up to (not including) b
@@ -110,7 +134,7 @@ def jazz_marks(fr, cam):
     mark('<ellipse cx="137" cy="263" rx="1.3" ry="3.3"', '<', '', (129, 253, 145, 271), art=lambda q: turn(q, 137, 266.3, 'flame f2'))
     a = '<circle cx="882.1" cy="69.8" r="43.0" fill="url(#r9neonglow)"/>'
     mark(a, '<defs><linearGradient id="r9gap"', 'neon', (834, 22, 930, 118))
-    for x, w, h, cls in (('187.5', 85, 170, 'band butler'), ('674', 92.1, 184.2, 'band'), ('740.0', 110.8, 221.7, 'band'), ('865.8', 102.8, 205.7, 'band'), ('865.8', 102.8, 205.7, 'band')):
+    for x, w, h, cls in (('187.5', 85, 170, 'band butler'), ('666', 92.1, 184.2, 'band'), ('740.0', 110.8, 221.7, 'band'), ('865.8', 102.8, 205.7, 'band'), ('865.8', 102.8, 205.7, 'band')):
         m = next(m for m in re.finditer(rf'<svg x="{re.escape(x)}[\d.]*" y="([\d.]+)" width="{w}"[^>]*viewBox="0 0 100 200"[^>]*>', fr) if fr[m.start() - 3:m.start()] != '-->')
         e = fr.index('</svg>', m.end()) + 6; x_, y_ = float(re.match(r'<svg x="([\d.]+)', m[0])[1]), float(m[1])
         fr = fr[:m.start()] + lay(cls, fr[m.start():e], (x_ - w*.3, y_ - h*.08, x_ + w*1.3, y_ + h*1.04)) + fr[e:]
