@@ -523,12 +523,12 @@ def table_block(cam, rid, pendants, pendant_fn=None):
     """Contact shadows, chair shadows from the pendants, seated opponents, pedestal, poker table,
     rail props, table glow and the pendant lamps themselves."""
     b = ''
-    for k in ('far', 'left', 'right'):
+    for k in SEATED:
         X, Y, Z = SEATS_BEHIND[k]
         b += blob(cam, rid, X, Z, .42, .65)
         for L in pendants:
             b += cast(cam, rid, X, Z + .1, 1.15, .62, L, .22, maxlen=1.6)
-    for k in sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k])):
+    for k in sorted(SEATED, key=lambda k: -cam.depth(*SEATS_BEHIND[k])):
         b += seated_player(cam, rid, k)
     b += pedestal(cam, rid)
     b += p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY)

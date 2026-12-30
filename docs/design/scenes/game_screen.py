@@ -1,6 +1,6 @@
 """The complete desktop game screen, drawn in a room of final_page.py: seats in turn order, cards in hand, play zones, buttons, scores, chat.
-Usage: python3 game_screen.py [chat 1 2 …]  ->  out/gs-chat-{a,b,c,d}.dc.html (four places for the chat; A was chosen) and out/gs-<moment>.dc.html"""
-import os, re, html as H_
+Usage: python3 game_screen.py [speakeasy|train|herringbone] [chat 1 2 …]  (no room: the jazz club; the others write out/gs-<room>-<moment>.dc.html)  ->  out/gs-chat-{a,b,c,d}.dc.html (four places for the chat; A was chosen) and out/gs-<moment>.dc.html"""
+import os, re, importlib, html as H_
 import final_page as fp
 import phone as ph                                                               # icons and the crown
 import scene as sc
@@ -59,12 +59,22 @@ def seat_players(m):
     sc.SEATED[:] = [k for k in ('left', 'far', 'right') if k in m.seat.values()]; sc.SLUMP.clear(); sc.SLUMP.update(m.seat[n] for n in m.slump)
     sc.OFFLINE.clear(); sc.OFFLINE.update({m.seat[m.offline]} if m.offline else set())
 
-def scene_svg(cam, m):
+def soft(s, rid):
+    """The lamps' light without hard edges: with an empty seat behind the table they would leave a dark wedge between them."""
+    f = f'<filter id="{rid}softcone" x="-40%" y="-10%" width="180%" height="120%"><feGaussianBlur stdDeviation="16 5"/></filter>'
+    s, n = re.subn(rf'fill="url\(#{rid}cone\)" opacity="(0?\.5)"', rf'fill="url(#{rid}cone)" opacity="\1" filter="url(#{rid}softcone)"', s); assert n == 2, n
+    return s.replace('<defs>', '<defs>' + f, 1)
+
+def scene_svg(cam, m, look='jazz'):
     seat_players(m)
+    if look != 'jazz':
+        rid = 'f' + look[0]; s = unlay(importlib.import_module(look).scene(cam, rid)); x, y = cam.pt(0, TY, 0)
+        glow = f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="330" ry="150" fill="url(#{rid}tablelamp)"/>'; assert s.count(glow) == 1
+        return HEAD_FILE[:HEAD_FILE.index('<body>')], soft(s.replace(glow, zones(cam, rid, m) + glow), rid)
     html = unlay(fp.jazz(os.path.join(fp.BASE, 'source', 'fd-jazz-r9.dc.html')))
     a = html.index('<svg class="scene"'); s = html[a:html.index('url(#r9vig)"/></svg>', a) + len('url(#r9vig)"/></svg>')]
     glow = f'<ellipse cx="{cam.pt(0, TY, 0)[0]:.0f}" cy="{cam.pt(0, TY, 0)[1]:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'; assert s.count(glow) == 1
-    return html[:html.index('<body>')], s.replace(glow, zones(cam, 'r9', m) + glow)
+    return html[:html.index('<body>')], soft(s.replace(glow, zones(cam, 'r9', m) + glow), 'r9')
 
 def plate(m, name, x, y):
     k = next((i for i, o in enumerate(m.order) if o[0] == name), None); o = m.order[k] if k is not None else next(o for o in m.out if o[0] == name)
@@ -135,7 +145,7 @@ def room(cam, svg, m):
         n = next(p[3] for p in m.order if p[0] == m.last); seat = m.seat[m.last]; X, Z = ZONE[seat]; beside = seat == 'far'
         x, y = cam.pt(X + .36, TY, Z) if beside else cam.pt(X, TY, Z + (.21 if seat == 'you' else -.21))
         if seat == 'you': y -= 26
-        o += f'<div class="clm{" asd" if beside else ""}" style="left:{x:.0f}px;top:{y + (0 if beside else 13):.0f}px"><span>{m.last} claim{"" if m.last == "You" else "s"}</span> <b>{n} {m.table}{"" if n == 1 else "s"}</b></div>'
+        o += f'<div class="clm{" asd" if beside else ""}" style="left:{x + 4*beside:.0f}px;top:{y + (9 if beside else 13):.0f}px"><span>{m.last} claim{"" if m.last == "You" else "s"}</span> <b>{n} {m.table}{"" if n == 1 else "s"}</b></div>'
     if m.spot:                                                                  # the lamps light only these players
         holes = []
         for n in m.spot:
@@ -274,11 +284,11 @@ def save(name, top, cap, body):
 
 if __name__ == '__main__':
     import sys
-    cam = Cam(**CAMP); want = sys.argv[1:]
-    if 'chat' in want or not want:
+    cam = Cam(**CAMP); want = sys.argv[1:]; look = want.pop(0) if want and want[0] in ('speakeasy', 'train', 'herringbone') else 'jazz'; pre = '' if look == 'jazz' else look + '-'
+    if look == 'jazz' and ('chat' in want or not want):
         top, o = options(cam)
         for k, (cap, body) in o.items(): save('chat-' + k, top, cap, body)
     for k, (cap, m) in MOMENTS.items():
         if want and k.split('-')[0] not in want: continue
-        top, svg = scene_svg(cam, m); save(k, top, cap, TOP('', m.clock) + side(m, CHAT) + room(cam, svg, m))
+        top, svg = scene_svg(cam, m, look); save(pre + k, top, cap, TOP('', m.clock) + side(m, CHAT) + room(cam, svg, m))
     print('ok')

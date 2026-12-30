@@ -1,5 +1,5 @@
 """The complete phone game screen: the same moments of play as game_screen.py, in the phone room (layout B, whole table in view).
-Usage: python3 phone_game.py [cards 1 2 …]  ->  out/pg-cards-{a,b,c}.dc.html (where the played cards lie) and out/pg-<moment>.dc.html"""
+Usage: python3 phone_game.py [speakeasy|train|herringbone] [cards 1 2 …]  (no room: the jazz club; the others write out/pg-<room>-<moment>.dc.html)  ->  out/pg-cards-{a,b,c}.dc.html (where the played cards lie) and out/pg-<moment>.dc.html"""
 import sys, os, re
 import game_screen as gs
 import phone as ph, phone_rooms as pr
@@ -9,11 +9,13 @@ from scene import *  # noqa
 ZONES = {'b': {'left': (-.62, .4), 'far': (0, .67), 'right': (.62, .4), 'you': (-.36, -.8)}}
 ZONES['c'] = ZONES['b']
 MODE = 'b'
+LOOK_ = 'jazz'                                                                   # the room everything is drawn in
 at = ph.at
 
 def room_svg(cam, rid, m, mode):
     gs.seat_players(m); sc.LIFT.update(left=17, far=12, right=17)
-    room, d, lampfn, front = pr.jazz(cam, rid)
+    room, d, *rest = pr.ROOMS[LOOK_][1](cam, rid); lampfn = rest[0] if rest else None
+    front = rest[1] if len(rest) > 1 else ph.players_table(cam, rid, pr.LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=pr.PROPS)
     gs.ZONE.update(ZONES['b']); gs.CARD[:] = [.23, .33, .45, .29]
     rv = m.reveal
     if mode != 'b': m.reveal = m.reveal or True                                  # the last play lies in the middle instead
@@ -134,7 +136,7 @@ def page(cap, body):
             f'<title>{cap}</title>\n<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Playfair+Display:ital,wght@0,700;1,700&amp;display=swap">\n<style>\n{CSS}\n</style>\n</helmet>\n<div class="bd0"><div class="cap">{cap}</div>{body}</div>\n</x-dc>\n'
             '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":470,"height":960}}\'>\nclass Component extends DCLogic {\n  renderVals() {\n    return {};\n  }\n}\n</script>\n</body>\n</html>\n')
 
-def save(name, cap, body): open(os.path.join(ph.BASE, 'out', f'pg-{name}.dc.html'), 'w').write(page(cap, body))
+def save(name, cap, body): open(os.path.join(ph.BASE, 'out', f'pg-{"" if LOOK_ == "jazz" else LOOK_ + "-"}{name}.dc.html'), 'w').write(page(cap, body))
 
 MINE = bar_turn(24, play='Play 2 as Queens', on=True, right=chosen('2 chosen'))
 NEXT = lambda n, head, body: bar_says(head, body, f'<div class="nx"><i style="width:{100 - n*25}%"></i></div>')
@@ -163,7 +165,8 @@ def overs(n, m):
 
 if __name__ == '__main__':
     ph.setup(ph.hb, pr.sp, pr.tr, pr.jb); cam = pr.camera(); want = sys.argv[1:]
-    if 'cards' in want or not want:
+    if want and want[0] in pr.ROOMS: LOOK_ = want.pop(0)
+    if LOOK_ == 'jazz' and ('cards' in want or not want):
         for k, cap in (('a', 'A · Last play in the middle'), ('b', 'B · Cards in front of each player'), ('c', 'C · Middle, earlier cards small')):
             save('cards-' + k, cap, phone(cam, gs.first(), MINE, k))
     for k, (cap, m) in gs.MOMENTS.items():

@@ -84,7 +84,7 @@ def side_player(cam, rid, k):
     x, y, s = place_at(cam, k)
     bot = cam.pt(X, .5, Z - .3)[1]
     sg = -1 if X < 0 else 1
-    ground = poly([cam.pt(X + sg * a, .003, b) for a, b in ((.1, Z - .5), (.6, Z - .5), (.6, Z + .3), (.1, Z + .3))], '#000', f'opacity=".7" filter="url(#{rid}blur)"')
+    ground = poly([cam.pt(X + sg * a, .003, b) for a, b in ((.1, Z - .3), (.5, Z - .3), (.5, Z + .3), (.1, Z + .3))], '#000', f'opacity=".6" filter="url(#{rid}blur)"')
     ext = (bot - y) / s * 120
     fig = fig_lit(rid, color, hatname, x, y, s, ext=ext, key=k) + hands(rid, k, x, y, s, ext)
     if k in OFFLINE: fig = f'<g opacity=".5" stroke-dasharray="5 5">{fig}</g>'
@@ -104,7 +104,7 @@ def club_chair_arm(cam, rid, k):
     gid = f'{rid}arm{"l" if X < 0 else "r"}'
     grads = ''.join(f'<linearGradient id="{gid}{n}" gradientUnits="userSpaceOnUse" x1="0" y1="{y0:.0f}" x2="0" y2="{y1:.0f}"><stop offset="0" stop-color="{c}"/><stop offset="1" stop-color="#0B0605"/></linearGradient>' for n, c in (('s', '#6A2C1C'), ('f', '#3E180E')))
     fl = [cam.pt(x, .003, z) for x, z in ((x0 - .1, z0 - .2), (x1 + .12, z0 - .2), (x1 + .12, z1 + .2), (x0 - .1, z1 + .2))]
-    ground = f'<defs>{grads}</defs>' + poly(fl, '#060303', f'opacity=".85" filter="url(#{rid}blur)"')
+    ground = f'<defs>{grads}</defs>' + poly(fl, '#060303', f'opacity=".6" filter="url(#{rid}blur)"')
     s = poly([cam.pt(x1, .08, z0)] + near + [cam.pt(x0, .08, z0)], f'url(#{gid}f)')
     s = poly([cam.pt(x1, .08, z0), near[0]] + far + [near[-1], cam.pt(x0, .08, z0)], f'url(#{gid}s)') + s      # rolled top running back
     s += f'<polyline points="{P(near)}" fill="none" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.6"/>'
