@@ -42,7 +42,7 @@ def jazz(src, live=False):
     x, y, s_ = place_at(cam, order[0])                                        # opponents: outline in one path
     first = chair_back(x + s_ / 2, y, s_, 'r9', cam.pt(SEATS_BEHIND[order[0]][0], .47, SEATS_BEHIND[order[0]][2])[1], s_ * .86)
     ped = pedestal(cam, 'r9'); ped = ped[:ped.index('/>') + 2]                # its first shape marks where the players end
-    fr = between(first, ped, ''.join(seated_player(cam, 'r9', k) for k in order))
+    fr = between(first, ped, ''.join(seated_player(cam, 'r9', k) for k in order if k in SEATED))
     table = p3.poker_table(cam, 'r9', TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
     tx, ty = cam.pt(0, TY, 0)
     glow = f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
@@ -57,6 +57,8 @@ def jazz(src, live=False):
     fr = fr[:i] + f'<path d="{YOU_BODY}" ' + fr[e:]                                     # shoulders and arms down to the elbows
     fr, n = re.subn(r'<clipPath id="r9youclip">.*?</clipPath><g clip-path="url\(#r9youclip\)">(.*?</svg>)<rect [^>]*/></g>', r'\1', fr, flags=re.S)
     assert n == 1                                                             # nothing cuts the figure off any more
+    if 'you' in SLUMP:                                                        # your head hangs after a wrong call
+        i = fr.index('<ellipse', fr.index(YOU_BODY)); e = fr.index('</svg>', i); fr = fr[:i] + bow('you', fr[i:e]) + fr[e:]
     # S10/S11 the barman and every head rim follow the library too
     bar = [m for m in re.finditer(r'<svg x="865\.8"[^>]*viewBox="0 0 100 200"[^>]*>', fr)]
     assert len(bar) == 2

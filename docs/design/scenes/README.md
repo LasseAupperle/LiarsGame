@@ -52,6 +52,8 @@ only sets sizes and speeds. In the jazz club each musician's shadow is one layer
 
 ## Complete game screen
 
-`python3 game_screen.py` draws the whole desktop game screen in a room: `out/gs-chat-{a,b,c,d}.dc.html`, four places for the chat. One moment of play
-(`PLAYERS`, `TURN`) feeds the seats, name plates, sidebar, cards on the felt and hand, so the numbers always agree. Seats follow the turn order: the next
-player sits on your left. `scene.HELD` says how many cards each opponent holds; empty means no arms and cards, as in the empty room looks.
+`python3 game_screen.py` draws the whole desktop game screen in the jazz club: `out/gs-<number>-<name>.dc.html`, 18 moments of play, and
+`out/gs-chat-{a,b,c,d}.dc.html`, the four places for the chat (A, under the turn order, was chosen). `python3 game_screen.py 3 11` draws only those.
+One `Moment` (who plays in which order, scores, cards, last play) feeds the seats, name plates, sidebar, cards on the felt and hand, so the numbers always
+agree. Seats follow the turn order: the next player sits on your left. In `lib/scene.py`: `SEATED` (who is at the table), `HELD` (cards in hand; empty means
+no arms and cards, as in the empty room looks), `OFFLINE` and `SLUMP` (the loser of a Liar call).

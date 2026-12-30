@@ -23,6 +23,9 @@ SEATS_BEHIND = {
 }
 LOOK = {'left': ('#C8414B', 'cloche'), 'far': ('#2E9C93', 'top'), 'right': ('#4A78E0', 'bowler'), 'you': ('#D4A93E', 'fedora')}
 HELD = {}                      # seat -> number of cards that player holds; empty: no arms and cards (the empty room looks)
+SEATED = ['left', 'far', 'right']  # the opponents at the table: two sit left and right, one sits opposite you
+SLUMP = set()                  # seats whose player lets the head hang (the loser of a Liar call)
+OFFLINE = set()                # seats of players who lost their connection: faded, with a dashed outline
 INK = '#0A0506'
 RIM = '#E8B070'
 
@@ -42,6 +45,8 @@ def hat(name, color):
     return HATS[name].replace('"C"', f'"{color}"')
 
 YOU_BODY = 'M30 166 C14 163 8 146 10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 C112 146 106 163 90 166'      # shoulders, upper arms, elbows
+def bow(key, head): return f'<g transform="translate(0 6) rotate(11 60 78)">{head}</g>' if key in SLUMP else head
+
 def fig_flat(color, hatname, x, y, size):
     """Flat silhouette (used for you, seen from behind)."""
     body = (f'<path d="{YOU_BODY}" fill="#0B0607" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>'
@@ -49,18 +54,18 @@ def fig_flat(color, hatname, x, y, size):
     return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
             f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{hat(hatname, color)}</svg>')
 
-def fig_lit(rid, color, hatname, x, y, size, ext=124):
+def fig_lit(rid, color, hatname, x, y, size, ext=124, key=None):
     """Lit silhouette for the seated opponents. ext: art y down to which the body runs on (the table's
     far rail). The coloured outline is ONE open path, so shoulders and sides can never step apart."""
     bust = 'C10 94 30 80 60 80 C90 80 110 94 110 124'
     body = (f'<path d="M10 124 {bust} Z" fill="url(#{rid}figlit)"/>'
             f'<rect x="10" y="123.8" width="100" height="{ext - 123.8:.2f}" fill="url(#{rid}figlow)"/>'
             f'<path d="M10 {ext:.2f} L10 124 {bust} L110 {ext:.2f}" fill="none" stroke="{color}" stroke-width="2.5"/>'
-            f'<rect x="51" y="62" width="18" height="22" fill="#0E0809"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="url(#{rid}facelit)" stroke="{color}" stroke-width="2.5"/>'
-            f''
+            f'<rect x="51" y="62" width="18" height="22" fill="#0E0809"/>'
             f'<path d="M23 95 Q34 86 49 84" stroke="#FFE2A8" stroke-opacity=".16" stroke-width="2" fill="none" stroke-linecap="round"/>')
+    head = f'<ellipse cx="60" cy="50" rx="19" ry="22" fill="url(#{rid}facelit)" stroke="{color}" stroke-width="2.5"/>'
     return (f'<svg x="{x:.2f}" y="{y:.2f}" width="{size:.2f}" height="{size:.2f}" viewBox="0 0 120 120" overflow="visible">'
-            f'{body}{hat(hatname, color)}</svg>')
+            f'{body}{bow(key, head + hat(hatname, color))}</svg>')
 
 def place_at(cam, key):
     X, Y, Z = SEATS_BEHIND[key]
@@ -90,10 +95,12 @@ def seated_player(cam, rid, key):
     out = chair_back(cx, y, s, rid, seat_y, s * .86)
     bot = cam.pt(X, TY + .04, TAB['b'])[1] + 1.5
     ext = (bot - y) / s * 120
-    out += fig_lit(rid, color, hatname, x, y, s, ext=ext)
+    off = key in OFFLINE
+    if off: out += '<g opacity=".5" stroke-dasharray="5 5">'
+    out += fig_lit(rid, color, hatname, x, y, s, ext=ext, key=key)
     if HELD.get(key):
         out += f'<svg x="{x:.2f}" y="{y:.2f}" width="{s:.2f}" height="{s:.2f}" viewBox="0 0 120 120" overflow="visible">{holding(rid, color, HELD[key], ext)}</svg>'
-    return out
+    return out + '</g>' * off
 
 def holding(rid, color, n, ext):
     """Forearms resting on the rail, two hands and a fan of n cards seen from the back (120 x 120 figure box)."""
@@ -444,7 +451,8 @@ def rail_props(cam, rid):
     y = TY + .036
     zb = b - .17 * .5
     s = ''
-    for x, glass, extra in [(-1.3, 'coupe', 'chips'), (0.0, 'martini', 'ash'), (1.3, 'high', 'chips')]:
+    for key, x, glass, extra in [('left', -1.3, 'coupe', 'chips'), ('far', 0.0, 'martini', 'ash'), ('right', 1.3, 'high', 'chips')]:
+        if key not in SEATED: continue
         gx, gy = cam.pt(x + .44, y, rail_z(x + .44)); gs = cam.scale(x, y, zb)
         s += {'coupe': p3.glass_coupe, 'martini': p3.glass_martini, 'high': p3.glass_highball}[glass](gx, gy, gs)
         if extra == 'chips':
@@ -452,7 +460,7 @@ def rail_props(cam, rid):
         else:
             s += ashtray(cam, rid, x - .44, y, zb)
     zn = -zb
-    gx, gy = cam.pt(1.0, y, zn); gs = cam.scale(1.0, y, zn)
+    gx, gy = cam.pt(1.25, y, zn); gs = cam.scale(1.25, y, zn)
     s += p3.glass_highball(gx, gy, gs, '#B8782A')
     s += chip_stack(cam, -.6, y, zn, 5, '#1E1A1C') + chip_stack(cam, -.54, y, zn + .012, 3, '#9E2A2B')
     return s
