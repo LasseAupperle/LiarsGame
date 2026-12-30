@@ -44,3 +44,8 @@ The still and the moving pictures come from the same drawing. In the scene code 
 the still pages drop the marks (`unlay`), `motion.py` puts every marked part on a small layer of its own (`moving`) and holds the css that animates
 the classes. Joints are made with `turn`, `playing` and `head_on` in `lib/scene.py`. Loops that belong to music share whole beats (`--beat`).
 The landscape of the train consists of strips drawn twice, which shift by half their width.
+
+`python3 desktop_motion.py` does the same for the desktop rooms: `out/md-<room>.dc.html`. It takes the scenes of `final_page.py` with their marks,
+so with the level Off they equal the approved stills. Marks with a special meaning there: `lamp l0/l1` (lamp, light and swing together), `candles`,
+`smoke`, `felt` (places for smoke and table glow, empty in the stills) and `html` (page code around a group of layers). Its own css (class `.desk`)
+only sets sizes and speeds. In the jazz club each musician's shadow is one layer that moves as a whole, so its blur is drawn once.
