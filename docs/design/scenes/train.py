@@ -17,7 +17,7 @@ LAMP_H = .75 + .36                           # little table lamps: top of shade
 
 def extra_defs(rid):
     return f'''
-<filter id="{rid}speed" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.6 .3"/></filter>
+<filter id="{rid}speed" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.1 .25"/></filter>
 <linearGradient id="{rid}night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060A18"/><stop offset=".6" stop-color="#16243F"/><stop offset="1" stop-color="#34466A"/></linearGradient>
 <linearGradient id="{rid}mahog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A160C"/><stop offset="1" stop-color="#22100A"/></linearGradient>
 <linearGradient id="{rid}ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3226"/><stop offset="1" stop-color="#6A5C46"/></linearGradient>
@@ -82,8 +82,9 @@ def landscape(cam, rid, rng):
         y = base - 1 + rng.random() * 24; w_ = 30 + rng.random()*90; x = rng.random()*(T - w_)
         st += f'<rect x="{x:.0f}" y="{y:.0f}" width="{w_:.0f}" height="1.2" fill="#BFD0F0" opacity="{.08+rng.random()*.14:.2f}"/>'
     s += roll('streak', st, base - 6)
+    top = max(base - 70, cam.pt(0, WIN_Y1, WALLZ)[1] + 5)                      # the crossarm stays below the top of the glass
     n = max(1, round(T / 480))                                                # telegraph poles, blurred by speed
-    s += roll('poles', ''.join(f'<g filter="url(#{rid}speed)" opacity=".85"><rect x="{x + 60:.0f}" y="{base - 70:.0f}" width="4" height="80" fill="#05070D"/><rect x="{x + 50:.0f}" y="{base - 66:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
+    s += roll('poles', ''.join(f'<g filter="url(#{rid}speed)" opacity=".85"><rect x="{x + 60:.0f}" y="{top:.0f}" width="4" height="{base + 10 - top:.0f}" fill="#05070D"/><rect x="{x + 50:.0f}" y="{top + 4:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
     return s
 
 def wall(cam, rid, rng):
@@ -131,11 +132,11 @@ def wall(cam, rid, rng):
     y0 = cam.pt(0, WIN_Y1 + .07, WALLZ - .03)[1]
     s += lay('drapes band', drapes, (0, y0 - 2, W, cam.pt(0, WIN_Y0 - .1, WALLZ - .04)[1] + 4), (W/2, y0)) + rods
     # brass sconces between the windows
-    for x in (-2.0, 0.0, 2.0):
+    for i, x in enumerate((-2.0, 0.0, 2.0)):
         bx, by = cam.pt(x, 1.55, WALLZ - .03)
         sc = cam.scale(x, 1.55, WALLZ)
         R = sc * .6
-        s += lay('wallglow', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, by - R, bx + R, by + R))
+        s += lay(f'wallglow w{i}', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, by - R, bx + R, by + R))
         s += f'<rect x="{bx - 1.5:.1f}" y="{by:.1f}" width="3" height="{sc*.12:.1f}" fill="#8A6A30"/>'
         s += f'<path d="M{bx - sc*.06:.1f} {by:.1f} Q{bx:.1f} {by - sc*.16:.1f} {bx + sc*.06:.1f} {by:.1f}Z" fill="url(#{rid}frost)"/>'
     s += poly(wall_quad(cam, -7, 7, WALLZ - .01, 0, .1), '#140804')
@@ -272,7 +273,7 @@ def table_lamp(cam, rid, x, y, z):
     sc = cam.scale(x, y, z)
     sh = sc * .16; sw = sc * .12
     R, my = sc * .9, by - sc * .3
-    s = lay('wallglow g1', f'<circle cx="{bx:.1f}" cy="{my:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, my - R, bx + R, my + R))
+    s = lay('wallglow ' + ('g3' if x > 0 else 'g1'), f'<circle cx="{bx:.1f}" cy="{my:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, my - R, bx + R, my + R))
     s += f'<rect x="{bx - 1.6:.1f}" y="{by - sc*.24:.1f}" width="3.2" height="{sc*.24:.1f}" fill="#C9A15A"/>'
     s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{sc*.05:.1f}" ry="{sc*.015:.1f}" fill="#8A6A30"/>'
     s += f'<path d="M{bx - sw*.5:.1f} {by - sc*.36:.1f} L{bx + sw*.5:.1f} {by - sc*.36:.1f} L{bx + sw:.1f} {by - sc*.2:.1f} L{bx - sw:.1f} {by - sc*.2:.1f}Z" fill="url(#{rid}lampshade)"/>'

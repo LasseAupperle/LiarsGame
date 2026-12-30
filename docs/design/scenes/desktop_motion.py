@@ -18,6 +18,9 @@ CSS = '''
 .desk .spark{--rise:.45}
 .neon{will-change:opacity!important;animation:neon 11s linear infinite}
 @keyframes neon{0%,18%,21.5%,55%,57%,59%,100%{opacity:1}19%{opacity:.62}20%{opacity:.95}20.6%{opacity:.7}56%{opacity:.8}58%{opacity:.86}80%{opacity:.94}}
+.curl{animation:curl 9s ease-in-out infinite}@keyframes curl{0%,100%{transform:skewX(calc(var(--k)*-1.6deg))}38%{transform:skewX(calc(var(--k)*1.2deg)) scaleY(1.04)}70%{transform:skewX(calc(var(--k)*-.3deg)) scaleY(.98)}}
+/* no music in the train and the speakeasy */
+.r-train .h-flap{animation-duration:8.3s}.r-speakeasy .h-flap{animation-duration:7.6s}
 .foots{will-change:opacity!important;animation:foots 5.2s ease-in-out infinite}@keyframes foots{0%,100%{opacity:1}35%{opacity:.78}60%{opacity:.95}78%{opacity:.82}}
 .dust{animation:dust 21s ease-in-out infinite}@keyframes dust{0%,100%{transform:translate(0,0)}30%{transform:translate(calc(var(--k)*5px),calc(var(--k)*-6px))}65%{transform:translate(calc(var(--k)*-4px),calc(var(--k)*-9px))}}
 .under{position:absolute;left:40px;top:892px;margin:0;display:grid;grid-template-columns:auto 400px 1fr;gap:18px;align-items:center;width:1280px}
@@ -57,7 +60,7 @@ def board(key):
     ids = re.findall(r'\bid="([^"]+)"', room); miss = set(re.findall(r'url\(#([^)]+)\)', room)) - set(ids)
     assert not miss, (key, miss)
     assert len(ids) == len(set(ids)), (key, 'double', {i for i in ids if ids.count(i) > 1})
-    html = html[:a] + '<div class="room desk lv-{{ lv }}">' + room + '</div>' + html[b + len('</svg>'):]
+    html = html[:a] + '<div class="room desk r-' + key + ' lv-{{ lv }}">' + room + '</div>' + html[b + len('</svg>'):]
     old = '\n</div>\n</x-dc>'; assert html.count(old) == 1
     html = html.replace(old, '<div class="under"><span class="lb">Background motion</span>' + mo.SEG + '<div><div class="hp dyn">{{ help }}</div>' + mo.STILL + '</div></div>' + old)
     old = '  renderVals() {\n    return {};\n  }\n'; assert html.count(old) == 1

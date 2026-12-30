@@ -59,7 +59,6 @@ CSS = '''
 .roll{animation:roll var(--t) linear infinite}@keyframes roll{to{transform:translateX(-50%)}}
 .far{--t:54s}.near{--t:17s}.streak{--t:3.4s}.poles{--t:5.6s}.lv-lively .far{--t:30s}.lv-lively .near{--t:9s}.lv-lively .streak{--t:1.7s}.lv-lively .poles{--t:3s}
 .drapes{animation:drapes 3.7s ease-in-out infinite}@keyframes drapes{0%,100%{transform:skewX(calc(var(--k)*-.35deg))}37%{transform:skewX(calc(var(--k)*.4deg))}58%{transform:skewX(calc(var(--k)*.05deg))}76%{transform:skewX(calc(var(--k)*.3deg))}}
-.drift{animation-duration:4.4s}.drift.l1{animation-duration:4.4s;animation-delay:-.25s}
 .balance{animation:balance 4.4s ease-in-out infinite}@keyframes balance{0%,100%{transform:rotate(calc(var(--k)*-.35deg))}50%{transform:rotate(calc(var(--k)*.35deg))}}
 .tray{animation-name:tray;animation-duration:4.4s}@keyframes tray{0%,100%{transform:rotate(calc(var(--k)*.8deg))}50%{transform:rotate(calc(var(--k)*-.6deg))}}
 .h-wait{animation-name:hwait;animation-duration:8.8s}@keyframes hwait{0%,100%{transform:rotate(calc(var(--k)*.5deg))}30%,48%{transform:rotate(calc(var(--k)*-1.6deg))}70%{transform:rotate(calc(var(--k)*.4deg))}}
@@ -76,10 +75,12 @@ CSS = '''
 .dance{animation:dance calc(var(--beat)*4) ease-in-out infinite}@keyframes dance{0%,100%{transform:rotate(calc(var(--k)*-.6deg))}50%{transform:rotate(calc(var(--k)*.6deg))}}
 .h-flap{animation-name:hflap;animation-duration:calc(var(--beat)*4)}@keyframes hflap{0%,100%{transform:rotate(calc(var(--k)*-1.5deg))}25%,75%{transform:rotate(0deg) translateY(calc(var(--k)*.5px))}50%{transform:rotate(calc(var(--k)*1.5deg))}}
 .sip{animation-name:sip;animation-duration:calc(var(--beat)*8)}@keyframes sip{0%,100%{transform:rotate(calc(var(--k)*-1.2deg))}50%{transform:rotate(calc(var(--k)*1.4deg))}}
-.wallglow{will-change:opacity!important;animation:wallglow 5.6s ease-in-out infinite}.wallglow.g2{animation-duration:7.3s;animation-delay:-4.4s}.wallglow.g1{animation-duration:4.1s;animation-delay:-1.3s}
+.wallglow{will-change:opacity!important;animation:wallglow 5.6s ease-in-out infinite}.wallglow.g3{animation-duration:4.7s;animation-delay:-3.1s}.wallglow.w1{animation-duration:6.7s;animation-delay:-2.3s}.wallglow.w2{animation-duration:7.9s;animation-delay:-5.2s}.wallglow.g2{animation-duration:7.3s;animation-delay:-4.4s}.wallglow.g1{animation-duration:4.1s;animation-delay:-1.3s}
 @keyframes wallglow{0%,100%{opacity:1}28%{opacity:.76}42%{opacity:.94}63%{opacity:.7}81%{opacity:.97}}
 .shades{position:absolute;inset:0;opacity:.58}
 .swing{animation:swing 7s ease-in-out infinite;transform-origin:var(--o)}.swing.l1{animation-duration:7.8s;animation-delay:-3s}@keyframes swing{0%,100%{transform:rotate(calc(var(--k)*-.275deg))}50%{transform:rotate(calc(var(--k)*.275deg))}}
+/* in the train both lamps rock with the car */
+.swing.drift{animation-duration:4.4s;animation-delay:0s}.swing.drift.l1{animation-delay:-.25s}
 .wisp{animation:wisp 5.2s ease-in-out infinite;transform-origin:50% 100%}.wisp.w1{animation-duration:6.8s;animation-delay:-2.1s}
 @keyframes wisp{0%,100%{transform:scaleX(1) skewX(-3deg)}50%{transform:scaleX(.5) skewX(5deg)}}
 .puff{animation:puff 4.8s linear infinite}.puff.q1{animation-delay:-1.6s}.puff.q2{animation-delay:-3.2s}
@@ -203,7 +204,7 @@ def moving(svg):
         if cls == 'felt':
             out.append(f'<div class="gl lampglow feltglow" style="left:{x0 / K:.0f}px;top:{y0 / K:.0f}px;width:{(x1 - x0) / K:.0f}px;height:{(y1 - y0) / K:.0f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>'); continue
         if cls.startswith('lamp '):                                            # lamp and light swing together
-            r = 58; g = f'<div class="gl lampglow {cls[5:]}" style="left:{(o[0] - r - x0) / K:.1f}px;top:{(o[1] - r*.1 - y0) / K:.1f}px;width:{2*r / K:.0f}px;height:{2*r / K:.0f}px;background:radial-gradient(closest-side,rgba(255,214,140,.34),transparent)"></div>'
+            r = 58; g = f'<div class="gl lampglow {cls[5:7]}" style="left:{(o[0] - r - x0) / K:.1f}px;top:{(o[1] - r*.1 - y0) / K:.1f}px;width:{2*r / K:.0f}px;height:{2*r / K:.0f}px;background:radial-gradient(closest-side,rgba(255,214,140,.34),transparent)"></div>'
             out.append(f'<div class="ly mv swing {cls[5:]}" style="left:{x0 / K:.1f}px;top:{y0 / K:.1f}px;width:{(x1 - x0) / K:.1f}px;height:{(y1 - y0) / K:.1f}px;--o:{(o[0] - x0) / K:.1f}px -120px">{g}'
                        + layer(q, box).replace(f'left:{x0 / K:.2f}px;top:{y0 / K:.2f}px', 'left:0;top:0', 1) + '</div>'); continue
         out.append(layer(q, box, 'mv ' + cls, f'transform-origin:{(o[0] - x0) / K:.1f}px {(o[1] - y0) / K:.1f}px' if o else ''))

@@ -110,7 +110,10 @@ def jazz_marks(fr, cam):
         e = fr.index('</svg>', m.end()) + 6; x_, y_ = float(re.match(r'<svg x="([\d.]+)', m[0])[1]), float(m[1])
         fr = fr[:m.start()] + lay(cls, fr[m.start():e], (x_ - w*.3, y_ - h*.08, x_ + w*1.3, y_ + h*1.04)) + fr[e:]
     a = '<circle cx="387" cy="155" r="2.3"'                                        # specks of dust in the stage light
-    mark(a, '<ellipse cx="490" cy="745"', 'dust band', None)
+    i = fr.index(a); j = fr.index('<ellipse cx="490" cy="745"', i); dust = fr[i:j]; fr = fr[:i] + fr[j:]
+    w = '<!--lay band butler|'; assert fr.count(w) == 1                            # ... behind the people on the club floor
+    fr = fr.replace(w, lay('dust band', dust) + w)
+    mark('<path d="M837 227 T833 213', '<ellipse cx="490" cy="745"', 'curl band', (770, 90, 890, 250), (837, 227))      # smoke from the bar
     glow = f'<ellipse cx="{cam.pt(0, TY, 0)[0]:.0f}" cy="{cam.pt(0, TY, 0)[1]:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
     assert fr.count(glow) == 1
     fr = fr.replace(glow, glow + table_lights(cam, -.44))
