@@ -24,6 +24,7 @@ SEATS_BEHIND = {
 LOOK = {'left': ('#C8414B', 'cloche'), 'far': ('#2E9C93', 'top'), 'right': ('#4A78E0', 'bowler'), 'you': ('#D4A93E', 'fedora')}
 HELD = {}                      # seat -> number of cards that player holds; empty: no arms and cards (the empty room looks)
 SEATED = ['left', 'far', 'right']  # the opponents at the table: two sit left and right, one sits opposite you
+LIFT = {}                      # seat -> how much higher the hands are held (phone: the name plates stand in front)
 SLUMP = set()                  # seats whose player lets the head hang (the loser of a Liar call)
 OFFLINE = set()                # seats of players who lost their connection: faded, with a dashed outline
 INK = '#0A0506'
@@ -50,9 +51,10 @@ def bow(key, head): return f'<g transform="translate(0 6) rotate(11 60 78)">{hea
 def fig_flat(color, hatname, x, y, size):
     """Flat silhouette (used for you, seen from behind)."""
     body = (f'<path d="{YOU_BODY}" fill="#0B0607" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>'
-            f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>')
+            f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/>')
+    head = f'<ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>{hat(hatname, color)}'
     return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
-            f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{hat(hatname, color)}</svg>')
+            f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{bow('you', head)}</svg>')
 
 def fig_lit(rid, color, hatname, x, y, size, ext=124, key=None):
     """Lit silhouette for the seated opponents. ext: art y down to which the body runs on (the table's
@@ -98,9 +100,11 @@ def seated_player(cam, rid, key):
     off = key in OFFLINE
     if off: out += '<g opacity=".5" stroke-dasharray="5 5">'
     out += fig_lit(rid, color, hatname, x, y, s, ext=ext, key=key)
-    if HELD.get(key):
-        out += f'<svg x="{x:.2f}" y="{y:.2f}" width="{s:.2f}" height="{s:.2f}" viewBox="0 0 120 120" overflow="visible">{holding(rid, color, HELD[key], ext)}</svg>'
-    return out + '</g>' * off
+    return out + hands(rid, key, x, y, s, ext) + '</g>' * off
+
+def hands(rid, key, x, y, s, ext):
+    if not HELD.get(key): return ''
+    return (f'<svg x="{x:.2f}" y="{y - s*LIFT.get(key, 0)/120:.2f}" width="{s:.2f}" height="{s:.2f}" viewBox="0 0 120 120" overflow="visible">{holding(rid, LOOK[key][0], HELD[key], ext)}</svg>')
 
 def holding(rid, color, n, ext):
     """Forearms resting on the rail, two hands and a fan of n cards seen from the back (120 x 120 figure box)."""

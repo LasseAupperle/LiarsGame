@@ -95,7 +95,7 @@ def jazz_table(cam, rid):
 def with_ashtray(cam, rid):
     """The table as in every room, with an ashtray in place of one stack of chips. Returns (svg, tip of the cigarette)."""
     tray, tip = ashtray(cam, .42, RY - .03)
-    return players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)]) + tray, tip
+    return players_table(cam, rid, LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=[p for p in PROPS if p[:2] != ('chips', .4)]) + (tray if 'far' in SEATED else ''), tip
 
 def ashtray(cam, x, z):
     """Glass ashtray with a cigarette. Returns (svg, glowing tip)."""

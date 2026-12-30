@@ -26,8 +26,10 @@ class Moment:
         self.top = max(o[1] for o in [*order, *out]); self.leads = [o[0] for o in [*order, *out] if o[1] == self.top]
     def pct(self, score): return min(100, score * 5 if '20' in self.goal else round(100 * score / max(1, self.top)))
 
-def flat_card(cam, rid, x, z, ang, face=None, w=.2, h=.29):
+CARD = [.2, .29, .6, .33]                                                        # width, height, step between more than three cards, half the width of a zone
+def flat_card(cam, rid, x, z, ang):
     """A card lying on the felt, in the table's perspective."""
+    w, h = CARD[:2]
     ca, sa = math.cos(math.radians(ang)), math.sin(math.radians(ang)); y = TY + .004
     q = lambda k, dy=0: [cam.pt(x + (a*w/2*k)*ca - (b*(h/2 - w/2*(1 - k)))*sa, y + dy, z + (a*w/2*k)*sa + (b*(h/2 - w/2*(1 - k)))*ca) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))]
     s = f'<polygon points="{P([(a + 1, b + 3) for a, b in q(1)])}" fill="#000" opacity=".4"/><polygon points="{P(q(1))}" fill="#F4EAD5" stroke="#F4EAD5" stroke-width="2" stroke-linejoin="round"/>'
@@ -41,20 +43,24 @@ def zones(cam, rid, m):
     """Each player's cards of this round in front of them; the last play, the one that can be called, stands out."""
     s = ''
     for name, _, _, n in m.order:
-        x, z = ZONE[m.seat[name]]; last = name == m.last; step = .2 if n < 4 else .12
+        x, z = ZONE[m.seat[name]]; last = name == m.last; step = CARD[0]*(1 if n < 4 else CARD[2])
         if last and m.reveal: continue                                       # the turned cards are drawn on top
         if last:
-            c = [cam.pt(x + u, TY + .003, z + v) for u, v in ((-.33, .21), (.33, .21), (.33, -.21), (-.33, -.21))]
+            c = [cam.pt(x + u, TY + .003, z + v) for u, v in ((-CARD[3], .21), (CARD[3], .21), (CARD[3], -.21), (-CARD[3], -.21))]
             s += f'<polygon points="{P(c)}" fill="#EBCB8B" fill-opacity=".1" stroke="#EBCB8B" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/>'
         cards = ''.join(flat_card(cam, rid, x + (i - (n - 1)/2)*step, z, (i - (n - 1)/2)*(-10 if n < 4 else -6) + (6 if n == 1 else 0)) for i in range(n))
         s += cards if last else f'<g opacity=".55">{cards}</g>'
     return s
 
-def scene_svg(cam, m):
+def seat_players(m):
+    """Tell the figure library who sits where, with which cards."""
     sc.LOOK.update({seat: LOOKS[n] for n, seat in m.seat.items()})
     sc.HELD.clear(); sc.HELD.update({m.seat[n]: c for n, _, c, _ in m.order if n != 'You'})
     sc.SEATED[:] = [k for k in ('left', 'far', 'right') if k in m.seat.values()]; sc.SLUMP.clear(); sc.SLUMP.update(m.seat[n] for n in m.slump)
     sc.OFFLINE.clear(); sc.OFFLINE.update({m.seat[m.offline]} if m.offline else set())
+
+def scene_svg(cam, m):
+    seat_players(m)
     html = unlay(fp.jazz(os.path.join(fp.BASE, 'source', 'fd-jazz-r9.dc.html')))
     a = html.index('<svg class="scene"'); s = html[a:html.index('url(#r9vig)"/></svg>', a) + len('url(#r9vig)"/></svg>')]
     glow = f'<ellipse cx="{cam.pt(0, TY, 0)[0]:.0f}" cy="{cam.pt(0, TY, 0)[1]:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'; assert s.count(glow) == 1

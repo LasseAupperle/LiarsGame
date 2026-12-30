@@ -57,3 +57,7 @@ only sets sizes and speeds. In the jazz club each musician's shadow is one layer
 One `Moment` (who plays in which order, scores, cards, last play) feeds the seats, name plates, sidebar, cards on the felt and hand, so the numbers always
 agree. Seats follow the turn order: the next player sits on your left. In `lib/scene.py`: `SEATED` (who is at the table), `HELD` (cards in hand; empty means
 no arms and cards, as in the empty room looks), `OFFLINE` and `SLUMP` (the loser of a Liar call).
+
+`python3 phone_game.py` draws the same moments on the phone (390 px wide): `out/pg-<number>-<name>.dc.html`, plus 19 (chat open) and 20 (standings open), and
+`out/pg-cards-{a,b,c}.dc.html`, the three places for the played cards (B, in front of each player, was chosen). It reads `MOMENTS` from `game_screen.py`, so
+desktop and phone always show the same scores and cards; only the bar under the table (`BARS`) and the dialogs (`overs`) are written for the phone.

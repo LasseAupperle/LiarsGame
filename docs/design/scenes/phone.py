@@ -50,7 +50,7 @@ def herringbone_room(cam, rid, L):
 NO_LAMPS = object()                                                            # the lamps are drawn on a layer of their own
 def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=None):
     b = lamp_pool(cam, rid, r=2.0)
-    order = sorted(['far', 'left', 'right'], key=lambda k: -cam.depth(*SEATS_BEHIND[k]))
+    order = sorted(SEATED, key=lambda k: -cam.depth(*SEATS_BEHIND[k]))
     for k in order:
         X, Y, Z = SEATS_BEHIND[k]
         b += blob(cam, rid, X, Z, .42, .65)
@@ -61,6 +61,7 @@ def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=
     b += p3.poker_table(cam, rid, TAB['a'], TAB['b'], TAB['r'], TY, felt=('#80293A', '#561A26', '#36101A'))
     y = TY + .036
     for kind, x, z in props:
+        if z > 1 and 'far' not in SEATED: continue                            # nobody there: no drink either
         if kind == 'chips': b += chip_stack(cam, x, y, z, 4, '#9E2A2B') + chip_stack(cam, x + .06, y, z - .012, 3, '#E8DCC4')
         else:
             gx, gy = cam.pt(x, y, z)
@@ -84,7 +85,10 @@ def side_player(cam, rid, k):
     bot = cam.pt(X, .5, Z - .3)[1]
     sg = -1 if X < 0 else 1
     ground = poly([cam.pt(X + sg * a, .003, b) for a, b in ((.1, Z - .5), (.6, Z - .5), (.6, Z + .3), (.1, Z + .3))], '#000', f'opacity=".7" filter="url(#{rid}blur)"')
-    return ground + chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120) + club_chair_arm(cam, rid, k)
+    ext = (bot - y) / s * 120
+    fig = fig_lit(rid, color, hatname, x, y, s, ext=ext, key=k) + hands(rid, k, x, y, s, ext)
+    if k in OFFLINE: fig = f'<g opacity=".5" stroke-dasharray="5 5">{fig}</g>'
+    return ground + chair_back(x + s / 2, y, s, rid, cam.pt(X, .3, Z)[1], s * .9) + fig + club_chair_arm(cam, rid, k)
 
 def club_chair_arm(cam, rid, k):
     """Padded arm on the outer side of a side seat: it carries the elbow and hides the lap."""
