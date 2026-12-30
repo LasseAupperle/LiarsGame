@@ -48,10 +48,14 @@ def hat(name, color):
 YOU_BODY = 'M30 166 C14 163 8 146 10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 C112 146 106 163 90 166'      # shoulders, upper arms, elbows
 def bow(key, head): return f'<g transform="translate(0 6) rotate(11 60 78)">{head}</g>' if key in SLUMP else head
 
+def neck_flat(color, w):
+    """Neck with its two sides drawn, from the jaw to the shoulders: on a dark background the head would float without them."""
+    return ('<rect x="51" y="62" width="18" height="22" fill="#0B0607"/>'
+            f'<path d="M51 66 V81 M69 66 V81" fill="none" stroke="{color}" stroke-width="{w}"/>')
+
 def fig_flat(color, hatname, x, y, size):
     """Flat silhouette (used for you, seen from behind)."""
-    body = (f'<path d="{YOU_BODY}" fill="#0B0607" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>'
-            f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/>')
+    body = (f'<path d="{YOU_BODY}" fill="#0B0607" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>' + neck_flat(color, 2.5))
     head = f'<ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>{hat(hatname, color)}'
     return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
             f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{bow('you', head)}</svg>')

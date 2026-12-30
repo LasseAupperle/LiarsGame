@@ -85,7 +85,7 @@ def plate(m, name, x, y):
     if m.gain: tail = gained(m, name)
     if k is None: tail = f'<span class="nt">{o[3]}</span>'
     if off: no += '<svg class="wf" viewBox="0 0 20 16" aria-hidden="true"><path d="M3 6a10 10 0 0 1 14 0M6 9.4a5.6 5.6 0 0 1 8 0M10 13h.01M3 1l14 14" fill="none" stroke="#FF9A8A" stroke-width="1.9" stroke-linecap="round"/></svg>'
-    return (f'<div class="pl" style="left:{x:.0f}px;top:{y:.0f}px"><span class="plate{" me" if on else ""}{" dim" if k is None else ""}">{no}{ph.CROWN if name in m.leads else ""}<span class="n">{name}</span><span class="sc">{o[1]}</span>{tail}'
+    return (f'<div class="pl" style="left:{x:.0f}px;top:{y:.0f}px"><span class="plate{" me" if on else ""}{" yo" if name == "You" else ""}{" dim" if k is None else ""}">{no}{BOT if name in m.bots and not off else ""}{ph.CROWN if name in m.leads else ""}<span class="n">{name}</span><span class="sc">{o[1]}</span>{tail}'
             f'<i style="width:{m.pct(o[1])}%"></i></span></div>')
 
 def gained(m, name):
@@ -93,8 +93,14 @@ def gained(m, name):
 
 def avatar(look):
     c, h = look
-    return (f'<svg width="38" height="38" viewBox="0 8 120 116" aria-hidden="true"><path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124" fill="#0B0607" stroke="{c}" stroke-width="4"/><rect x="51" y="62" width="18" height="22" fill="#0B0607"/>'
+    return (f'<svg class="fig" width="38" height="38" viewBox="0 8 120 116" aria-hidden="true"><path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124" fill="#0B0607" stroke="{c}" stroke-width="4"/>{sc.neck_flat(c, 4)}'
             f'<ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{c}" stroke-width="4"/>{hat(h, c)}</svg>')
+
+BOT = '<svg class="bt" viewBox="0 0 24 24" role="img" aria-label="bot"><path d="M4.500 8.500h15v10.500h-15zM12 8.500V4.500M9 13.500h.01M15 13.500h.01" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+def who(name, bot=False, off=False, size=None):
+    """A player in any list: the hat figure, with a label when a bot plays or the player is offline."""
+    tag = '<b class="bad">offline</b>' if off else '<b>bot</b>' if bot else ''
+    return f'<span class="av"{f' style="--f:{size}px"' if size else ""}>{avatar(LOOKS[name])}{tag}</span>'
 
 def pot(m): return m.pot if m.newpot is None else f'{m.pot} → {m.newpot}'
 
@@ -105,7 +111,7 @@ def side(m, chat=''):
         sub = f'{cards} card{"" if cards == 1 else "s"}' if playing else _
         if m.gain: sub = gained(m, name)
         if name == m.offline: sub = '<span class="bad">1:42</span>'
-        rows += (f'<div class="sr{" on" if on else ""}{"" if playing else " dim"}"><b class="no{"" if playing else " non"}">{i + 1 if playing else "–"}</b><span class="av">{avatar(LOOKS[name])}{"<b>bot</b>" if name in m.bots else "<b class=bad>offline</b>" if name == m.offline else ""}</span><div class="sm_"><div class="sn">{name}{ph.CROWN if name in m.leads else ""}{"<em>Turn</em>" if on else ""}<small>{sub}</small></div>'
+        rows += (f'<div class="sr{" on" if on else ""}{"" if playing else " dim"}"><b class="no{"" if playing else " non"}">{i + 1 if playing else "–"}</b>{who(name, name in m.bots, name == m.offline)}<div class="sm_"><div class="sn{" yo" if name == "You" else ""}">{name}{ph.CROWN if name in m.leads else ""}{"<em>Turn</em>" if on else ""}<small>{sub}</small></div>'
                  f'<div class="bar"><i style="width:{m.pct(score)}%"></i></div></div><span class="pts_">{score}</span></div>')
     return (f'<div class="side_"><div class="sh"><span class="ti">Turn order</span><span class="muted">{m.goal}</span></div>{rows}'
             f'<div class="tiles"><div><small>Round</small><b>{m.round}</b></div><div><small>{'Bonus pot' if m.newpot is None else 'Pot'}</small><b{"" if m.newpot is None else " class=ch"}>{pot(m)}</b></div></div>{chat}</div>')
@@ -174,13 +180,13 @@ CSS = '''
 .sh{display:flex;justify-content:space-between;align-items:baseline;padding:16px 20px 8px;font-size:13px}.ti{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}
 .sr{display:flex;align-items:center;gap:10px;height:58px;padding:0 20px 0 14px;box-sizing:border-box;border-bottom:1px solid rgba(201,161,90,.15)}.sr.on{background:rgba(201,161,90,.13);box-shadow:inset 3px 0 0 #C9A15A}
 .no{font:700 11px 'DM Sans',sans-serif;width:18px;height:18px;border-radius:50%;border:1px solid #C9A15A;color:#EBCB8B;background:#140B0D;display:flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box}
-.av{position:relative;width:38px;height:38px;flex:none}.av b{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/14px 'DM Sans',sans-serif;background:#140B0D;border:1px solid #6A5236;color:#D9CBB0;border-radius:3px;padding:0 4px}.av b.bad{color:#FF9A8A;border-color:#A04438}.sn small{white-space:nowrap}.sm_{flex:1;min-width:0}.sn{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}.sn small{font-weight:400;font-size:12px;color:#BBA98E}.sn em{font:800 10px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1E1406;background:#C9A15A;border-radius:3px;padding:2px 6px}
+.av{position:relative;display:inline-block;width:var(--f,38px);height:var(--f,38px);flex:none}.av>svg.fig{display:block;width:100%;height:100%;margin:0}.av.av>b{margin:0;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/14px 'DM Sans',sans-serif;background:#140B0D;border:1px solid #6A5236;color:#D9CBB0;border-radius:3px;padding:0 4px}.av.av>b.bad{color:#FF9A8A;border-color:#A04438}.sn small{white-space:nowrap}.sm_{flex:1;min-width:0}.sn{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}.sn small{font-weight:400;font-size:12px;color:#BBA98E}.sn em{font:800 10px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1E1406;background:#C9A15A;border-radius:3px;padding:2px 6px}
 .bar{height:5px;border-radius:3px;background:#3A2A20;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:#C9A15A;border-radius:3px}.pts_{font:700 23px 'Playfair Display',serif;width:30px;text-align:right}
 .crown{width:16px;height:12px;flex:none}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px}.tiles div{border:1px solid rgba(201,161,90,.35);border-radius:6px;padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between}.tiles small{font-size:12px;color:#BBA98E}.tiles b{font:italic 700 20px 'Playfair Display',serif;white-space:nowrap}.tiles small{white-space:nowrap}.tiles .ch{font-size:17px}
 .pl{position:absolute;transform:translate(-50%,-50%);z-index:1}.plate{position:relative;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;background:rgba(20,11,13,.94);padding:0 8px 1px 5px;border-radius:5px;border:1px solid rgba(201,161,90,.5);white-space:nowrap;font-size:14px}
 .plate i{position:absolute;left:0;bottom:0;height:2px;background:#C9A15A;border-radius:0 0 0 4px}.plate .n{font-weight:600}.plate .sc{font:700 18px/1 'Playfair Display',serif;color:#EBCB8B}.cnt{background:#F4EAD5;color:#1D1410;font-size:12px;font-weight:700;border-radius:3px;padding:1px 6px;line-height:16px}
-.plate.me{border-color:#EBCB8B;box-shadow:0 0 0 2px rgba(235,203,139,.35),0 0 22px rgba(235,203,139,.45)}.me .n{color:#EBCB8B}
+.plate.me{border-color:#EBCB8B;box-shadow:0 0 0 2px rgba(235,203,139,.35),0 0 22px rgba(235,203,139,.45)}.plate.yo .n,.sn.yo{color:#EBCB8B}.bt{width:16px;height:16px;flex:none;color:#D9CBB0;margin:0 -2px}
 .cd{width:78px;height:112px;border-radius:9px;background:#F4EAD5;color:#1D1410;box-shadow:0 6px 16px rgba(0,0,0,.6);position:relative;flex:none;font-family:'Playfair Display',serif;box-sizing:border-box}.cd .r{position:absolute;top:7px;left:9px;font-weight:700;font-size:23px;line-height:1}.cd .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px}
 .cd.sm{width:46px;height:62px;border-radius:6px}.sm .r{font-size:16px;top:5px;left:6px}.sm .s{font-size:23px;padding-top:8px}.cd.red{color:#9E2A2B}.jk{background:#F7E7C2}.cd.jk .r{font:700 13px 'DM Sans',sans-serif;letter-spacing:.06em;padding-top:2px}.sel{outline:3px solid #EBCB8B;outline-offset:2px}
 .hand{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:center;z-index:2}.hand .cd{margin:0 -5px}
@@ -226,7 +232,7 @@ CHOOSE = play('Your cards', 'Choose cards', '1 to 3 cards, played as Queens', on
 
 def nxt(n, body): return f'<div class="say"><b>Next round in {n}</b><span>{body}</span><div class="nx"><i style="width:{100 - n*25}%"></i></div></div>'
 def seating(m):
-    rows = ''.join(f'<div><b class="no">{i + 1}</b>{avatar(LOOKS[o[0]])}{o[0]}<small>{"starts" if i == 0 else ""}</small></div>' for i, o in enumerate(m.order))
+    rows = ''.join(f'<div><b class="no">{i + 1}</b>{who(o[0], o[0] in m.bots)}{o[0]}<small>{"starts" if i == 0 else ""}</small></div>' for i, o in enumerate(m.order))
     return f'<div class="dimmer"></div><div class="seating"><h3>Round {m.round}</h3>{rows}<p>Table card: <b>{m.table}s</b></p></div>'
 CALLED = dict(order=BASIC, turn=None, last='Sanne', cls='over_')
 BLUFF = [('Q', '♠', '', True), ('K', '♦', 'red', False)]

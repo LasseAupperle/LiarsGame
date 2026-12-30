@@ -71,6 +71,7 @@ def jazz(src, live=False):
     fr = fr[:i] + f'<path d="{YOU_BODY}" ' + fr[e:]                                     # shoulders and arms down to the elbows
     fr, n = re.subn(r'<clipPath id="r9youclip">.*?</clipPath><g clip-path="url\(#r9youclip\)">(.*?</svg>)<rect [^>]*/></g>', r'\1', fr, flags=re.S)
     assert n == 1                                                             # nothing cuts the figure off any more
+    i = fr.index('<rect x="51" y="62" width="18" height="22" fill="#0B0607"/>', fr.index(YOU_BODY)); fr = fr[:i] + neck_flat('#D4A93E', 2.5) + fr[i + 59:]
     if 'you' in SLUMP:                                                        # your head hangs after a wrong call
         i = fr.index('<ellipse', fr.index(YOU_BODY)); e = fr.index('</svg>', i); fr = fr[:i] + bow('you', fr[i:e]) + fr[e:]
     # S10/S11 the barman and every head rim follow the library too

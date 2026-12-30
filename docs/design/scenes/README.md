@@ -74,3 +74,7 @@ other screen sizes) into `out/ms-<name>.dc.html`; give name beginnings to draw a
 
 `python3 windows.py` draws the other 44 screens in the current style into `out/wi-<name>.dc.html`: start, lobby, inviting, desktop settings, windows during the game and results.
 They replace the rows D and E and the chosen windows of row H on the canvas page Exploration. It takes its parts from `missing.py` and has its own list of screens.
+
+Every player is drawn by the same three functions of `game_screen.py`: `avatar` (the hat figure), `who` (the figure with the label "bot" or "offline") and `plate` (the name plate, with an icon for a bot
+or a lost connection). `fig` in `missing.py` is `who` with this file's example players. The rules are on one board: `python3 players.py` draws `out/pl-rules.dc.html` and the three chat options
+`out/pl-chat-{a,b,c}[-desktop].dc.html`.
