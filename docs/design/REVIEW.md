@@ -67,21 +67,21 @@ The old boards on the page “Exploration” still show the mistakes; they stay 
 
 ## D · Improvements
 
-| # | Improvement | Work |
-|---|---|---|
-| D1 | One look per player everywhere: hat figures instead of letters and dots | medium |
-| D2 | One name plate (the phone one), one ⋯ menu, one lobby. Now there are three or four versions of each | medium |
-| D3 | One word: "table code" everywhere, not also "password" | small |
-| D4 | Show the risk beside Call Liar: "Right +4 · Wrong −1" | small |
-| D5 | "Rematch" instead of "Another round", which sounds like one more round | small |
-| D6 | Invite button in the desktop lobby; a visible way to change your hat and colour | small |
-| D7 | Start screen: links to Settings, Your look and Your record | small |
-| D8 | How to play: add the two missing rules (last play cannot be challenged; time-out plays a card) | small |
-| D9 | Phone buttons under 44 px: wardrobe colours, How to play, Copy and Invite | small |
-| D10 | Night train, desktop: more depth, such as a curved ceiling and an end wall. The agent's weakest room | large |
-| D11 | Herringbone: calmer floor beside the table; a better gramophone horn | small |
-| D12 | Phone lamps should throw light on the table | small |
-| D13 | Jazz, desktop: less crowding on the right | small |
+| # | Improvement | Work | Done |
+|---|---|---|---|
+| D1 | One look per player everywhere: hat figures instead of letters and dots | medium | |
+| D2 | One name plate (the phone one), one ⋯ menu, one lobby. Now there are three or four versions of each | medium | |
+| D3 | One word: "table code" everywhere, not also "password" | small | ✓ |
+| D4 | Show the risk beside Call Liar: "Right +4 · Wrong −1" | small | ✓ |
+| D5 | "Rematch" instead of "Another round", which sounds like one more round | small | ✓ |
+| D6 | Invite button in the desktop lobby; a visible way to change your hat and colour | small | ✓ |
+| D7 | Start screen: links to Settings, Your look and Your record | small | ✓ |
+| D8 | How to play: add the two missing rules (last play cannot be challenged; time-out plays a card) | small | ✓ |
+| D9 | Phone buttons under 44 px: wardrobe colours, How to play, Copy and Invite | small | ✓ |
+| D10 | Night train, desktop: more depth, such as a curved ceiling and an end wall. The agent's weakest room | large | |
+| D11 | Herringbone: calmer floor beside the table; a better gramophone horn | small | ✓ |
+| D12 | Phone lamps should throw light on the table | small | ✓ |
+| D13 | Jazz, desktop: less crowding on the right | small | ✓ |
 
 ## E · Bugs in the current app
 

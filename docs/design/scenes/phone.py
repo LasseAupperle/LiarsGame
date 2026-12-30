@@ -38,7 +38,7 @@ def herringbone_room(cam, rid, L):
     px, py = cam.pt(mx, my, hb.WALLZ - .02); qx, qy = cam.pt(0, 2.12, hb.WALLZ - .02)
     b += f'<g transform="translate({px:.1f} {py:.1f}) scale({mk}) translate({-qx:.1f} {-qy:.1f})">{hb.sunburst_mirror(cam, rid)}</g>'
     for x, y in L['sconces']: b += hb.fan_sconce(cam, rid, x, y)
-    b += floor_rect(cam, -7, -4, 7, hb.WALLZ, '#3A2414') + herringbone(cam, rng, '#4E321C', '#20120A', (-7, 7, -3.2, hb.WALLZ))
+    b += floor_rect(cam, -7, -4, 7, hb.WALLZ, '#3A2414') + herringbone(cam, rng, '#4A2F1B', '#2A190E', (-7, 7, -3.2, hb.WALLZ), vary=.13)
     b += f'<rect y="{cam.pt(0, 0, hb.WALLZ)[1]:.0f}" width="{PW}" height="{PH}" filter="url(#{rid}woodgrain)" opacity=".35"/>'
     b += hb.rug(cam, rid)
     k = L.get('firek', 1); fx, fy = cam.pt(3.15 + L['fire'][0], 0, hb.WALLZ)            # a little taller where heads hide the fire
@@ -66,10 +66,23 @@ def players_table(cam, rid, pendants, chairs=False, props=(), foot=True, lampfn=
         else:
             b += p3.place_glass(cam, kind, x, y, z)
     tx, ty = cam.pt(0, TY, 0); s = cam.scale(0, TY, 0)
-    b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="{s*1.5:.0f}" ry="{s*.8:.0f}" fill="url(#{rid}tablelamp)"/>'
+    b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="{s*1.5:.0f}" ry="{s*.8:.0f}" fill="url(#{rid}tablelamp)" opacity=".7"/>' + lamp_light(cam, rid, pendants)
     if lampfn is not NO_LAMPS:
         for l in pendants: b += lamp(cam, rid, *l, fn=lampfn)
     return b
+
+def lamp_light(cam, rid, pendants):
+    """The two lamps light the table: a round pool on the felt under each, with a soft edge, and a glint on the wooden ring."""
+    top = p3.rrect(cam, TAB['a'], TAB['b'], TAB['r'], TY + .035)
+    s = (f'<defs><radialGradient id="{rid}lpool"><stop offset="0" stop-color="#FF9C78" stop-opacity=".27"/><stop offset=".45" stop-color="#F08464" stop-opacity=".2"/><stop offset=".78" stop-color="#E07058" stop-opacity=".07"/><stop offset="1" stop-color="#E07058" stop-opacity="0"/></radialGradient>'
+         f'<clipPath id="{rid}lclip"><polygon points="{P(top)}"/></clipPath></defs><g clip-path="url(#{rid}lclip)">')
+    for x, _, z in pendants:
+        cx, cy = cam.pt(x, TY, z); k = cam.scale(x, TY, z); e = p3.tilt(cam, x, TY, z)
+        s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{k*.7:.1f}" ry="{k*.7*min(1, e*1.35):.1f}" fill="url(#{rid}lpool)"/>'
+        sg = 1 if x > 0 else -1; xr = TAB['a'] - .215
+        a, m, c = cam.pt(sg*xr, TY + .012, z - .42), cam.pt(sg*xr, TY + .012, z), cam.pt(sg*xr, TY + .012, z + .42)
+        for w, o in ((7, .1), (3.5, .16), (1.4, .3)): s += f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{m[0]:.1f} {m[1]:.1f} {c[0]:.1f} {c[1]:.1f}" stroke="#FFD9A0" stroke-opacity="{o}" stroke-width="{w}" stroke-linecap="round" fill="none"/>'
+    return s + '</g>'
 
 def lamp(cam, rid, x, y, z, fn=None):
     """The desktop pendant, hung above the heads and without its light cone (it would lie as haze over the faces)."""
@@ -162,7 +175,7 @@ CSS = '''body{margin:0}.bd0{box-sizing:border-box;background:#0C0607;padding:40p
 .ph{width:390px;height:844px;background:#140B0D;position:relative;overflow:hidden}
 .topbar{position:absolute;left:0;right:0;top:0;height:56px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;padding:0 4px 0 16px;border-bottom:1px solid rgba(201,161,90,.25);background:#140B0D;z-index:3}
 .code{display:flex;align-items:baseline;gap:8px;font-size:11px;color:#BBA98E;letter-spacing:.14em;text-transform:uppercase}.code b{font-family:'Playfair Display',serif;letter-spacing:.16em;color:#EBCB8B;font-size:17px}
-.ib{width:42px;height:44px;border:0;background:transparent;color:#EFE3CC;display:flex;align-items:center;justify-content:center;padding:0}.ib svg{width:22px;height:22px}
+.ib{width:44px;height:44px;flex:none;border:0;background:transparent;color:#EFE3CC;display:flex;align-items:center;justify-content:center;padding:0}.ib svg{width:22px;height:22px}
 .room{position:absolute;left:0;top:56px;width:390px;height:700px;overflow:hidden}
 .actions{position:absolute;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 14px 22px;border-top:1px solid rgba(201,161,90,.25);background:#1A0E11;height:88px;box-sizing:border-box;z-index:3}
 .btn{flex:1;height:54px;border-radius:6px;border:0;font-family:'DM Sans',sans-serif;font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase;box-sizing:border-box}.bp{flex:1.26;background:#C9A15A;color:#1E1406}.bd{background:transparent;color:#FF9A8A;border:2px solid #E0604F}

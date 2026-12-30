@@ -187,6 +187,33 @@ def fireplace(cam, rid):
     s += lay('fglow', f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="url(#{rid}firelight)" opacity=".6"/>', (gx - rx, gy - ry, gx + rx, gy + ry))
     return s
 
+def horn(rid, bx, by, hx, hy, sc):
+    """Flower horn: a swan neck that widens into a fluted brass bell; you look into it from the front."""
+    mx, my, R, sq, rot = hx - sc*.17, hy - sc*.29, sc*.225, .84, math.radians(-16)      # middle of the mouth, its radius, how open it looks, its tilt
+    at = lambda t, r: (mx + R*r*(math.cos(t)*math.cos(rot) - sq*math.sin(t)*math.sin(rot)), my + R*r*(math.cos(t)*math.sin(rot) + sq*math.sin(t)*math.cos(rot)))
+    N = 9                                                                      # petals
+    rim = lambda t: 1 - .085 * (1 - abs(math.sin(N * t / 2)) ** .55)
+    mouth = [at(2*math.pi*i/180, rim(2*math.pi*i/180)) for i in range(180)]
+    # neck: from the tone arm up, thin to wide, into the back of the bell
+    p0, p1, p2, p3_ = (bx, by), (bx + sc*.12, by - sc*.3), (hx + sc*.2, hy - sc*.02), (mx + sc*.05, my + sc*.03)
+    L, Q = [], []
+    for i in range(25):
+        t = i / 24; u = 1 - t
+        x = u**3*p0[0] + 3*u*u*t*p1[0] + 3*u*t*t*p2[0] + t**3*p3_[0]; y = u**3*p0[1] + 3*u*u*t*p1[1] + 3*u*t*t*p2[1] + t**3*p3_[1]
+        dx = 3*(u*u*(p1[0]-p0[0]) + 2*u*t*(p2[0]-p1[0]) + t*t*(p3_[0]-p2[0])); dy = 3*(u*u*(p1[1]-p0[1]) + 2*u*t*(p2[1]-p1[1]) + t*t*(p3_[1]-p2[1]))
+        d = math.hypot(dx, dy) or 1; w = sc * (.011 + .024*t + .13*max(0, t - .52)**1.6*2.2)
+        L.append((x - dy/d*w, y + dx/d*w)); Q.append((x + dy/d*w, y - dx/d*w))
+    thr = at(.35, .2)                                                          # the throat lies a little to the side the neck comes from
+    s = (f'<defs><radialGradient id="{rid}hornin" gradientUnits="userSpaceOnUse" cx="{mx:.1f}" cy="{my:.1f}" r="{R:.1f}" fx="{thr[0]:.1f}" fy="{thr[1]:.1f}"><stop offset="0" stop-color="#140904"/><stop offset=".2" stop-color="#3A2110"/><stop offset=".62" stop-color="#8E6A32"/><stop offset="1" stop-color="#D2AC64"/></radialGradient>'
+         f'<linearGradient id="{rid}hornout" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9A15A"/><stop offset=".55" stop-color="#A47E3E"/><stop offset="1" stop-color="#6A4A20"/></linearGradient></defs>')
+    s += poly(L + Q[::-1], f'url(#{rid}hornout)')
+    s += f'<polyline points="{P(L[2:20])}" fill="none" stroke="#FFE2B0" stroke-opacity=".4" stroke-width="1"/>'
+    s += poly([(x + sc*.012, y + sc*.012) for x, y in mouth], '#6A4A20') + poly(mouth, f'url(#{rid}hornin)')
+    for i in range(N):                                                         # creases between the petals, each petal lit on one side
+        t = 2*math.pi*i/N; a, b, c, e = at(t, .3), at(t, rim(t)), at(t + .22, .95), at(t + .1, .45)
+        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="#4A2E12" stroke-opacity=".75" stroke-width="1"/><line x1="{e[0]:.1f}" y1="{e[1]:.1f}" x2="{c[0]:.1f}" y2="{c[1]:.1f}" stroke="#FFE2B0" stroke-opacity=".28" stroke-width="1.2"/>'
+    return s + f'<polygon points="{P(mouth)}" fill="none" stroke="#E8CB8A" stroke-width="1.3" stroke-linejoin="round"/>'
+
 def gramophone(cam, rid):
     x, z = -3.45, WALLZ - .32
     s = blob(cam, rid, x, z, .45, .55)
@@ -222,11 +249,7 @@ def gramophone(cam, rid):
     s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{sc*.035:.1f}" ry="{sc*.016:.1f}" fill="#8A6A30"/>'
     t0, t1 = cam.pt(x + .15, .99, z + .1), cam.pt(rx_ + .085, .945, zc - .045)       # tone arm from the horn's foot to the record
     s += f'<path d="M{t0[0]:.1f} {t0[1]:.1f} Q{(t0[0]+t1[0])/2:.1f} {t0[1]-1:.1f} {t1[0]:.1f} {t1[1]:.1f}" stroke="#C9A15A" stroke-width="1.5" fill="none"/><circle cx="{t1[0]:.1f}" cy="{t1[1]:.1f}" r="1.9" fill="#D8C08A"/>'
-    s += f'<path d="M{bx:.1f} {by:.1f} Q{bx + sc*.05:.1f} {by - sc*.25:.1f} {hx:.1f} {hy:.1f}" stroke="#C9A15A" stroke-width="{max(2, sc*.025):.1f}" fill="none"/>'
-    s += (f'<path d="M{hx - sc*.013:.1f} {hy + sc*.02:.1f} Q{hx - sc*.1:.1f} {hy - sc*.2:.1f} {hx - sc*.28:.1f} {hy - sc*.32:.1f} '
-          f'Q{hx - sc*.08:.1f} {hy - sc*.44:.1f} {hx + sc*.08:.1f} {hy - sc*.36:.1f} Q{hx + sc*.04:.1f} {hy - sc*.14:.1f} {hx + sc*.015:.1f} {hy + sc*.02:.1f}Z" fill="#C9A15A"/>')
-    s += f'<path d="M{hx - sc*.26:.1f} {hy - sc*.32:.1f} Q{hx - sc*.08:.1f} {hy - sc*.42:.1f} {hx + sc*.07:.1f} {hy - sc*.35:.1f}" stroke="#7A5A20" stroke-width="1.2" fill="none"/>'
-    s += f'<path d="M{hx - sc*.18:.1f} {hy - sc*.28:.1f} Q{hx - sc*.1:.1f} {hy - sc*.18:.1f} {hx - sc*.02:.1f} {hy - sc*.05:.1f}" stroke="#FFE2B0" stroke-opacity=".45" stroke-width="1.4" fill="none"/>'
+    s += horn(rid, bx, by, hx, hy, sc)
     # a small stack of record sleeves lying flat on the floor beside the cabinet, slightly fanned
     import math as _m
     cx_, cz_ = x - .6, z - .02
@@ -351,7 +374,7 @@ def scene(cam, rid):
     for x, y in SCONCES:
         b += fan_sconce(cam, rid, x, y)
     b += floor_rect(cam, -7, -4, 7, WALLZ, '#3A2414')
-    b += herringbone(cam, rng, '#4E321C', '#20120A', (-7, 7, -3.2, WALLZ))
+    b += herringbone(cam, rng, '#4A2F1B', '#2A190E', (-7, 7, -3.2, WALLZ), vary=.13)
     b += f'<rect y="{cam.pt(0, 0, WALLZ)[1]:.0f}" width="{W}" height="{H}" filter="url(#{rid}woodgrain)" opacity=".35"/>'
     b += rug(cam, rid)
     b += fireplace(cam, rid)

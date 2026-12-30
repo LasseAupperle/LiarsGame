@@ -80,7 +80,7 @@ def clip_rect(pts, x0, x1, z0, z1):
         if not pts: break
     return pts
 
-def herringbone(cam, rng, base, dark, room, w=0.09, L=0.45):
+def herringbone(cam, rng, base, dark, room, w=0.09, L=0.45, vary=.3):
     x0, x1, z0, z1 = room
     out = []
     c = math.sqrt(.5)
@@ -96,7 +96,7 @@ def herringbone(cam, rng, base, dark, room, w=0.09, L=0.45):
                 if cam.depth(sum(p[0] for p in wp)/len(wp), 0, sum(p[1] for p in wp)/len(wp)) < 0.3: continue
                 sp = [cam.pt(x, 0, z) for x, z in wp]
                 if not onscreen(sp): continue
-                out.append(poly(sp, jitter(base, rng, .3), f'stroke="{dark}" stroke-width=".7"'))
+                out.append(poly(sp, jitter(base, rng, vary), f'stroke="{dark}" stroke-width=".7"'))
     return ''.join(out)
 
 def planks(cam, rng, base, dark, room, width=0.14, seam=1.4):

@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.join(BASE, 'lib')); sys.path.insert(0, BASE)
 from scene import *  # noqa
 import jazzband
 
+GUEST = (-4.12, 2.34)                                                         # x, z of the guest by the café table
+
 def jazz(src, live=False):
     """The jazz club; parts that can move are marked with lay(). live: for the moving version (shadows on layers of their own)."""
     s = open(src).read()
@@ -24,17 +26,17 @@ def jazz(src, live=False):
     assert fr.count(old_w) == 1
     fr = fr.replace(old_w, '<svg x="187.5" y="120" width="85" height="170" viewBox="0 0 100 200" overflow="visible">')
     # J2/J3 the bar guests use the current figure art (drink held in a visible hand, rim on the lit side)
-    for x0, kind in (('674', 'flapper'), ('740', 'suit')):
+    for x0, kind in (('740', 'suit'),):
         m = re.search(r'<svg x="' + x0 + r'(\.\d+)?" y="[\d.]+" width="[\d.]+" height="[\d.]+" viewBox="0 0 100 200"[^>]*>', fr)
         e = fr.index('</svg>', m.end())
         fr = fr[:m.end()] + person_art(kind, 'r9', rim='#C49A6C') + fr[e:]
-    # B7 her glass and the bar stool behind the suit no longer touch: she a step to the left, the stool a little nearer
-    assert fr.count('<svg x="674') == 1
-    fr = fr.replace('<svg x="674', '<svg x="666')
-    a, b = '<polygon points="790.6,313.9 788.0', '<ellipse cx="761" cy="238" rx="8" ry="3" fill="#FFD9C0" opacity=".18"/>'
-    assert fr.count(a) == 1 and fr.count(b) == 1
-    i, j = fr.index(a), fr.index(b) + len(b)
-    fr = fr[:i] + '<g transform="translate(9 6)">' + fr[i:j] + '</g>' + fr[j:]
+    # D13 less crowding at the bar: she stands on the empty side now, behind the café table, with its lamp on her glass side
+    m = re.search(r'<svg x="674(\.\d+)?" y="[\d.]+"[^>]*>', fr); e = fr.index('</svg>', m.end()) + 6
+    fr = fr[:m.start()] + fr[e:]
+    a = '<polygon points="216.7,321.6 218.2,318.3'                              # the chair's shadow: the café table starts here
+    assert fr.count(a) == 1
+    cam = Cam(**CAMP)
+    fr = fr.replace(a, blob(cam, 'r9', *GUEST, .3, .55) + standing(cam, 'r9', *GUEST, 'flapper', 1.68, rim='#D9A860', live='band') + a)
     # H8 the waiter too: jointed arms, a hand under his tray, shoes
     m = re.search(r'<svg x="187\.5" y="120" width="85"[^>]*>', fr)
     fr = fr[:m.end()] + person_art('waiter', 'r9', rim='#E8B070') + fr[fr.index('</svg>', m.end()):]
@@ -112,7 +114,7 @@ def redraw_glasses(fr, cam):
     foot = rf'<ellipse cx="{n}" cy="{n}" rx="{n}" ry="[\d.]+" fill="#CFE3E0" opacity="\.5"/><line{E}<path{E}<path{E}'
     at = lambda y: .55 if y > 300 else max(.4, .4 + (y - 215) / 1000)         # further away you look flatter over the counter
     fr, a = re.subn(foot + rf'<ellipse{E}<circle{E}<path{E}', lambda m: p3.glass_coupe(float(m[1]), float(m[2]), float(m[3]) / .0385, e=at(float(m[2]))), fr)
-    fr, b = re.subn(foot + rf'<line{E}<circle{E}<path{E}', lambda m: p3.glass_martini(float(m[1]), float(m[2]), float(m[3]) / .0396, e=at(float(m[2]))), fr)
+    fr, b = re.subn(foot + rf'<line{E}<circle{E}<path{E}', '', fr)                       # the one in front of the cash register is gone (D13)
     fr, c = re.subn(rf'<path d="M{n} {n} L[\d.]+ [\d.]+ L[\d.]+ [\d.]+ L{n} {n}Z" fill="#CFE3E0" opacity="\.25"/><path{E}<rect{E}<line{E}',
                     lambda m: p3.glass_highball((float(m[1]) + float(m[3])) / 2, float(m[2]), (float(m[3]) - float(m[1])) / .0675, e=at(float(m[2]))), fr)
     print('glasses redrawn', a, b, c)
@@ -134,7 +136,7 @@ def jazz_marks(fr, cam):
     mark('<ellipse cx="137" cy="263" rx="1.3" ry="3.3"', '<', '', (129, 253, 145, 271), art=lambda q: turn(q, 137, 266.3, 'flame f2'))
     a = '<circle cx="882.1" cy="69.8" r="43.0" fill="url(#r9neonglow)"/>'
     mark(a, '<defs><linearGradient id="r9gap"', 'neon', (834, 22, 930, 118))
-    for x, w, h, cls in (('187.5', 85, 170, 'band butler'), ('666', 92.1, 184.2, 'band'), ('740.0', 110.8, 221.7, 'band'), ('865.8', 102.8, 205.7, 'band'), ('865.8', 102.8, 205.7, 'band')):
+    for x, w, h, cls in (('187.5', 85, 170, 'band butler'), ('740.0', 110.8, 221.7, 'band'), ('865.8', 102.8, 205.7, 'band'), ('865.8', 102.8, 205.7, 'band')):
         m = next(m for m in re.finditer(rf'<svg x="{re.escape(x)}[\d.]*" y="([\d.]+)" width="{w}"[^>]*viewBox="0 0 100 200"[^>]*>', fr) if fr[m.start() - 3:m.start()] != '-->')
         e = fr.index('</svg>', m.end()) + 6; x_, y_ = float(re.match(r'<svg x="([\d.]+)', m[0])[1]), float(m[1])
         fr = fr[:m.start()] + lay(cls, fr[m.start():e], (x_ - w*.3, y_ - h*.08, x_ + w*1.3, y_ + h*1.04)) + fr[e:]
