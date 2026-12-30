@@ -8,8 +8,8 @@ from phone_rooms import *  # noqa
 from candle import candle, flame
 
 CSS = '''
-.room{--k:1;--beat:1.15s}.lv-lively{--k:2;--beat:.66s}
-.lv-off *,.lv-light .band,.lv-light .band *{animation:none!important}
+.room{--k:1;--beat:1.15s;--slow:1.7}.lv-lively{--k:2;--beat:.66s;--slow:1.1}
+.lv-off *,.lv-light .band,.lv-light .band *:not(.lampglow),.lv-light .roll{animation:none!important}
 .room:not(.lv-lively) .swing:not(.drift){animation:none;will-change:auto}.lv-off *,.lv-light .band{will-change:auto!important}.room:not(.lv-lively) .trail{display:none}
 .ly{position:absolute;display:block;overflow:visible;pointer-events:none}
 .full{overflow:hidden}.mv{will-change:transform}.gl{position:absolute;border-radius:50%;pointer-events:none;will-change:opacity}
@@ -21,7 +21,7 @@ CSS = '''
 .beam{animation:beam 13s ease-in-out infinite;transform-origin:var(--o)}.beam.b1{animation-duration:17s;animation-delay:-5s}
 @keyframes beam{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .pool{animation:cglow 2.3s ease-in-out infinite}.pool.p1{animation-duration:2.9s;animation-delay:-1.2s}
-.lampglow{animation:lampglow 6s ease-in-out infinite}@keyframes lampglow{0%,100%{opacity:.45}50%{opacity:1}}
+.lampglow{animation:lampglow 6s ease-in-out infinite}.lampglow.l1{animation-duration:7.7s;animation-delay:-2.9s}.lampglow.felt{animation-duration:9.4s;animation-delay:-1.7s}@keyframes lampglow{0%,100%{opacity:.5}50%{opacity:1}}
 .pluck,.hitl,.hitr,.hitl-arm,.hitr-arm,.keyl,.keyr,.nod,.lean,.sway{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 /* everything loops over whole beats and starts together, so the band plays in time */
 .pluck{animation-name:pluck;animation-duration:var(--beat)}
@@ -43,7 +43,7 @@ CSS = '''
 .sway{animation-name:sway;animation-duration:calc(var(--beat)*8)}@keyframes sway{0%,100%{transform:rotate(calc(var(--k)*-.4deg))}45%{transform:rotate(calc(var(--k)*.45deg))}}
 /* people in the other rooms: heads tilt a little, arms turn at the elbow, folded arms rise with the breath */
 .polish,.breath,.sip,.tray{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
-.polish{animation-name:polish;animation-duration:calc(var(--beat)*1.6)}
+.polish{animation-name:polish;animation-duration:calc(var(--beat)*1.6)}.lv-lively .polish{animation-duration:calc(var(--beat)*2.6)}
 @keyframes polish{0%,100%{transform:rotate(calc(var(--k)*-1.6deg))}50%{transform:rotate(calc(var(--k)*3.2deg))}}
 .h-bar{animation-name:hbar;animation-duration:calc(var(--beat)*9)}
 @keyframes hbar{0%,12%,100%{transform:rotate(calc(var(--k)*-.7deg)) translateY(calc(var(--k)*.45px))}24%,58%{transform:rotate(calc(var(--k)*1.4deg)) translateY(0)}74%{transform:rotate(calc(var(--k)*-.7deg)) translateY(calc(var(--k)*.45px))}}
@@ -53,6 +53,7 @@ CSS = '''
 /* speakeasy: an old bulb above the door, someone passing behind the peephole */
 .bulb{will-change:opacity!important;animation:bulb 9s linear infinite}
 @keyframes bulb{0%,7%,12.5%,17%,58%,63%,100%{opacity:1}9%{opacity:.62}10.5%{opacity:.9}14%{opacity:.7}30%{opacity:.9}44%{opacity:1}60%{opacity:.74}80%{opacity:.88}}
+.bulb.glass{animation-name:glass}@keyframes glass{0%,7%,12.5%,17%,58%,63%,100%{opacity:1}9%{opacity:.72}10.5%{opacity:.93}14%{opacity:.78}30%{opacity:.95}44%{opacity:1}60%{opacity:.8}80%{opacity:.93}}
 .passer{animation:passer 13s linear infinite}@keyframes passer{0%,34%{transform:translateX(0)}52%,100%{transform:translateX(var(--w))}}
 /* night train: the landscape rolls past, the nearer the faster; the car rocks */
 .roll{animation:roll var(--t) linear infinite}@keyframes roll{to{transform:translateX(-50%)}}
@@ -64,11 +65,12 @@ CSS = '''
 .h-wait{animation-name:hwait;animation-duration:8.8s}@keyframes hwait{0%,100%{transform:rotate(calc(var(--k)*.5deg))}30%,48%{transform:rotate(calc(var(--k)*-1.6deg))}70%{transform:rotate(calc(var(--k)*.4deg))}}
 .h-suit{animation-name:hsuit;animation-duration:9.6s}@keyframes hsuit{0%,22%,100%{transform:rotate(0deg)}36%,60%{transform:rotate(calc(var(--k)*1.9deg)) translateY(calc(var(--k)*.4px))}78%{transform:rotate(calc(var(--k)*-.8deg))}}
 /* herringbone lounge: the fire, the record on the gramophone and the woman beside it, in time with the music */
-.tongue{animation:lick 1.3s ease-in-out infinite}.tongue.t1{animation-duration:1.7s;animation-delay:-.6s}.tongue.t2{animation-duration:1.1s;animation-delay:-.3s}.tongue.t3{animation-duration:1.9s;animation-delay:-1.2s}.tongue.t4{animation-duration:1.5s;animation-delay:-.9s}
-@keyframes lick{0%,100%{transform:scale(1,1) skewX(0)}22%{transform:scale(.94,1.13) skewX(-4deg)}41%{transform:scale(1.05,.86) skewX(3deg)}60%{transform:scale(.92,1.18) skewX(5deg)}80%{transform:scale(1.03,.92) skewX(-3deg)}}
+.tongue{--d:1.3s;animation:lick calc(var(--d)*var(--slow)) ease-in-out infinite}.tongue.t1{--d:1.7s;animation-delay:-.6s}.tongue.t2{--d:1.1s;animation-delay:-.3s}.tongue.t3{--d:1.9s;animation-delay:-1.2s}.tongue.t4{--d:1.5s;animation-delay:-.9s}
+@keyframes lick{0%,100%{transform:scale(1,1) skewX(0)}22%{transform:scale(.94,1.08) skewX(-4deg)}41%{transform:scale(1.05,.88) skewX(3deg)}60%{transform:scale(.92,1.11) skewX(5deg)}80%{transform:scale(1.03,.93) skewX(-3deg)}}
 .fglow{will-change:opacity!important;animation:cglow 2.1s ease-in-out infinite}
 .room:not(.lv-lively) .spark{animation:none}.spark{animation:spark 2.6s ease-out infinite}.spark.k1{animation-duration:3.4s;animation-delay:-1.4s}.spark.k2{animation-duration:2.2s;animation-delay:-.7s}.spark.k3{animation-duration:3.9s;animation-delay:-2.5s}
-@keyframes spark{0%,25%{transform:translate(0,0);opacity:0}32%{opacity:1}60%{transform:translate(3px,-26px);opacity:.9}100%{transform:translate(-4px,-60px);opacity:0}}
+.spark.k0{--x:7px}.spark.k1{--x:-9px}.spark.k2{--x:3px}.spark.k3{--x:-4px}
+@keyframes spark{0%,25%{transform:translate(0,0);opacity:0}32%{opacity:1}60%{transform:translate(calc(var(--x)*-.4),-26px);opacity:.8}100%{transform:translate(var(--x),-60px);opacity:0}}
 .spin{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .dance{animation:dance calc(var(--beat)*4) ease-in-out infinite}@keyframes dance{0%,100%{transform:rotate(calc(var(--k)*-.6deg))}50%{transform:rotate(calc(var(--k)*.6deg))}}
 .h-flap{animation-name:hflap;animation-duration:calc(var(--beat)*4)}@keyframes hflap{0%,100%{transform:rotate(calc(var(--k)*-1.5deg))}25%,75%{transform:rotate(0deg) translateY(calc(var(--k)*.5px))}50%{transform:rotate(calc(var(--k)*1.5deg))}}
@@ -83,14 +85,17 @@ CSS = '''
 @keyframes puff{0%{transform:translate(0,0) scale(.35);opacity:0}15%{opacity:1}55%{transform:translate(3px,-46px) scale(.8);opacity:.8}100%{transform:translate(-2px,-92px) scale(1.3);opacity:0}}
 .trail{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
 /* standing still, the lights rest half way, as in the still pictures */
-.lv-off .gl{opacity:.55}.lv-off .beam{opacity:.5}
+.lv-off .gl{opacity:.55}.lv-off .lampglow{opacity:0}.lv-off .beam{opacity:.5}
 .still,.rmo{display:none}
-@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.gl{opacity:.55}.beam{opacity:.5}.trail,.dyn{display:none}.rmo{display:block}.still{display:block;position:absolute;left:40px;top:1046px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
+@media (prefers-reduced-motion:reduce){.room *{animation:none!important}.gl{opacity:.55}.room .lampglow{opacity:0}.beam{opacity:.5}.trail,.dyn{display:none}.rmo{display:block}.still{display:block;position:absolute;left:40px;top:1046px;font:12px 'DM Sans',sans-serif;color:#EFE3CC}}
 '''
 
+def snap(box):
+    """Layers start and end on whole css pixels, or the browser shifts them a little against what is behind them."""
+    return [3 * math.floor(v / 3) for v in box[:2]] + [3 * math.ceil(v / 3) for v in box[2:]]
+
 def layer(svg, box=None, cls='', style=''):
-    x0, y0, x1, y1 = box or (0, 0, PW, PH)
-    x0, y0, x1, y1 = [round(v) for v in (x0, y0, x1, y1)]
+    x0, y0, x1, y1 = snap(box) if box else (0, 0, PW, PH)
     cls += '' if box else ' full'
     return (f'<svg class="ly {cls}" viewBox="{x0} {y0} {x1 - x0} {y1 - y0}" width="{(x1 - x0) / K:.2f}" height="{(y1 - y0) / K:.2f}" '
             f'style="left:{x0 / K:.2f}px;top:{y0 / K:.2f}px;{style}" aria-hidden="true">{svg}</svg>')
@@ -98,12 +103,12 @@ def layer(svg, box=None, cls='', style=''):
 def glow(x, y, r, colour, cls):
     return f'<div class="gl {cls}" style="left:{(x - r) / K:.1f}px;top:{(y - r) / K:.1f}px;width:{2 * r / K:.1f}px;height:{2 * r / K:.1f}px;background:radial-gradient(closest-side,{colour},transparent)"></div>'
 
-def wisps(tip, height=150, wide=26):
+def wisps(tip, height=150, wide=52):
     """Two thin trails of smoke that stay on the tip and curl more the higher they get."""
     tx, ty = tip
     out = ''
     for i, (turns, amp, o, sw) in enumerate(((1.35, .8, .5, 3.2), (1.8, .6, .34, 2.4))):
-        pts = [(wide * amp * (t / 40) ** 1.25 * math.sin(2 * math.pi * turns * (t / 40) ** .85 + i * .9 * t / 40), -height * t / 40) for t in range(41)]
+        pts = [(26 * amp * (t / 40) ** 1.25 * math.sin(2 * math.pi * turns * (t / 40) ** .85 + i * .9 * t / 40), -height * t / 40) for t in range(41)]
         d = 'M' + ' L'.join(f'{a + wide:.1f} {b + height:.1f}' for a, b in pts)
         out += (f'<svg class="ly wisp w{i}" viewBox="0 0 {wide * 2} {height}" width="{wide * 2 / K:.1f}" height="{height / K:.1f}" style="left:0;top:0" aria-hidden="true">'
                 f'<path d="{d}" fill="none" stroke="#D8CCC0" stroke-opacity="{o * .35:.2f}" stroke-width="{sw * 2.6}" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="{d}" fill="none" stroke="#E8DED2" stroke-opacity="{o}" stroke-width="{sw * .5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>')
@@ -150,7 +155,7 @@ def jazz(rid='mj'):
         else:
             who = n.replace('shadow-', '')
             if who in foot:
-                x0, y0 = box[0], box[1]; fx, fy = foot[who]
+                (x0, y0), (fx, fy) = snap(box)[:2], foot[who]
                 out.append(layer(svg, box, 'mv sway band', f'transform-origin:{(fx - x0) / K:.1f}px {(fy - y0) / K:.1f}px'))
             else: out.append(layer(svg, box, 'band' if box else ''))
         body += svg
@@ -162,7 +167,7 @@ def assemble(cam, rid, out, body, d, front, tip=None, lights=(), lampfn=None, be
     below: where the glow sits under the shade (0 = the shade itself is lit from inside); drift: classes for the hanging lamps that already move in Calm."""
     out.append(layer(front)); body += front
     tx, ty = cam.pt(0, TY, 0); u = cam.scale(0, TY, 0)
-    out.append(f'<div class="gl lampglow" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
+    out.append(f'<div class="gl lampglow felt" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
     for i, (x, y) in enumerate(lights):
         v = cam.scale(1.03, TY, .1); inward = 1 if i == 0 else -1
         out.append(f'<div class="gl pool p{i}" style="left:{(x + inward*v*.12 - v*.42) / K:.1f}px;top:{(y - v*.12) / K:.1f}px;width:{v*.84 / K:.1f}px;height:{v*.5 / K:.1f}px;background:radial-gradient(closest-side,rgba(255,170,80,.34),transparent)"></div>')
@@ -171,7 +176,7 @@ def assemble(cam, rid, out, body, d, front, tip=None, lights=(), lampfn=None, be
     if tip: out.append(wisps(tip))
     for i, l in enumerate(LAMPS):
         x, y = cam.pt(*l); s = lamp(cam, rid, *l, fn=lampfn); body += s; r = cam.scale(*l) * .3
-        g = glow(x, y + r * below, r, 'rgba(255,214,140,.42)', 'lampglow')
+        g = glow(x, y + r * below, r, 'rgba(255,214,140,.42)', f'lampglow l{i}')
         box = (x - 150, 0, x + 150, y + 150)
         out.append(f'<div class="ly mv swing {drift} l{i}" style="left:{(x - 150) / K:.1f}px;top:0;width:{300 / K:.0f}px;height:{(y + 150) / K:.1f}px;--o:{150 / K:.0f}px -160px">'
                    f'<div style="position:absolute;left:{(150 - x) / K:.1f}px;top:0">{g}{layer(s, box)}</div></div>')
@@ -189,7 +194,7 @@ def moving(svg):
     out = []
     for cls, q, box, o in pieces(svg):
         if cls is None: out.append(layer(q)); continue
-        x0, y0 = map(round, box[:2])
+        x0, y0 = snap(box)[:2]
         out.append(layer(q, box, 'mv ' + cls, f'transform-origin:{(o[0] - x0) / K:.1f}px {(o[1] - y0) / K:.1f}px' if o else ''))
     return out
 

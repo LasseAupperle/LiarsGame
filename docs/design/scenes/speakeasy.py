@@ -146,7 +146,7 @@ def caged_bulb(cam, rid, x, y, z):
     s = lay('bulb', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/><circle cx="{bx:.1f}" cy="{by:.1f}" r="{sc * .3:.1f}" fill="url(#{rid}glow)"/>', (bx - R, by - R, bx + R, by + R))
     s += f'<rect x="{bx - r*.5:.1f}" y="{by - r*2.4:.1f}" width="{r:.1f}" height="{r*.9:.1f}" fill="#3A3028"/>'
     s += f'<line x1="{bx:.1f}" y1="{by - r*2.4:.1f}" x2="{bx:.1f}" y2="{by - r*4:.1f}" stroke="#1A1410" stroke-width="2"/>'
-    s += f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{r*.75:.1f}" ry="{r:.1f}" fill="#FFF2C8"/>'
+    s += lay('bulb glass', f'<ellipse cx="{bx:.1f}" cy="{by:.1f}" rx="{r*.75:.1f}" ry="{r:.1f}" fill="#FFF2C8"/>', (bx - r, by - r*1.2, bx + r, by + r*1.2))
     for dx in (-.7, 0, .7):
         s += f'<path d="M{bx + dx*r:.1f} {by - r*1.5:.1f} Q{bx + dx*r*1.6:.1f} {by:.1f} {bx + dx*r:.1f} {by + r*1.2:.1f}" stroke="#2A2420" stroke-width="1.2" fill="none"/>'
     s += f'<path d="M{bx - r:.1f} {by - r*.2:.1f} L{bx + r:.1f} {by - r*.2:.1f}" stroke="#2A2420" stroke-width="1.2"/>'

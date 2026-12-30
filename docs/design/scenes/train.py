@@ -17,6 +17,7 @@ LAMP_H = .75 + .36                           # little table lamps: top of shade
 
 def extra_defs(rid):
     return f'''
+<filter id="{rid}speed" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.6 .3"/></filter>
 <linearGradient id="{rid}night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060A18"/><stop offset=".6" stop-color="#16243F"/><stop offset="1" stop-color="#34466A"/></linearGradient>
 <linearGradient id="{rid}mahog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A160C"/><stop offset="1" stop-color="#22100A"/></linearGradient>
 <linearGradient id="{rid}ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3226"/><stop offset="1" stop-color="#6A5C46"/></linearGradient>
@@ -77,12 +78,12 @@ def landscape(cam, rid, rng):
     s += roll('far', hill(ridge, '#070B16') + ''.join(f'<circle cx="{x:.0f}" cy="{ridge(x) + 5 + r*9:.0f}" r="1.3" fill="#FFC870" opacity=".8"/>' for x, r in farms), base - 60)
     s += roll('near', hill(lambda x: base - 4 - 8*wave(x, 232, 1) - 5*wave(x, 69), '#020307'), base - 24)
     st = ''
-    for i in range(28):                                                       # motion streaks
-        y = base - 30 + rng.random() * 50; w_ = 30 + rng.random()*90; x = rng.random()*(T - w_)
+    for i in range(28):                                                       # motion streaks, low over the fields: never above the ridge
+        y = base - 1 + rng.random() * 24; w_ = 30 + rng.random()*90; x = rng.random()*(T - w_)
         st += f'<rect x="{x:.0f}" y="{y:.0f}" width="{w_:.0f}" height="1.2" fill="#BFD0F0" opacity="{.08+rng.random()*.14:.2f}"/>'
-    s += roll('streak', st, base - 34)
-    n = max(1, round(T / 260))                                                # telegraph poles, blurred by speed
-    s += roll('poles', ''.join(f'<g filter="url(#{rid}blur2)" opacity=".75"><rect x="{x + 60:.0f}" y="{base - 70:.0f}" width="4" height="80" fill="#05070D"/><rect x="{x + 50:.0f}" y="{base - 66:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
+    s += roll('streak', st, base - 6)
+    n = max(1, round(T / 480))                                                # telegraph poles, blurred by speed
+    s += roll('poles', ''.join(f'<g filter="url(#{rid}speed)" opacity=".85"><rect x="{x + 60:.0f}" y="{base - 70:.0f}" width="4" height="80" fill="#05070D"/><rect x="{x + 50:.0f}" y="{base - 66:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
     return s
 
 def wall(cam, rid, rng):

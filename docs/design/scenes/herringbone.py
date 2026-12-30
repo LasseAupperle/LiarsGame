@@ -131,13 +131,13 @@ def fireplace(cam, rid):
     H_ = fy - ft
     # three rows of tongues, dark to bright; each tongue can lick about its own foot
     n_ = 0; tongues = ''
-    for col, op, row in (('#F2702A', .9, ((.14, .62, .28, -2), (.33, 1.0, .34, 1.5), (.52, 1.22, .38, -1), (.71, .95, .34, 2), (.87, .58, .26, 1))),
+    for col, op, row in (('#F2702A', .9, ((.14, .48, .28, -2), (.33, 1.0, .34, 1.5), (.52, 1.12, .38, -1), (.71, .95, .34, 2), (.87, .58, .26, 1))),
                          ('#FFB648', .95, ((.2, .5, .24, -1), (.37, .76, .28, 1), (.55, .92, .3, -.6), (.74, .68, .26, 1))),
                          ('#FFEFB4', .95, ((.36, .52, .2, .6), (.55, .66, .24, -.4), (.73, .46, .18, .5)))):
         for t_, hh, ww, ln in row:
             tongues += fire_tongue(fx0 + w*t_, fy + 1, H_*hh, w*ww, col, op, ln, n_ % 5); n_ += 1
     s += '</g>' + lay('fire', f'{clip}<g filter="url(#{rid}blur1)">{tongues}</g></g>', inside)
-    sparks = ''.join(f'<circle class="spark k{i}" cx="{fm + (i - 1.5)*w*.13:.1f}" cy="{fy - H_*.3:.1f}" r="1.5" fill="#FFC060" opacity="0"/>' for i in range(4))
+    sparks = ''.join(f'<circle class="spark k{i}" cx="{fm + (i - 1.5)*w*.13:.1f}" cy="{fy - H_*.3:.1f}" r="1" fill="#FFC060" opacity="0"/>' for i in range(4))
     s += lay('sparks', f'{clip}{sparks}</g>', inside) + clip
     # logs lying in an iron grate on feet
     lr = cam.scale(0, .15, zf) * .035

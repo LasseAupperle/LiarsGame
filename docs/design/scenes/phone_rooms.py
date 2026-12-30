@@ -70,7 +70,7 @@ def train(cam, rid):
     old, tr.WALLZ = tr.WALLZ, 3.15
     b = rect() + ' fill="#0C0706"/>' + tr.wall(cam, rid, rng) + tr.luggage_racks(Moved(cam, .95, 0, -.1), rid, rng) + tr.clerestory(cam, rid) + tr.floor(cam, rid, rng)
     b += tr.dining_table(cam, rid, 1.3, 2.55, guest='suit', side=-1, second_glass=False)
-    b += blob(cam, rid, -1.12, 2.65, .3, .6) + standing(cam, rid, -1.12, 2.65, 'waiter', 1.8, live='balance band')
+    b += blob(cam, rid, -1.09, 2.65, .3, .6) + standing(cam, rid, -1.09, 2.65, 'waiter', 1.8, live='balance band')
     tr.WALLZ = old
     return b, defs_all(rid) + tr.extra_defs(rid), tr.tulip_pendant
 
