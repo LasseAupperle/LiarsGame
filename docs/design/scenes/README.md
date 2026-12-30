@@ -49,3 +49,9 @@ The landscape of the train consists of strips drawn twice, which shift by half t
 so with the level Off they equal the approved stills. Marks with a special meaning there: `lamp l0/l1` (lamp, light and swing together), `candles`,
 `smoke`, `felt` (places for smoke and table glow, empty in the stills) and `html` (page code around a group of layers). Its own css (class `.desk`)
 only sets sizes and speeds. In the jazz club each musician's shadow is one layer that moves as a whole, so its blur is drawn once.
+
+## Complete game screen
+
+`python3 game_screen.py` draws the whole desktop game screen in a room: `out/gs-chat-{a,b,c,d}.dc.html`, four places for the chat. One moment of play
+(`PLAYERS`, `TURN`) feeds the seats, name plates, sidebar, cards on the felt and hand, so the numbers always agree. Seats follow the turn order: the next
+player sits on your left. `scene.HELD` says how many cards each opponent holds; empty means no arms and cards, as in the empty room looks.

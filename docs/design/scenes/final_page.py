@@ -48,12 +48,15 @@ def jazz(src, live=False):
     glow = f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
     fr = between(table, glow, p3.table_base(cam, TAB['a'], TAB['b'], TAB['r'], TY) + table + rail_props(cam, 'r9'))                 # drinks and chips stand on the rail
     fr, n = re.subn(r'<line x1="([\d.]+)" y1="[\d.]+" x2="[\d.]+" y2="([\d.]+)" stroke="url\(#r9cordfade\)"[^>]*/>',
-                    lambda m: p3.cord('r9', float(m[1]), float(m[2]) + 1.5, 1.6, y0=float(m[2]) - 30, o0=0), fr)
-    assert n == 2                                                             # cords fade out below the drum and its lettering
+                    lambda m: p3.cord('r9', float(m[1]), float(m[2]) + 1.5, 1.4), fr)
+    assert n == 2
     you = '110 94 110 124 Z" fill="#0B0607" stroke="#D4A93E"'
     i = fr.index(you, fr.index('<svg class="scene"'))                         # the figure in the scene, not the sidebar avatar
     assert you not in fr[i + 1:]
-    fr = fr[:i] + you.replace(' Z"', '"') + fr[i + len(you):]
+    i = fr.rindex('<path d="', 0, i); e = fr.index('fill="#0B0607"', i)
+    fr = fr[:i] + f'<path d="{YOU_BODY}" ' + fr[e:]                                     # shoulders and arms down to the elbows
+    fr, n = re.subn(r'<clipPath id="r9youclip">.*?</clipPath><g clip-path="url\(#r9youclip\)">(.*?</svg>)<rect [^>]*/></g>', r'\1', fr, flags=re.S)
+    assert n == 1                                                             # nothing cuts the figure off any more
     # S10/S11 the barman and every head rim follow the library too
     bar = [m for m in re.finditer(r'<svg x="865\.8"[^>]*viewBox="0 0 100 200"[^>]*>', fr)]
     assert len(bar) == 2

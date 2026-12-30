@@ -170,8 +170,10 @@ def glass_martini(x, y, s, liquid='#E8E4C8'):
 
 def glass_highball(x, y, s, liquid='#B8782A'):
     w = s * .075; h = s * .14
-    return (f'<path d="M{x - w*.5:.1f} {y:.1f} L{x - w*.55:.1f} {y - h:.1f} L{x + w*.55:.1f} {y - h:.1f} L{x + w*.5:.1f} {y:.1f}Z" fill="#CFE3E0" opacity=".25"/>'
-            f'<path d="M{x - w*.47:.1f} {y - h*.08:.1f} L{x - w*.5:.1f} {y - h*.65:.1f} L{x + w*.5:.1f} {y - h*.65:.1f} L{x + w*.47:.1f} {y - h*.08:.1f}Z" fill="{liquid}" opacity=".85"/>'
+    e = lambda yy, r, **k: f'<ellipse cx="{x:.1f}" cy="{yy:.1f}" rx="{r:.1f}" ry="{r*.3:.1f}" ' + ' '.join(f'{a.replace("_", "-")}="{v}"' for a, v in k.items()) + '/>'      # seen from a little above, like the stemmed glasses
+    round_ = lambda y0, y1, r0, r1: f'M{x - r0:.1f} {y0:.1f} L{x - r1:.1f} {y1:.1f} A{r1:.1f} {r1*.3:.1f} 0 0 0 {x + r1:.1f} {y1:.1f} L{x + r0:.1f} {y0:.1f} A{r0:.1f} {r0*.3:.1f} 0 0 1 {x - r0:.1f} {y0:.1f}Z'
+    return (e(y + w*.05, w*.72, fill='#000', opacity='.35') + f'<path d="{round_(y, y - h, w*.5, w*.55)}" fill="#CFE3E0" opacity=".25"/>'
+            f'<path d="{round_(y - h*.06, y - h*.65, w*.46, w*.49)}" fill="{liquid}" opacity=".85"/>' + e(y - h*.65, w*.49, fill='#F0B45A', opacity='.55') + e(y - h, w*.55, fill='none', stroke='#E6F2F0', stroke_opacity='.6', stroke_width=f'{max(.6, w*.05):.1f}') +
             f'<rect x="{x - w*.3:.1f}" y="{y - h*.6:.1f}" width="{w*.3:.1f}" height="{w*.3:.1f}" fill="#fff" opacity=".35" transform="rotate(12 {x:.1f} {y - h*.5:.1f})"/>'
             f'<line x1="{x - w*.42:.1f}" y1="{y - h*.95:.1f}" x2="{x - w*.4:.1f}" y2="{y - h*.1:.1f}" stroke="#fff" stroke-opacity=".5" stroke-width="{max(.6, w*.06):.1f}"/>')
 

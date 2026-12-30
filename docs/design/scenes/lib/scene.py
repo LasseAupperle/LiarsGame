@@ -22,6 +22,7 @@ SEATS_BEHIND = {
     'right': (1.3, TY - 0.02, 0.9 + 0.4),
 }
 LOOK = {'left': ('#C8414B', 'cloche'), 'far': ('#2E9C93', 'top'), 'right': ('#4A78E0', 'bowler'), 'you': ('#D4A93E', 'fedora')}
+HELD = {}                      # seat -> number of cards that player holds; empty: no arms and cards (the empty room looks)
 INK = '#0A0506'
 RIM = '#E8B070'
 
@@ -40,9 +41,10 @@ HATS = {
 def hat(name, color):
     return HATS[name].replace('"C"', f'"{color}"')
 
+YOU_BODY = 'M30 166 C14 163 8 146 10 124 C10 94 30 80 60 80 C90 80 110 94 110 124 C112 146 106 163 90 166'      # shoulders, upper arms, elbows
 def fig_flat(color, hatname, x, y, size):
     """Flat silhouette (used for you, seen from behind)."""
-    body = (f'<path d="M10 124 C10 94 30 80 60 80 C90 80 110 94 110 124" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>'
+    body = (f'<path d="{YOU_BODY}" fill="#0B0607" stroke="{color}" stroke-width="2.5" stroke-linejoin="round"/>'
             f'<rect x="51" y="62" width="18" height="22" fill="#0B0607"/><ellipse cx="60" cy="50" rx="19" ry="22" fill="#0B0607" stroke="{color}" stroke-width="2.5"/>')
     return (f'<svg x="{x:.0f}" y="{y:.0f}" width="{size:.0f}" height="{size:.0f}" viewBox="0 0 120 120" overflow="visible">'
             f'<ellipse cx="60" cy="122" rx="56" ry="8" fill="#000" opacity=".35"/>{body}{hat(hatname, color)}</svg>')
@@ -87,8 +89,28 @@ def seated_player(cam, rid, key):
     seat_y = cam.pt(X, .47, Z)[1]
     out = chair_back(cx, y, s, rid, seat_y, s * .86)
     bot = cam.pt(X, TY + .04, TAB['b'])[1] + 1.5
-    out += fig_lit(rid, color, hatname, x, y, s, ext=(bot - y) / s * 120)
+    ext = (bot - y) / s * 120
+    out += fig_lit(rid, color, hatname, x, y, s, ext=ext)
+    if HELD.get(key):
+        out += f'<svg x="{x:.2f}" y="{y:.2f}" width="{s:.2f}" height="{s:.2f}" viewBox="0 0 120 120" overflow="visible">{holding(rid, color, HELD[key], ext)}</svg>'
     return out
+
+def holding(rid, color, n, ext):
+    """Forearms resting on the rail, two hands and a fan of n cards seen from the back (120 x 120 figure box)."""
+    sleeve = lambda sg: ' '.join(f'{60 + sg*x:.1f},{y:.1f}' for x, y in ((49, 131), (45, 124), (20, 120.5), (15, 131), (30, ext), (50, ext)))
+    s = ''
+    for sg in (-1, 1):                                                        # upper edge of the forearm in the player's colour
+        s += f'<polygon points="{sleeve(sg)}" fill="#1C100D"/><path d="M{60 + sg*46} 125.5 Q{60 + sg*40} 121.5 {60 + sg*19} 120.8" fill="none" stroke="{color}" stroke-width="2.2" stroke-linecap="round"/>'
+    step = 13 if n > 3 else 15; w, h = 18, 26
+    for i in range(n):
+        a = (i - (n - 1) / 2) * step
+        s += (f'<g transform="translate(60 138) rotate({a:.1f}) translate(0 {-11 - h})"><rect x="{-w/2}" width="{w}" height="{h}" rx="2" fill="#F4EAD5" stroke="#1A0B0C" stroke-width=".7"/>'
+              f'<rect x="{-w/2 + 1.7}" y="1.7" width="{w - 3.4}" height="{h - 3.4}" rx="1" fill="#6A1F2C"/><path d="M0 5 L4.6 {h/2} L0 {h - 5} L-4.6 {h/2}Z" fill="none" stroke="#D9A95C" stroke-width=".9"/></g>')
+    for sg in (-1, 1):                                                        # fingers over the backs of the cards
+        g = f'translate({60 + sg*14} 126) scale({sg} 1)'
+        s += (f'<g transform="{g}"><path d="M8 9 Q9 -1 3 -3.6 Q-2 -6.4 -6.6 -4.6 Q-9.4 -3.4 -8 -1.2 Q-10.6 .6 -8.8 2.6 Q-10.4 4.6 -8 6.2 Q-8.4 9 -5 9.4 L4 11Z" fill="{SKIN}" stroke="{color}" stroke-width="1.6" stroke-linejoin="round"/>'
+              f'<path d="M-7.6 -1.2 L-1.4 -.8 M-8.2 2.6 L-1.8 2.8 M-7.6 6.2 L-2 6.2" stroke="#120807" stroke-width="1" stroke-linecap="round"/></g>')
+    return s
 
 # ---------------------------------------------------------------- standing people (100 x 200 box, feet at y=200)
 # Rim light lies ON the edge of the head: these are pieces of the head outlines themselves.
@@ -430,7 +452,7 @@ def rail_props(cam, rid):
         else:
             s += ashtray(cam, rid, x - .44, y, zb)
     zn = -zb
-    gx, gy = cam.pt(.62, y, zn); gs = cam.scale(.62, y, zn)
+    gx, gy = cam.pt(1.0, y, zn); gs = cam.scale(1.0, y, zn)
     s += p3.glass_highball(gx, gy, gs, '#B8782A')
     s += chip_stack(cam, -.6, y, zn, 5, '#1E1A1C') + chip_stack(cam, -.54, y, zn + .012, 3, '#9E2A2B')
     return s
@@ -460,10 +482,7 @@ def your_chair(cam, rid):
 def you_and_chair(cam, rid):
     color, hatname = LOOK['you']
     x, y, s = you_box(cam)
-    cy_cut = cam.pt(0, .66 + .14, -(TAB['b'] + .56))[1] + 6
-    out = f'<clipPath id="{rid}youclip"><rect x="0" y="0" width="{W}" height="{cy_cut + 2:.1f}"/></clipPath><g clip-path="url(#{rid}youclip)">'
-    out += fig_flat(color, hatname, x, y, s)
-    out += f'<rect x="{x + s*.12:.1f}" y="{y + s*.98:.1f}" width="{s*.76:.1f}" height="{H:.0f}" fill="#0B0607"/></g>'
+    out = fig_flat(color, hatname, x, y, s)                                   # the chair back stands in front of the lower back
     return out + your_chair(cam, rid)
 
 # ---------------------------------------------------------------- defs
