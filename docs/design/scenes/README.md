@@ -64,3 +64,6 @@ desktop and phone always show the same scores and cards; only the bar under the 
 
 Both scripts take a room as first argument (`speakeasy`, `train` or `herringbone`; without one they draw the jazz club): `python3 phone_game.py train 1 17` writes
 `out/pg-train-1-turn.dc.html` and so on. Only the background and the lamps differ; seats, cards, texts and buttons come from the same code in every room.
+
+`python3 missing.py` draws the 55 screens that were still missing (host tools, invite, settings, awards, stats, record, turn timer, events, confirmations, high contrast, larger text, long names,
+other screen sizes) into `out/ms-<name>.dc.html`; give name beginnings to draw a part, such as `missing.py a c2`. The table screens reuse `game_screen.py` and `phone_game.py`; the rest is written in this file.

@@ -23,7 +23,7 @@ class Moment:
         else: ring = names
         ring += [o[0] for o in out if o[0] != 'You']
         self.seat = dict(zip(ring, {1: ('far',), 2: ('left', 'right'), 3: ('left', 'far', 'right')}[len(ring)])); self.seat['You'] = 'you'
-        self.top = max(o[1] for o in [*order, *out]); self.leads = [o[0] for o in [*order, *out] if o[1] == self.top]
+        self.bots = ('Ada',); self.top = max(o[1] for o in [*order, *out]); self.leads = [o[0] for o in [*order, *out] if o[1] == self.top]
     def pct(self, score): return min(100, score * 5 if '20' in self.goal else round(100 * score / max(1, self.top)))
 
 CARD = [.2, .29, .6, .33]                                                        # width, height, step between more than three cards, half the width of a zone
@@ -104,7 +104,7 @@ def side(m, chat=''):
         sub = f'{cards} card{"" if cards == 1 else "s"}' if playing else _
         if m.gain: sub = gained(m, name)
         if name == m.offline: sub = '<span class="bad">1:42</span>'
-        rows += (f'<div class="sr{" on" if on else ""}{"" if playing else " dim"}"><b class="no{"" if playing else " non"}">{i + 1 if playing else "–"}</b><span class="av">{avatar(LOOKS[name])}{"<b>bot</b>" if name == "Ada" else "<b class=bad>offline</b>" if name == m.offline else ""}</span><div class="sm_"><div class="sn">{name}{ph.CROWN if name in m.leads else ""}{"<em>Turn</em>" if on else ""}<small>{sub}</small></div>'
+        rows += (f'<div class="sr{" on" if on else ""}{"" if playing else " dim"}"><b class="no{"" if playing else " non"}">{i + 1 if playing else "–"}</b><span class="av">{avatar(LOOKS[name])}{"<b>bot</b>" if name in m.bots else "<b class=bad>offline</b>" if name == m.offline else ""}</span><div class="sm_"><div class="sn">{name}{ph.CROWN if name in m.leads else ""}{"<em>Turn</em>" if on else ""}<small>{sub}</small></div>'
                  f'<div class="bar"><i style="width:{m.pct(score)}%"></i></div></div><span class="pts_">{score}</span></div>')
     return (f'<div class="side_"><div class="sh"><span class="ti">Turn order</span><span class="muted">{m.goal}</span></div>{rows}'
             f'<div class="tiles"><div><small>Round</small><b>{m.round}</b></div><div><small>{'Bonus pot' if m.newpot is None else 'Pot'}</small><b{"" if m.newpot is None else " class=ch"}>{pot(m)}</b></div></div>{chat}</div>')

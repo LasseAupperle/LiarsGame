@@ -50,6 +50,8 @@ Nothing has been changed yet. **✓** = checked again afterwards in the picture 
 
 ## C · Missing screens
 
+**Drawn on 30 December 2026** (canvas page "Missing screens", made by `scenes/missing.py`), not approved yet. Still open: the compact table on phones and the other screens on tablets.
+
 | # | Missing |
 |---|---|
 | C1 | Phone versions of: host settings and tools, invite window and pages, accessibility, sound, awards, game stats, your record |
