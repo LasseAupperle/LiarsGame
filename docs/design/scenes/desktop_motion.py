@@ -1,7 +1,8 @@
-"""Moving rooms on the desktop: the drawings of final_page.py, with the levels and the css of motion.py.
+"""Moving rooms on the desktop: the game screen of game_screen.py (moment 1), with the levels and the css of motion.py.
 Usage: python3 desktop_motion.py  ->  out/md-<room>.dc.html"""
 import json, os, re, sys
 import final_page as fp
+import game_screen as gs
 import motion as mo
 from scene import *  # noqa
 
@@ -38,13 +39,13 @@ def stage_beams(rid):
         out += mo.layer(svg, (x - w - 40, -40, x + w + 40, 246), f'mv beam b{i}', f'--o:{w + 40}px -60px')
     return out
 
-ROOMS = {'jazz': ('Jazz club', None, 'r9'), 'speakeasy': ('Speakeasy back room', 'speakeasy', 'fs'), 'train': ('Night train', 'train', 'ft'), 'herringbone': ('Herringbone lounge', 'herringbone', 'fh')}
+ROOMS = {'jazz': ('Jazz club', 'r9'), 'speakeasy': ('Speakeasy back room', 'fs'), 'train': ('Night train', 'ft'), 'herringbone': ('Herringbone lounge', 'fh')}
 
 def board(key):
-    name, mod, rid = ROOMS[key]
-    html = fp.build(mod, name, rid) if mod else fp.jazz(os.path.join(fp.BASE, 'source', 'fd-jazz-r9.dc.html'), live=True)
-    a = html.index('<svg class="scene"'); a1 = html.index('>', a) + 1; b = html.index('url(#' + rid + 'vig)"/></svg>', a) + len('url(#' + rid + 'vig)"/>')
-    body = html[a1:b]
+    name, rid = ROOMS[key]; cam = Cam(**CAMP); m = gs.first()
+    top, svg = gs.scene_svg(cam, m, key, live=True)
+    a1 = svg.index('>', svg.index('<svg class="scene"')) + 1; b = svg.index('url(#' + rid + 'vig)"/></svg>') + len('url(#' + rid + 'vig)"/>')
+    body = svg[a1:b]
     ds = []
     body = re.sub(r'<defs>(.*?)</defs>', lambda m: ds.append(m[1]) or '', body, flags=re.S)          # all definitions in one place, for every layer
     if key == 'train':
@@ -60,8 +61,9 @@ def board(key):
     ids = re.findall(r'\bid="([^"]+)"', room); miss = set(re.findall(r'url\(#([^)]+)\)', room)) - set(ids)
     assert not miss, (key, miss)
     assert len(ids) == len(set(ids)), (key, 'double', {i for i in ids if ids.count(i) > 1})
-    html = html[:a] + '<div class="room desk r-' + key + ' lv-{{ lv }}">' + room + '</div>' + html[b + len('</svg>'):]
-    old = '\n</div>\n</x-dc>'; assert html.count(old) == 1
+    room = '<div class="room desk r-' + key + ' lv-{{ lv }}">' + room + '</div>'
+    html = gs.page(top, name, gs.TOP() + gs.side(m, gs.CHAT) + gs.room(cam, room, m))
+    old = '</div>\n</x-dc>'; assert html.count(old) == 1
     html = html.replace(old, '<div class="under"><span class="lb">Background motion</span>' + mo.SEG + '<div><div class="hp dyn">{{ help }}</div>' + mo.STILL + '</div></div>' + old)
     old = '  renderVals() {\n    return {};\n  }\n'; assert html.count(old) == 1
     return html.replace('</style>', mo.CSS + mo.SET_CSS + CSS + '</style>', 1).replace(old, mo.JS % (json.dumps(mo.HELP), '{}')).replace('"height":916', '"height":1010').replace('<div class="board">', '<div class="board" style="position:relative">', 1)

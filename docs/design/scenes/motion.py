@@ -3,7 +3,7 @@ The parts that move are marked with lay() in the scene code, so the still and th
 Usage: python3 motion.py [urls.json]  ->  out/mo-<room>.dc.html (a room on a phone, with buttons for the level)
 and, with the picture addresses of picker.py, out/mo-setting.dc.html (the setting, working, with all rooms)."""
 import json, os, re, sys
-import phone as ph, phone_rooms as pr
+import phone as ph, phone_rooms as pr, phone_game as pg, game_screen as gs
 from phone_rooms import *  # noqa
 from candle import candle, flame
 
@@ -140,7 +140,7 @@ def flames(svg):
     return re.sub(r'(<circle [^>]*fill="url\(#\w+candle\)")', r'\1 class="cglow"', svg)
 
 def jazz(rid='mj'):
-    """(everything in the room, the texts on top)"""
+    """everything in the room"""
     cam = camera()
     parts, d = pr.jazz_parts(cam, rid)
     out, body = [], ''
@@ -166,8 +166,9 @@ def jazz(rid='mj'):
     return assemble(cam, rid, out, body, defs_all(rid) + d, front, tip, lights)
 
 def assemble(cam, rid, out, body, d, front, tip=None, lights=(), lampfn=None, below=.92, drift=''):
-    """Table, players, lamps and you over a moving room: the same in all rooms. Returns (everything in the room, the texts on top).
+    """Table, players, lamps and you over a moving room: the same in all rooms. Returns everything in the room.
     below: where the glow sits under the shade (0 = the shade itself is lit from inside); drift: classes for the hanging lamps that already move in Calm."""
+    front += gs.zones(cam, rid, gs.first())                                    # the cards on the felt, as on the game screen
     out.append(layer(front)); body += front
     tx, ty = cam.pt(0, TY, 0); u = cam.scale(0, TY, 0)
     out.append(f'<div class="gl lampglow feltglow" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
@@ -190,7 +191,7 @@ def assemble(cam, rid, out, body, d, front, tip=None, lights=(), lampfn=None, be
     seen = set()                                                               # each definition once
     d = re.sub(r'<(linearGradient|radialGradient|filter|clipPath|pattern|mask) id="([^"]+)".*?</\1>', lambda m: '' if m[2] in seen else (seen.add(m[2]) or m[0]), d, flags=re.S)
     room = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>{d}</defs></svg>' + ''.join(out)
-    return room, '<div class="tx">' + texts(cam) + '</div>'
+    return room
 
 def moving(svg):
     """The parts marked with lay() on layers of their own, everything between them on still ones."""
@@ -246,10 +247,15 @@ def live(html, css, js):
     html = html.replace('</style>', CSS + css + '</style>', 1).replace('<div class="ph">', STILL + '<div class="ph">', 1)
     return html.replace(old, js)
 
+def game(cap, *rooms):
+    """The phone game screen (moment 1) in a moving room."""
+    m = gs.first(); pg.seats(m)
+    return pg.page(cap, pg.phone(camera(), m, pg.MINE, svg=''.join(r() if callable(r) else r for r in rooms)))
+
 def board(key):
     """One room on a phone, with the four levels under it."""
     name, fn = MOVING[key]
-    html = screen(name, *fn()).replace('<div class="room">', '<div class="room lv-{{ lv }}">', 1)
+    html = game(name, fn).replace('<div class="room">', '<div class="room lv-{{ lv }}">', 1)
     end = '</div></div>\n</x-dc>'; assert html.count(end) == 1
     html = html.replace(end, '</div><div class="under">' + SEG + '<div class="hp">{{ help }}</div></div></div>\n</x-dc>').replace('"height":960', '"height":1070')
     return live(html, SET_CSS, JS % (json.dumps(HELP), '{}'))
@@ -279,17 +285,16 @@ SET_CSS = '''
 
 def setting(urls):
     U = json.load(open(urls))
-    built = {k: fn() for k, (_, fn) in MOVING.items()}
-    rooms = ''.join(f'<div class="rm rm-{k}">{r}</div>' for k, (r, _) in built.items())
-    html = screen('In the “Your room” window', rooms, built['jazz'][1])
+    html = game('In the “Your room” window', *[lambda k=k, fn=fn: f'<div class="rm rm-{k}">{fn()}</div>' for k, (_, fn) in MOVING.items()])
     seg = SEG
     ths = '<sc-for list="{{ rooms }}" as="r" hint-placeholder-count="4"><button class="{{ r.on }}" aria-pressed="{{ r.pressed }}" onClick="{{ r.pick }}"><img src="{{ r.img }}" alt=""><span>{{ r.name }}</span></button></sc-for>'
-    sheet = (f'<div class="sheet"><div class="grab"></div><h2 class="hh" style="font-size:24px">Your room</h2><div class="ths">{ths}</div>'
+    sheet = (f'<div class="sheet"><h2 class="hh" style="font-size:24px;margin-top:14px">Your room</h2><div class="ths">{ths}</div>'
              f'<div class="lb" style="margin-top:4px">Background motion</div>{seg}<div class="hp dyn">{{{{ help }}}}</div><div class="hp rmo">Stands still because Reduce motion is on.</div></div>')
     win = (f'<div class="win"><div class="tabs"><h2 class="hh" style="font-size:26px;padding:0 14px 12px">Settings</h2><span class="cur">Display</span><span>Sound</span><span>Accessibility</span><span>Controls</span></div>'
            f'<div style="padding:26px 28px"><h3 class="hh" style="font-size:22px;color:#EFE3CC">Display</h3>'
-           f'<div class="st"><div class="lb">Table layout</div><div class="sg" style="grid-template-columns:1fr 1fr"><button class="cur">Round table</button><button>Compact</button></div></div>'
-           f'<div class="st" style="border:0"><div class="lb">Background motion</div>{seg}<div class="hp dyn">{{{{ help }}}}</div><div class="hp rmo">Stands still because Reduce motion is on.</div><div class="hp">Only on your screen, in every room. If “Reduce motion” is on (under Accessibility), the background always stands still.</div></div></div></div>')
+           f'<div class="st"><div class="lb">Background motion</div>{seg}<div class="hp dyn">{{{{ help }}}}</div><div class="hp rmo">Stands still because Reduce motion is on.</div><div class="hp">Only on your screen, in every room. If “Reduce motion” is on (under Accessibility), the background always stands still.</div></div>'
+           f'<div class="st" style="border:0"><div class="lb">Table</div><div class="sg" style="grid-template-columns:1fr 1fr"><button class="cur">Whole table</button><button>Compact</button></div></div>'
+           '</div></div>')
     a = '</div></div>\n</x-dc>'
     assert html.count(a) == 1
     html = html.replace(a, sheet + '</div></div><div style="flex:1;min-width:0;padding-top:40px"><div class="cap" style="position:static">In the settings window</div>' + win + '</div></div>\n</x-dc>')

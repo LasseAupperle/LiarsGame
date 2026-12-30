@@ -1,0 +1,167 @@
+"""The start screens, lobby, windows and results in the current style: new versions of the older boards ("FINAL" rows D and E, and the chosen windows of row H).
+Built from the parts of missing.py. Usage: python3 windows.py [names or first letters …]  ->  out/wi-<name>.dc.html; prints the size of every board"""
+import missing as mi
+from missing import *  # noqa
+
+S.clear(); DESK.clear()                                                          # this file has its own list of screens
+mi.CSS = mi.CSS.replace('.wn .big,', '.wn .big,.st0 .big,').replace('.wn .lin,', '.wn .lin,.st0 .lin,')                 # the start screen has no window around it
+mi.CSS += '''
+.pop2 .kk{display:block;margin-top:2px}
+.pop3 svg{width:22px;height:22px;flex:none}.it{white-space:nowrap}.err span,.op small,.fld .sm2{text-wrap:balance}
+.wn{z-index:7}.logo{width:190px!important;height:150px!important}.scr h1.nm,.wn h1.nm,.st0 h1.nm{font:italic 700 46px/1.1 'Playfair Display',serif;margin:10px 0 0;color:#EBCB8B}
+.spn{width:20px;height:20px;border-radius:50%;border:2.5px solid #5A4630;border-top-color:#EBCB8B;box-sizing:border-box;display:inline-block;vertical-align:-4px;margin-right:10px}
+.st0{position:absolute;inset:0;background:#140B0D;color:#EFE3CC}.st0 .fr3{position:absolute;inset:20px;border:1px solid rgba(201,161,90,.55);display:flex;align-items:center;justify-content:center;gap:110px}.st0 p{margin:0;font-size:16px;line-height:1.5}.st0 .lft{display:flex;flex-direction:column;align-items:center;text-align:center;width:430px}
+.box{width:420px;box-sizing:border-box;background:#1F1215;border:1px solid rgba(201,161,90,.6);outline:1px solid rgba(201,161,90,.25);outline-offset:6px;padding:26px 28px 16px;display:flex;flex-direction:column;gap:11px}
+.back{display:flex;align-items:center;gap:12px;border:1.5px solid #C9A15A;border-radius:8px;background:rgba(201,161,90,.13);padding:10px 10px 10px 14px;text-align:left;width:100%;box-sizing:border-box;flex:none}.back span{flex:1;font-size:15px;font-weight:700}.back small{display:block;font-size:13px;font-weight:400;color:#D9CBB0;margin-top:2px}
+.sm3{height:44px;border-radius:6px;font:700 13px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:0 18px;border:0;background:#C9A15A;color:#1E1406;flex:none}.sm3.l{background:none;color:#EFE3CC;border:1.5px solid rgba(201,161,90,.65)}
+.links{display:flex;justify-content:center;gap:4px}.links button{height:44px;border:0;background:none;color:#EBCB8B;font:600 14px 'DM Sans',sans-serif;padding:0 11px}
+.op{display:flex;align-items:center;gap:14px;border:1.5px solid rgba(201,161,90,.35);border-radius:8px;padding:0 14px;height:62px;background:none;color:#EFE3CC;text-align:left;width:100%;box-sizing:border-box;font:600 16px 'DM Sans',sans-serif}.op small{display:block;font-weight:400;font-size:13px;color:#C3B093;margin-top:1px;line-height:1.35}.op i{width:20px;height:20px;border-radius:50%;border:2px solid #8F7C62;box-sizing:border-box;flex:none}.op.on{border-color:#C9A15A;background:rgba(201,161,90,.13)}.op.on i{border:6px solid #EBCB8B}.ops{display:grid;gap:9px}
+.tb{display:flex;align-items:center;gap:12px;min-height:70px;border-bottom:1px solid rgba(201,161,90,.2);font-size:14px;flex:none}.tb .c{font:700 20px 'Playfair Display',serif;letter-spacing:.14em;color:#EBCB8B}.tb .g{flex:1;min-width:0;line-height:1.45}.tb small{font-size:13px;color:#C3B093;display:block}.tb.f .c{color:#A8977E}.tb.f{color:#B8A78D}.tb .sm3{width:84px;padding:0}.tb.d{display:grid;grid-template-columns:130px 1fr 90px 84px;min-height:62px;font-size:15px}.tb.hd0{min-height:34px}.tb.f .fu{width:84px;text-align:center;font-weight:600}
+.lb0{position:absolute;left:0;right:0;top:60px;bottom:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;background:#140B0D}.lb0 .mid0{position:relative}.lb0 .wn{z-index:1;width:900px;padding:24px 28px 26px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:stretch}.lb0 .wn>div{display:flex;flex-direction:column}.lb0 .rt{border-left:1px solid rgba(201,161,90,.25);padding-left:28px}.lb0 .fld{margin-bottom:12px}.lb0 .codr{display:flex;align-items:center;gap:8px;margin:12px 0 6px}.lb0 .codr .cod{font-size:27px;flex:1}.lb0 .codr .lin{width:auto;height:44px;font-size:13px;padding:0 14px}
+.lb0 .ct{border-top:0;border-left:1px solid rgba(201,161,90,.25);background:#1A0E11;height:740px}.lb0 .sg button{height:40px}.lb0 .rows{padding:0}.ro{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid rgba(201,161,90,.18);font-size:15px}.ro b{font-weight:600}.open{width:38px;height:38px;border:1.5px dashed rgba(201,161,90,.7);border-radius:19px 19px 5px 5px;box-sizing:border-box;flex:none}
+.pr small.bad{color:#FF9A8A}.pop3{position:absolute;z-index:8;width:270px;background:#1F1215;border:1px solid #C9A15A;border-radius:8px;padding:6px 12px;box-shadow:0 18px 40px rgba(0,0,0,.7);box-sizing:border-box}
+.tabw{padding:0;display:grid;grid-template-columns:200px minmax(0,1fr);height:600px;align-items:stretch}.tabw .tabs0{border-right:1px solid rgba(201,161,90,.3);padding:26px 14px;display:flex;flex-direction:column;gap:4px}.tabw .tabs0 h1{font-size:27px;padding:0 12px 14px}.tabw .tabs0 button{height:46px;border:0;border-left:3px solid transparent;border-radius:5px;background:none;color:#D9CBB0;font:600 16px 'DM Sans',sans-serif;text-align:left;padding:0 14px}.tabw .tabs0 .on{background:rgba(201,161,90,.18);color:#EBCB8B;border-left-color:#C9A15A}.tabw .pg{padding:20px 30px 20px;display:flex;flex-direction:column}.tabw .pgh{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}.tabw .pgh h2{color:#EFE3CC}
+.ky{display:grid;grid-template-columns:150px 1fr;align-items:center;min-height:52px;border-bottom:1px solid rgba(201,161,90,.18);font-size:15.500px}.ky span{display:flex;align-items:center;gap:7px}kbd{min-width:32px;height:32px;box-sizing:border-box;padding:0 9px;border:1px solid #C9A15A;border-bottom-width:3px;border-radius:6px;background:#140B0D;color:#EBCB8B;font:700 14px 'DM Sans',sans-serif;display:inline-flex;align-items:center;justify-content:center}
+.bal p{text-wrap:balance}.how h2{font-size:19px;margin-bottom:3px}.how p{font-size:15px;line-height:1.45}.how section{margin-bottom:15px}.sct{display:grid;grid-template-columns:1.500fr 1fr 1fr 1fr;font-size:14.500px;margin-top:5px;text-align:center}.sct>*{padding:7px 0;border-bottom:1px solid rgba(201,161,90,.18)}.sct>:nth-child(4n+1){text-align:left}.sct i{font-style:normal;font-size:13px;color:#C3B093}.sct .p{color:#A6E3A8;font-weight:700}.sct .n{color:#FFB0A6;font-weight:700}
+.wdr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.wdr button{border:1.5px solid rgba(201,161,90,.3);border-radius:8px;background:#1C1013;color:#EFE3CC;font:600 13px 'DM Sans',sans-serif;padding:7px 0 7px;display:flex;flex-direction:column;align-items:center;gap:3px}.wdr .on{border-color:#EBCB8B;background:rgba(201,161,90,.18);box-shadow:0 0 0 1px #EBCB8B}.sht .wdr svg,.wn .wdr svg{width:50px;height:50px}.cols{display:grid;grid-template-columns:repeat(8,36px);justify-content:space-between}.cols button{width:36px;height:44px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}.cols i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font:700 15px 'DM Sans',sans-serif;box-sizing:border-box}.cols .on i{box-shadow:0 0 0 3px #1F1215,0 0 0 5px #EBCB8B}.cols .tk{background:#1C1013!important;border:3px solid;color:#EFE3CC}
+.sht .bigf svg,.wn .bigf svg{display:block;width:96px;height:96px}.wn .bigf.x svg{width:210px;height:210px}
+.conf i{position:absolute;width:7px;height:14px;border-radius:1px}.fr2 .conf,.wn .conf{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lb0 .res>div{display:grid}.lb0 .res .ctr{display:flex;flex-direction:column;align-items:center}.lb0 .res>.aw>div{padding:12px 14px}
+'''
+HATN = [('fedora', 'Fedora'), ('bowler', 'Bowler'), ('top', 'Top hat'), ('cloche', 'Cloche'), ('cap', 'Flat cap'), ('boater', 'Boater'), ('beret', 'Beret'), ('flapper', 'Flapper')]
+COLN = [('#D4A93E', 'Gold', ''), ('#C8414B', 'Red', 'Sanne'), ('#2E9C93', 'Teal', 'Ada'), ('#4A78E0', 'Blue', 'Max'), ('#3F9A4E', 'Green', ''), ('#9A6AD6', 'Purple', ''), ('#D9773A', 'Orange', ''), ('#E8DFC8', 'Cream', '')]
+
+LOGO = ('<svg class="logo" viewBox="0 0 190 150" aria-hidden="true"><g transform="rotate(9 122 76)"><rect x="82" y="18" width="78" height="112" rx="9" fill="#F4EAD5"/><rect x="88" y="24" width="66" height="100" rx="5" fill="#5A1A25"/><g fill="none" stroke="#C9A15A" stroke-width="1.500"><path d="M121 38 L142 74 L121 110 L100 74Z"/><path d="M121 53 L133 74 L121 95 L109 74Z"/></g></g>'
+        '<g transform="rotate(-11 70 80)"><rect x="32" y="22" width="78" height="112" rx="9" fill="#F4EAD5"/><text x="42" y="48" font-family="Playfair Display,serif" font-weight="700" font-size="24" fill="#9E2A2B">Q</text><path d="M71 104 C58 93 51 85 51 76 C51 68 57 64 62 64 C67 64 70 67 71 71 C72 67 75 64 80 64 C85 64 91 68 91 76 C91 85 84 93 71 104Z" fill="#9E2A2B"/></g></svg>')
+SPIN = '<span class="spn"></span>'
+def lobbyd(host=True, seats='full'):
+    """The desktop lobby: players on the left, table settings (or what the host chose) on the right, chat beside it."""
+    more = lambda n: ib('dots', f'Options for {n}') if host else ''
+    look = ib('hat', 'Change your look')
+    rows = (prow('Lasse', '(you)' if host else '', '<span class="tag2">Host</span>' + (look if host else '')) + prow('Sanne', '' if host else '(you)', more('Sanne') or look)
+            + prow('Ada', 'bot', '<span class="tag2 lv">Normal</span>' + (ib('close', 'Remove Ada') if host else '')) + prow('Max', '', more('Max')))
+    if seats == 'open': rows = OPENROWS
+    left = (f'<div style="display:flex;justify-content:space-between;align-items:baseline"><h1 style="font-size:29px">The Lobby</h1><span class="mu" style="font-size:14px">{"3" if seats == "open" else "4"} of 4 seats</span></div>'
+            f'<div class="codr"><span class="cod" aria-label="Table code">K7Q2X</span>{btn("lin", "Copy", "copy")}{btn("lin", "Invite", "share")}</div>{rows}<div class="fill" style="min-height:16px"></div>{ROOMTILE}<div style="height:12px"></div>'
+            + (btn('big', 'Deal the cards') if host else f'<div style="height:52px;display:flex;align-items:center;justify-content:center;font-size:15px">{pg.dots("Waiting for Lasse to deal")}</div>'))
+    right = '<h2 style="margin-bottom:12px">Table settings</h2>' + (SETTINGS if host else ''.join(f'<div class="ro"><span class="mu">{a}</span><b>{b}</b></div>' for a, b in (('Game', 'Timed, 15 minutes'), ('Turn timer', '30 seconds'), ('Bots', 'Normal'), ('Who can join', 'Private'))) + '<p class="mu sm2" style="margin-top:14px">Only Lasse, the host, can change these.</p>')
+    talk = gs.msgs([('Max', 'hi all 👋'), ('Sanne', 'ready when you are')]) if host else gs.msgs([('Max', 'hi all 👋'), ('You', 'ready when you are')])
+    return (gs.TOP().replace(ph.ib('more', 'Menu'), '<button class="txt" style="width:auto">Leave the lobby</button>').replace('TABLE <b class="h" style="color:#EBCB8B;letter-spacing:.16em;font-size:16px">K7Q2X</b>', '')
+            + f'<div class="lb0"><div class="mid0"><div class="wn"><div>{left}</div><div class="rt">{right}</div></div></div><div class="ct">{gs.head()}<div class="ms">{talk}</div>{gs.box()}</div></div>')
+OPENROWS = (prow('Lasse', '(you)', '<span class="tag2">Host</span>' + ib('hat', 'Change your look')) + prow('Sanne', '', ib('dots', 'Options for Sanne')).replace('Sanne</span>', 'Sanne<small class="bad" style="display:block">Offline, seat held for 0:48</small></span>')
+            + prow('Ada', 'bot', '<span class="tag2 lv">Normal</span>' + ib('close', 'Remove Ada')) + '<div class="pr"><span class="open"></span><span class="g" style="font-weight:400;color:#D9CBB0">Free seat</span><button class="sm3 l">Add a bot</button></div>')
+def lobbyp_open():
+    s = lobby(); a = s.index('<div class="pr">'); b = s.index('<div class="fill">', a); return s[:a] + OPENROWS + s[b:]
+def win(x, w, st='', cls=''): return DM + f'<div class="wn {cls}" role="dialog" style="width:{w}px;{st}">{x}</div>'
+def title(t): return f'<div style="display:flex;align-items:center;justify-content:space-between;margin:-8px -10px 12px 0"><h1 style="font-size:28px">{t}</h1>{ib("close", "Close")}</div>'
+
+# ------------------------------------------------------------------ start
+CONN = lambda: f'{LOGO}<h1 class="nm">Liars Game</h1>{ORN}<p style="font-weight:600;font-size:17px">{SPIN}Taking you to the table…</p>'
+SLOW = '<p class="mu" style="font-size:14px;text-wrap:balance">When nobody has played for a while, starting up can take a minute.</p>'
+BACKIN = '<div class="back"><span>Your game is still on<small>Table K7Q2X · Round IV</small></span><button class="sm3">Rejoin</button></div>'
+STARTB = btn('big', 'New table') + btn('lin', 'Join with a code') + btn('lin', 'Browse open tables')
+LNK = '<div class="links"><button>How to play</button><button>Your record</button><button>Settings</button></div>'
+P('a1-connect', 'Connecting', lambda: framed(f'<div class="fill"></div>{CONN()}<div style="height:18px;flex:none"></div>{SLOW}<div style="flex:1.2"></div>'))
+D('a1-connect-desktop', 'Connecting', lambda: f'<div class="st0"><div class="fr3"><div class="lft">{CONN()}<div style="height:14px"></div>{SLOW}</div></div></div>')
+P('a2-menu', 'Start screen, with a game to go back to', lambda: framed(f'{BACKIN}<div class="fill"></div>{LOGO}<h1 class="nm">Liars Game</h1>{ORN}<p>A game of bluffing and deception</p><div class="fill"></div><div style="width:100%;display:flex;flex-direction:column;gap:10px">{STARTB}</div><div style="margin:8px -14px -14px">{LNK}</div>'))
+D('a2-menu-desktop', 'Start screen, with a game to go back to', lambda: f'<div class="st0"><div class="fr3"><div class="lft">{LOGO}<h1 class="nm" style="font-size:62px">Liars Game</h1>{ORN}<p style="font-size:18px">A game of bluffing and deception</p></div><div class="box">{BACKIN}{STARTB}{LNK}</div></div></div>')
+op = lambda t, d, on: f'<button class="op{" on" if on else ""}" role="radio" aria-checked="{"true" if on else "false"}"><i></i><span>{t}<small>{d}</small></span></button>'
+MODES = op('Standard', 'First to 20 points', 0) + op('Short', 'First to 10 points', 0) + op('Timed', 'Most points when time is up', 1)
+MINS = '<div class="stp" style="margin:0 0 16px"><span>Minutes</span><span><button aria-label="Less">−</button><b>15</b><button aria-label="More">+</button></span></div>'
+LOOKT = lambda n='You', t='Gold fedora': f'<button class="tl">{fig(n).replace("<svg ", "<svg style=width:46px;height:46px;margin:0 ")}<span class="g">{t}<small>From your last game</small></span><span style="color:#EBCB8B;font-size:14px;padding-right:6px">Change</span></button>'
+gs.LOOKS.setdefault('Lasse', gs.LOOKS['You'])
+LATER = '<p class="mu" style="margin:0 0 14px;font-size:14px;text-wrap:balance">You choose the turn timer, the bots and who can join in the lobby.</p>'
+P('a3-new', 'New table', lambda: scr(hd('New table') + f'<div class="bod">{fld("Your name", "<div class=inp2>Lasse</div>")}{fld("Your look", LOOKT())}{fld("Game", f"<div class=ops role=radiogroup>{MODES}</div>")}{MINS}<div class="fill"></div>{LATER}{btn("big", "Open the table")}</div>'))
+D('a3-new-desktop', 'New table', lambda: dwin(f'<h1 style="font-size:30px;margin-bottom:18px">New table</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">{fld("Your name", "<div class=inp2 style=height:62px>Lasse</div>")}{fld("Your look", LOOKT())}</div>{fld("Game", f"<div class=ops role=radiogroup style=grid-template-columns:repeat(3,1fr)>{MODES}</div>")}{MINS}{LATER}{two(btn("lin", "Back"), btn("big", "Open the table"))}', 760), extra='.op{height:74px}')
+JOIN = lambda: ('<div class="fld"><span class="kk">Table code</span><div class="inp2 code">K7Q2X</div></div><div class="fld"><span class="kk">Your name</span><div class="inp2 er">Sanne</div><span class="err">' + I['warn'] + '<span>Someone at this table is already called Sanne. Choose another name.</span></span></div>'
+        '<p class="mu" style="font-size:14px">Has the game started? Then you get cards from the next round.</p>')
+P('a4-join', 'Join with a code, name already taken', lambda: scr(hd('Join a table') + f'<div class="bod">{JOIN()}<div class="fill"></div>{btn("big", "Take a seat")}{btn("txt", "Browse open tables")}</div>'))
+D('a4-join-desktop', 'Join with a code, name already taken', lambda: dwin(f'<h1 style="font-size:30px;margin-bottom:20px">Join a table</h1>{JOIN()}<div style="height:20px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
+OPEN = [('M4T8P', 'Standard', 'waiting', 2, 1), ('B3RN4', 'Short', 'round II', 3, 0), ('Q9TTA', 'Timed, 15 min', 'waiting', 1, 1), ('ZZ8LM', 'Standard', 'round V', 4, 0)]
+def tables(desk=False):
+    o = ''
+    for c, g, st, n, w in OPEN:
+        act = '<span class="fu">Full</span>' if n == 4 else f'<button class="sm3{"" if w else " l"}" aria-label="Join {c}">Join</button>'
+        o += (f'<div class="tb d{" f" if n == 4 else ""}"><span class="c">{c}</span><span>{g}, {st}</span><span>{n} of 4</span>{act}</div>' if desk else f'<div class="tb{" f" if n == 4 else ""}"><span class="g"><span class="c">{c}</span><small>{g} · {n} of 4 players · {st}</small></span>{act}</div>')
+    return o
+NOLIKE = '<p class="mu" style="font-size:14px">No table you like? Start one and add bots, or invite friends.</p>'
+P('a5-browse', 'Open tables', lambda: scr(hd('Open tables', right=ib('reload', 'Look again')) + f'<div class="bod" style="padding-top:4px">{tables()}<div class="fill"></div><div style="text-align:center;margin-bottom:14px">{NOLIKE}</div>{btn("big", "Start a table")}<div style="height:10px;flex:none"></div>{btn("lin", "Join with a code")}</div>'))
+D('a5-browse-desktop', 'Open tables', lambda: dwin(f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h1 style="font-size:30px">Open tables</h1><button class="sm3 l" style="display:flex;align-items:center;gap:9px">{I["reload"].replace("<svg ", "<svg style=width:18px;height:18px ")}Look again</button></div><div class="tb d hd0"><small>Table code</small><small>Game</small><small>Players</small><span></span></div>{tables(True)}<div style="height:18px"></div>{NOLIKE}<div style="height:14px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', 720))
+
+# ------------------------------------------------------------------ lobby
+D('b1-lobby-desktop', 'Lobby, host', lambda: lobbyd())
+D('b2-guest-desktop', 'Lobby, guest', lambda: lobbyd(False))
+P('b3-seats', 'Lobby with a free seat and a player offline', lambda: scr(lobbyp_open().replace('4 of 4', '3 of 4')))
+D('b3-seats-desktop', 'Lobby with a free seat and a player offline', lambda: lobbyd(seats='open'))
+D('b4-player-desktop', 'Options for a player, host', lambda: lobbyd() + f'<div class="pop3" role="menu" aria-label="Max" style="left:264px;top:487px"><button class="it">{I["host"]}Make Max the host</button><button class="it r">{I["out"]}Remove from the table</button></div>')
+D('b5-remove-desktop', 'Remove a player', lambda: lobbyd() + DM + dialog('Remove Max?', '<p>Max leaves the table, and can come back in 10 minutes at the earliest.</p>' + two(btn('red2', 'Remove'), btn('big', 'Cancel')), 'left:420px;right:auto;width:440px', fig('Max')))
+def looks():
+    hats = ''.join(f'<button class="{"on" if k == "fedora" else ""}" aria-pressed="{"true" if k == "fedora" else "false"}">{gs.avatar(("#D4A93E", k))}{t}</button>' for k, t in HATN)
+    cols = ''.join(f'<button class="{"on" if k == 0 else ""}" aria-label="{n}{", taken by " + w if w else ""}"{" disabled" if w and w != "Ada" else ""}><i class="{"tk" if w else ""}" style="{"border-color" if w else "background"}:{c}">{w[:1]}</i></button>' for k, (c, n, w) in enumerate(COLN))
+    return f'{fld("Hat", f"<div class=wdr>{hats}</div>")}{fld("Colour", f"<div class=cols>{cols}</div><span class=sm2 style=color:#D9CBB0>A ring with a letter: that player has this colour. A bot (Ada) gives its colour up for you.</span>")}'
+P('b6-look', 'Your look', lambda: scr(lobby() + DM + sheet('Your look', f'<div style="display:flex;align-items:center;gap:16px;margin:-4px 0 12px"><span class="bigf">{fig("You")}</span><p><b style="font-size:17px">Gold fedora</b><br><span class="mu" style="font-size:14px">Everyone at the table sees it. Remembered for your next game.</span></p></div>{looks()}{two(btn("lin", "Surprise me"), btn("big", "Done"))}')))
+D('b6-look-desktop', 'Your look', lambda: lobbyd() + win(f'{title("Your look")}<div style="display:grid;grid-template-columns:240px 1fr;gap:34px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(118px 170px at 50% 42%,rgba(212,169,62,.17),transparent)"><span class="bigf x">{fig("You")}</span><h2 style="margin-top:12px">Lasse</h2><p>Gold fedora</p><p class="mu sm2" style="margin-top:10px">Everyone at the table sees it.<br>Remembered for your next game.</p></div><div>{looks()}{two(btn("lin", "Surprise me"), btn("big", "Done"))}</div></div>', 860))
+P('b7-short', 'Short messages', lambda: scr(lobby() + toasts('left:16px;right:16px', 66)))
+def toasts(st, y): return toast(f'{st};top:{y}px', 'tick', 'Table code copied', 'Paste it in a message to your friends.') + toast(f'{st};top:{y + 82}px', 'hat', 'Max joined the table', 'All 4 seats are taken now.')
+D('b7-short-desktop', 'Short messages', lambda: lobbyd() + toasts('left:310px;width:360px', 72))
+
+# ------------------------------------------------------------------ inviting
+D('c1-invite-desktop', 'Invite', lambda: lobbyd() + win(title('Invite to the table') + INVITE.replace('margin-bottom:12px', 'margin:-8px 0 14px'), 480, 'padding-bottom:22px'))
+def joind():
+    f = lambda n, l: f'<div>{fig(n)}{l}</div>'
+    return dwin(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:36px"><div><span class="kk">You\'re invited</span><h1 class="bigt" style="margin:4px 0 14px;font-size:36px">Lasse\'s table</h1><div class="pill"><span>Timed, 15 min</span><span>30 s turns</span><span>1 seat free</span></div><div class="fgs" style="margin:22px 0 14px;padding:20px 8px 16px">{f("Lasse", "Lasse")}{f("Sanne", "Sanne")}{f("Ada", "Ada, bot")}<div><u>you?</u>&nbsp;</div></div><p class="mu">Lasse, Sanne and Ada are waiting in the lobby.</p></div>'
+        f'<div>{fld("Your name", "<div class=inp2>Max</div>")}{fld("Your look", LOOKT("Max", "Blue bowler"))}<div style="height:24px"></div>{btn("big", "Take a seat")}{btn("txt", "Not now")}</div></div>', 860)
+D('c2-invited-desktop', 'Opening the invite link', joind)
+for n, k in enumerate(LINKS): D(f'c{n + 3}-{k}-desktop', LINKS[k][1], lambda k=k: dmsg(message(thin(I[LINKS[k][0]]), *LINKS[k][1:])))
+
+# ------------------------------------------------------------------ windows in the game
+G0 = lambda: dgame(gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE))
+def tabs(k, x):
+    n = ('Display', 'Sound', 'Accessibility', 'Controls')
+    return G0() + win('<div class="tabs0"><h1>Settings</h1>' + ''.join(f'<button class="{"on" if i == k else ""}" aria-pressed="{"true" if i == k else "false"}">{t}</button>' for i, t in enumerate(n))
+                      + f'</div><div class="pg"><div class="pgh"><h2 style="font-size:24px">{n[k]}</h2>{ib("close", "Close")}</div>{x}<div class="fill"></div><p class="mu sm2">Remembered on this device.</p></div>', 860, '', 'tabw')
+KEYS = [(('1', 'to', '5'), 'Choose a card, or put it back'), (('Enter',), 'Play the chosen cards'), (('L',), 'Call Liar'), (('H',), 'Hide or show your cards'), (('S',), 'Sound on or off'), (('C',), 'Copy the table code'), (('?',), 'Open this list')]
+D('d1-display-desktop', 'Settings: display', lambda: tabs(0, DISPLAY.replace('Tap to change', 'Click to change')))
+D('d2-sound-desktop', 'Settings: sound', lambda: tabs(1, SOUND.replace('first tap', 'first click')))
+D('d3-access-desktop', 'Settings: accessibility', lambda: tabs(2, ACCESS.replace('As on phone', 'As on this device')), extra='.tabw .pg{padding-top:14px;padding-bottom:14px}')
+D('d4-keys-desktop', 'Settings: controls', lambda: tabs(3, '<p class="mu" style="font-size:14px;margin-bottom:6px">Everything also works with the keyboard.</p>' + ''.join(f'<div class="ky"><span>{"".join(x if x == "to" else f"<kbd>{x}</kbd>" for x in k)}</span>{t}</div>' for k, t in KEYS)))
+D('e1-menu-desktop', 'Menu in the game, host', lambda: dgame(M('9'), f'<div class="pop2" role="menu" aria-label="Menu" style="width:350px;padding:14px 16px 8px">{table_menu()}</div>').replace('aria-label="Menu">', 'aria-label="Menu" style="background:rgba(201,161,90,.2);border-radius:8px">', 1))
+D('e2-offline-desktop', 'A player is offline, host', lambda: dgame(M('9'), DM + dialog('Max is offline', '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays')), 'left:570px;right:auto;width:440px;top:400px', fig('Max'))))
+D('e3-ask-desktop', 'Asking before a Liar call', lambda: G0() + DM + dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>.<br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + two(btn('lin', 'Not yet'), btn('red2', 'Call Liar')), 'left:570px;right:auto;width:440px;top:400px', fig('Sanne')))
+cell = lambda *a: ''.join(f'<span class="{"p" if x[0] == "+" else "n" if x[0] == "−" else ""}">{x}</span>' for x in a)
+SCORES = '<div class="sct"><i>The cards were</i><i>Caller</i><i>Accused</i><i>Others</i>' + cell('a bluff', '+1 and pot', '−1', '+1') + cell('honest', '−1', '+1', '+1') + '</div>'
+RULES = [('The deck', '<p>20 cards: 6 Aces, 6 Kings, 6 Queens and 2 Jokers. A Joker always counts as the table card.</p>'), ('Each round', '<p>One table card is chosen: Ace, King or Queen. Everyone gets 5 cards.</p>'),
+         ('Your turn', '<p>Play 1 to 3 cards face down. You always claim that they are the table card, true or not. Or call Liar on the player before you.</p>'), ('Calling Liar', SCORES),
+         ('The bonus pot', '<p>The pot grows by 1 after a round without a call, and everyone gets 1 point. After any call it shrinks by 1.</p>'), ('Winning', '<p>The first to 20 points wins, or 10 in a short game. In a timed game, the most points win. After a tie, the leaders play on.</p>')]
+rule = lambda a: ''.join(f'<section><h2>{t}</h2>{x}</section>' for t, x in a)
+P('e4-rules', 'How to play', lambda: scr(hd('How to play', 'close', ll='Close') + f'<div class="bod how" style="padding-bottom:0">{rule(RULES)}</div>'))
+D('e4-rules-desktop', 'How to play', lambda: G0() + win(f'{title("How to play")}<div class="how" style="display:grid;grid-template-columns:1fr 1.150fr;gap:0 40px"><div>{rule(RULES[:3])}</div><div>{rule(RULES[3:])}</div></div>', 860, 'padding-bottom:16px'))
+CONF_LEAVE = '<p>You give up your seat and your points. The others play on.</p>' + two(btn('red2', 'Leave'), btn('big', 'Stay'))
+P('e5-leave', 'Leave the table?', lambda: pgame(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + dialog('Leave the table?', CONF_LEAVE, 'top:60%')))
+D('e5-leave-desktop', 'Leave the table?', lambda: G0() + DM + dialog('Leave the table?', CONF_LEAVE, 'left:570px;right:auto;width:440px;top:400px'))
+
+# ------------------------------------------------------------------ results
+WON = [('I', 'Lasse', 20), ('II', 'Ada', 15), ('III', 'Sanne', 13), ('IV', 'Max', 11)]                # possible under the rules: 15 rounds, 6 calls, 3 right
+WNIGHT = [('liar', 'Liar of the Night', 'Sanne', 'most bluffs nobody called'), ('eagle', 'Eagle Eye', 'Lasse', '2 of 2 calls right'), ('trig', 'Trigger Happy', 'Max', '3 Liar calls'), ('choir', 'Choirboy', 'Ada', 'most honest plays')]
+CROWN2 = ph.CROWN.replace('class="crown"', 'style="width:46px;height:35px"')
+award = lambda a: '<div class="aw">' + ''.join(f'<div><span class="md">{MED[k]}</span><span><b>{t}</b><small><i>{w}</i><br>{d}</small></span></div>' for k, t, w, d in a) + '</div>'
+def conf(pts): return '<div class="conf" aria-hidden="true">' + ''.join(f'<i style="left:{x}%;top:{y}%;background:{c};transform:rotate({r}deg)"></i>' for x, y, c, r in pts) + '</div>'
+PIECES = [(9, 5, '#EBCB8B', 24), (20, 11, '#C8414B', -30), (31, 3.500, '#F4EAD5', 60), (68, 4, '#C9A15A', -18), (80, 10, '#EBCB8B', 48), (90, 4.500, '#C8414B', 12), (13, 17, '#F4EAD5', -52), (87, 17, '#C9A15A', 70)]
+P('f1-won', 'Result: you won', lambda: framed(conf(PIECES) + CROWN2 + f'<span class="kk" style="margin:8px 0 0">Tonight\'s winner</span><h1 style="font-size:40px;line-height:1.1">Lasse</h1><p style="margin:4px 0 8px"><b>20 points</b> · you won!</p>{ranks(WON)}<h2 style="margin:18px 0 10px">Awards of the night</h2>{award(WNIGHT)}<div class="fill"></div>{btn("big", "Rematch")}<div class="two" style="margin:6px 0 -14px">{btn("txt", "Game stats")}{btn("txt", "Leave")}</div>'), extra='.fr2{padding-left:15px;padding-right:15px}')
+def resultd(name, line, ranking, awards, talk, c=''):
+    left = f'<div class="ctr" style="justify-content:center;position:relative">{CROWN2}<span class="kk" style="margin:12px 0 0">Tonight\'s winner</span><h1 style="font-size:54px;line-height:1.15">{name}</h1>{ORN}<p style="font-size:17px">{line}</p></div>'
+    x = (f'<div style="display:grid;grid-template-columns:270px minmax(0,1fr);gap:30px">{left}<div>{ranks(ranking)}</div></div><h2 style="margin:22px 0 12px;text-align:center">Awards of the night</h2>{award(awards)}'
+         f'<div style="display:grid;grid-template-columns:1.500fr 1fr 1fr;gap:10px;margin-top:22px">{btn("big", "Rematch")}{btn("lin", "Game stats")}{btn("lin", "Leave")}</div>')
+    return gs.TOP().replace(ph.ib('more', 'Menu'), '') + f'<div class="lb0"><div class="mid0">{c}<div class="wn res" style="display:block;width:800px;padding:26px 30px">{x}</div></div><div class="ct">{gs.head()}<div class="ms">{gs.msgs(talk)}</div>{gs.box()}</div></div>'
+D('f1-won-desktop', 'Result: you won', lambda: resultd('Lasse', '<b>20 points</b> · you won!', WON, WNIGHT, [('Sanne', 'gg!'), ('Max', 'rematch?')], conf([(3, 9, '#EBCB8B', 24), (9, 5, '#C8414B', -30), (20, 6.500, '#F4EAD5', 60), (34, 4, '#C9A15A', 20), (50, 7, '#C8414B', -44), (66, 4, '#EBCB8B', -18), (80, 7, '#F4EAD5', 48), (91, 4, '#C9A15A', 12), (96, 11, '#C8414B', 40), (2.500, 27, '#C9A15A', -52), (96.500, 31, '#EBCB8B', 70), (3.500, 46, '#F4EAD5', 15), (95.500, 52, '#C9A15A', -35)])))
+RES2 = lambda: resultd('Max', '<b>18 points</b> · you came second', FINAL, NIGHT, [('Sanne', '??? nobody caught me 😎'), ('Max', 'rematch?')])
+D('f2-result-desktop', 'Result: someone else won', RES2)
+STATD = lambda: ('<p class="mu" style="margin:-8px 0 10px">Timed, 15 min · 14 rounds · 7 Liar calls</p>' + stat('', 'Cards played', 'Caught bluffing', 'Calls right', cls='h2_') + ''.join(stat(fig(n) + n + (' <small class="mu" style="font-weight:400">(you)</small>' if n == 'Lasse' else ''), a, b, c, cls='u' if n == 'Lasse' else '') for n, a, b, c in STATS)
+    + f'<div class="bal" style="display:grid;grid-template-columns:1fr 1.250fr;gap:14px;margin-top:22px"><div style="border:1px solid rgba(201,161,90,.4);border-radius:8px;padding:14px 16px"><span class="kk">Biggest pot</span><p style="margin-top:4px"><b>Lasse</b> won 5 extra points with one call.</p></div><div style="border:1px solid rgba(201,161,90,.4);border-radius:8px;padding:14px 16px"><span class="kk" style="display:flex;align-items:center;gap:8px"><span style="flex:1">Your bluffs</span><span style="display:flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none;font-weight:500">{I["lock"].replace("<svg ", "<svg style=width:15px;height:15px ")}only you see this</span></span><p style="margin-top:4px">You bluffed <b>8 times</b>, and <b>6</b> got away.</p></div></div><p class="mu sm2" style="margin-top:16px">Nobody sees how often someone else bluffed.</p>')
+D('f3-stats-desktop', 'Game stats', lambda: RES2() + win(title('Game stats') + STATD(), 760))
+D('f4-record-desktop', 'Your record', lambda: dwin(f'{rechead("On this device since 14 November", ib("close", "Close"))}{record(w=4)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', 900))
+AWAY = message(CARDS3, 'The game has ended', '<p style="margin-bottom:16px">The game at table <b>K7Q2X</b> finished while you were away. Max won.</p>' + ranks(), btn('big', 'Back to the menu'))
+P('f5-away', 'The game ended while you were away', lambda: pmsg(AWAY))
+D('f5-away-desktop', 'The game ended while you were away', lambda: dmsg(AWAY))
+
+if __name__ == '__main__': mi.main('wi')

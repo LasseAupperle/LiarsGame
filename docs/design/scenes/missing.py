@@ -18,7 +18,7 @@ I = dict(back=ic('<path d="M14.5 5l-7 7 7 7"/>'), close=ic('<path d="M6 6l12 12M
     host=ic('<circle cx="8" cy="8" r="4.2"/><path d="M11 11l9 9M16.5 16.5l2.6-2.6"/>'), out=ic('<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>'), stop=ic('<rect x="6" y="6" width="12" height="12" rx="1.5"/>'),
     bot=ic('<rect x="4.5" y="8" width="15" height="11" rx="3"/><path d="M12 8V4.5M9.2 13h.01M14.8 13h.01M9.5 16h5"/>'), warn=ic('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.4h.01"/>'), lock=ic('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     door=ic('<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18M14.5 12h.01"/>'), chairs=ic('<path d="M7 3v9h10V3M7 12l-1.5 9M17 12l1.5 9M6.4 16h11.2"/>'), play=ic('<rect x="4" y="5" width="9" height="13" rx="1.5" transform="rotate(-8 8 12)"/><path d="M13 6l5.5 1.2a1.5 1.5 0 0 1 1.1 1.8l-2.2 9.4a1.5 1.5 0 0 1-1.8 1.1L12 18.600"/>'),
-    clock=ic('<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/>'), reload=ic('<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/>'), tick=ic('<path d="M5 12.500l5 5L19.500 7"/>', w=2.4))
+    hat=ic('<path d="M2.500 16.500c3 1.800 16 1.800 19 0M6 15.800L7.800 7c2-1.300 3-.2 4.200.2 1.200-.4 2.200-1.500 4.200-.2l1.800 8.800M6.700 12.800c3 1 7.600 1 10.600 0"/>'), clock=ic('<circle cx="12" cy="13" r="8"/><path d="M12 8.500V13l3 2M9.500 2.500h5"/>'), reload=ic('<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/>'), tick=ic('<path d="M5 12.500l5 5L19.500 7"/>', w=2.4))
 MED = dict(liar=ic('<path d="M2 9c0-1.5 1.5-2.5 4-2.5 2.2 0 3.6 1 6 1s3.8-1 6-1c2.5 0 4 1 4 2.5 0 4-2.4 7-5 7-2 0-3-1.6-5-1.6S9 16 7 16c-2.6 0-5-3-5-7zm4.500 1.200c-1 0-1.800.5-1.800 1s.8 1.100 1.800 1.100 1.800-.6 1.800-1.100-.8-1-1.800-1zm11 0c-1 0-1.800.5-1.800 1s.8 1.100 1.800 1.100 1.800-.6 1.800-1.100-.8-1-1.800-1z"/>', 'currentColor'),
     eagle=ic('<path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12z"/><circle cx="12" cy="12" r="3.200" fill="currentColor"/>', w=2.2), trig=ic('<path d="M13.500 2L4 14h6.500L9 22l10-13h-6.800z"/>', 'currentColor'),
     choir=ic('<ellipse cx="12" cy="6" rx="7" ry="2.600"/><circle cx="12" cy="15" r="5" fill="currentColor" stroke="none"/>', w=2.2), pot=ic('<ellipse cx="12" cy="7" rx="7" ry="2.600" fill="currentColor"/><path d="M5 7v4c0 1.400 3.100 2.600 7 2.600s7-1.200 7-2.600V7M5 11v4c0 1.400 3.100 2.600 7 2.600s7-1.200 7-2.600v-4"/>'),
@@ -96,7 +96,8 @@ SETTILE = lambda guest=False: f'<{"div" if guest else "button"} class="tl">{I["g
 def prow(n, note='', end=''): return f'<div class="pr">{fig(n)}<span class="g">{n}{f" <small>{note}</small>" if note else ""}</span>{end}</div>'
 def lobby(host=True):
     more = lambda n: ib('dots', f'Options for {n}') if host else ''
-    rows = (prow('Lasse', '(you)' if host else '', '<span class="tag2">Host</span>') + prow('Sanne', '' if host else '(you)', more('Sanne'))
+    look = ib('hat', 'Change your look')
+    rows = (prow('Lasse', '(you)' if host else '', '<span class="tag2">Host</span>' + (look if host else '')) + prow('Sanne', '' if host else '(you)', more('Sanne') or look)
             + prow('Ada', 'bot', '<span class="tag2 lv">Normal</span>' + (ib('close', 'Remove Ada') if host else '')) + prow('Max', '', more('Max')))
     end = btn('big', 'Deal the cards') if host else f'<div class="tell" style="height:52px;flex:none"><span>{pg.dots("Waiting for Lasse to deal")}</span></div>'
     return (hd('The Lobby', right=ib('chat', 'Chat'), ll='Leave the lobby') + f'<div class="bod" style="padding:12px 16px 18px"><div class="codep"><span class="kk">Table code</span><span class="cod">K7Q2X</span>{two(btn("lin", "Copy", "copy"), btn("lin", "Invite", "share"))}</div>'
@@ -314,7 +315,9 @@ def wide():
     return '<div class="zm">' + gs.TOP() + gs.side(m, gs.CHAT) + f'<div class="stage_" style="left:300px;width:1122px;height:740px">{fit(a, 1122, 740, 1, 71, 0)}{b}</div></div>'
 D('j6-large', 'Large screen, 1920 × 1080', wide, w=1920, h=1080, extra='.zm{position:absolute;left:0;top:0;width:1422px;height:800px;zoom:1.35}.act.l{left:137px}.act.r{right:137px}')
 
-if __name__ == '__main__':
+def main(pre):
+    """Draw the screens in S (all, or those named on the command line) into out/<pre>-<name>.dc.html."""
+    global CD, CP
     want = [k for k in S if len(sys.argv) == 1 or any(k.startswith(a) for a in sys.argv[1:])]
     child = os.fork(); desk = child == 0                                         # camera and table differ: the desktop screens get a process of their own
     if desk: CD = Cam(**CAMP)
@@ -322,6 +325,8 @@ if __name__ == '__main__':
     for k in want:
         if (k in DESK) != desk: continue
         h, w, hh = S[k](); miss = set(re.findall(r'url\(#([^)]+)\)', h)) - set(re.findall(r'\bid="([^"]+)"', h)); assert not miss, (k, miss)
-        open(os.path.join(ph.BASE, 'out', f'ms-{k}.dc.html'), 'w').write(h); print(f'ms-{k} {w} {hh}', flush=True)
+        open(os.path.join(ph.BASE, 'out', f'{pre}-{k}.dc.html'), 'w').write(h); print(f'{pre}-{k} {w} {hh}', flush=True)
     if desk: os._exit(0)
     sys.exit(os.waitstatus_to_exitcode(os.wait()[1]))
+
+if __name__ == '__main__': main('ms')

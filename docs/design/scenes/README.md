@@ -16,12 +16,14 @@ sheets with `.claude/skills/visual-design-rounds/scripts/contact_sheet.js`.
 The jazz club (board 9d) was made before this folder existed; its final look is the reference.
 
 ## Room picker options
-`picker_shots.js` renders the clean room pictures and full game screens, `picker.py urls.json` builds the
+`rooms_now.py` draws the four rooms with the current game screen (`out/final-<room>`, `out/ph-<room>`, and `out/pic-<room>` for the small pictures);
+`picker_shots.js <port> <out dir>` takes the pictures of the rooms, the game screens and the phone screens from them. `picker.py urls.json` builds the
 clickable boards A–D (`out/pick-*.dc.html`). `urls.json` maps `room-<look>` / `game-<look>` to picture addresses.
 
 Chosen: **B**. `picker_final.py urls.json` builds the final screens (`out/room-*.dc.html`): "Your room" in the lobby,
 the window with four cards, and switching from the in-game menu. The room is a per-player, on-device
-setting; it is never sent to the server.
+setting; it is never sent to the server. The lobby and the menu in these boards come from `windows.py` and `missing.py`; the class names of the
+picker itself get a `k` in front, and each page style works only inside its own frame (`within`).
 
 ## Phone rooms
 
@@ -30,7 +32,7 @@ prop positions; the props themselves come from the desktop scenes. It builds thr
 (`out/ph-opt-{a,b,c}.dc.html`): long table, whole table in view, from above.
 
 Chosen: **B**, whole table in view. `phone_rooms.py` builds the four rooms (`out/ph-<room>.dc.html`) with one shared camera,
-table and seats; it stops when a colour or filter has no definition. `phone_shots.js` makes the pictures
+table and seats; it stops when a colour or filter has no definition. `picker_shots.js` also makes the pictures
 (`phone-<room>.jpg`) that the room picker shows on phones.
 
 ## Background motion
@@ -45,7 +47,7 @@ the still pages drop the marks (`unlay`), `motion.py` puts every marked part on 
 the classes. Joints are made with `turn`, `playing` and `head_on` in `lib/scene.py`. Loops that belong to music share whole beats (`--beat`).
 The landscape of the train consists of strips drawn twice, which shift by half their width.
 
-`python3 desktop_motion.py` does the same for the desktop rooms: `out/md-<room>.dc.html`. It takes the scenes of `final_page.py` with their marks,
+`python3 desktop_motion.py` does the same for the desktop rooms: `out/md-<room>.dc.html`. Both motion scripts take the first moment of the current game screen (`scene_svg(..., live=True)`) with the marks,
 so with the level Off they equal the approved stills. Marks with a special meaning there: `lamp l0/l1` (lamp, light and swing together), `candles`,
 `smoke`, `felt` (places for smoke and table glow, empty in the stills) and `html` (page code around a group of layers). Its own css (class `.desk`)
 only sets sizes and speeds. In the jazz club each musician's shadow is one layer that moves as a whole, so its blur is drawn once.
@@ -67,3 +69,6 @@ Both scripts take a room as first argument (`speakeasy`, `train` or `herringbone
 
 `python3 missing.py` draws the 55 screens that were still missing (host tools, invite, settings, awards, stats, record, turn timer, events, confirmations, high contrast, larger text, long names,
 other screen sizes) into `out/ms-<name>.dc.html`; give name beginnings to draw a part, such as `missing.py a c2`. The table screens reuse `game_screen.py` and `phone_game.py`; the rest is written in this file.
+
+`python3 windows.py` draws the other 44 screens in the current style into `out/wi-<name>.dc.html`: start, lobby, inviting, desktop settings, windows during the game and results.
+They replace the rows D and E and the chosen windows of row H on the canvas page Exploration. It takes its parts from `missing.py` and has its own list of screens.

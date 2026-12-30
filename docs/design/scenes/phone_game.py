@@ -12,11 +12,14 @@ MODE = 'b'
 LOOK_ = 'jazz'                                                                   # the room everything is drawn in
 at = ph.at
 
+def seats(m):
+    """Who sits where with which cards, and where their played cards lie."""
+    gs.seat_players(m); sc.LIFT.update(left=17, far=12, right=17); gs.ZONE.update(ZONES['b']); gs.CARD[:] = [.23, .33, .45, .29]
+
 def room_svg(cam, rid, m, mode):
-    gs.seat_players(m); sc.LIFT.update(left=17, far=12, right=17)
+    seats(m)
     room, d, *rest = pr.ROOMS[LOOK_][1](cam, rid); lampfn = rest[0] if rest else None
     front = rest[1] if len(rest) > 1 else ph.players_table(cam, rid, pr.LAMPS, chairs=True, lampfn=ph.NO_LAMPS, props=pr.PROPS)
-    gs.ZONE.update(ZONES['b']); gs.CARD[:] = [.23, .33, .45, .29]
     rv = m.reveal
     if mode != 'b': m.reveal = m.reveal or True                                  # the last play lies in the middle instead
     z = '' if mode == 'a' else gs.zones(cam, rid, m); m.reveal = rv
@@ -95,9 +98,10 @@ def bar_turn(sec, call=True, play='Choose cards', on=False, right='', off=False)
 def chosen(t): return f'<span class="ch_">{t}</span>{gs.EYE}'
 def bar_says(head, body, extra=''): return f'<div class="tell"><b>{head}</b><span>{body}</span>{extra}</div>'
 
-def phone(cam, m, bar, mode=MODE, over='', on=''):
+def phone(cam, m, bar, mode=MODE, over='', on='', svg=None):
+    """svg: a room that is drawn already (the moving ones)."""
     rid = 'pg'
-    svg = room_svg(cam, rid, m, mode); o = ''
+    svg = svg or room_svg(cam, rid, m, mode); o = ''
     if m.turn and m.turn != 'You': o += f'<div class="lit" style="left:{SEATX[m.seat[m.turn]]}px;top:{215 if m.seat[m.turn] != "far" else 180}px"></div>'
     o += ''.join(plate(m, p[0]) for p in [*m.order, *m.out])
     o += tablecard(m, 432 if mode == 'b' else 378) + claim(m, mode) + spot(m) + reveal(m) + (CALLED if m.called else '') + bubble(m)

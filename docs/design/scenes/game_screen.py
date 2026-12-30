@@ -65,13 +65,14 @@ def soft(s, rid):
     s, n = re.subn(rf'fill="url\(#{rid}cone\)" opacity="(0?\.5)"', rf'fill="url(#{rid}cone)" opacity="\1" filter="url(#{rid}softcone)"', s); assert n == 2, n
     return s.replace('<defs>', '<defs>' + f, 1)
 
-def scene_svg(cam, m, look='jazz'):
-    seat_players(m)
+def scene_svg(cam, m, look='jazz', live=False):
+    """(page head, drawing). live: for the moving rooms, with the marks of lay() and the musicians' shadows on layers of their own."""
+    seat_players(m); un = (lambda q: q) if live else unlay
     if look != 'jazz':
-        rid = 'f' + look[0]; s = unlay(importlib.import_module(look).scene(cam, rid)); x, y = cam.pt(0, TY, 0)
+        rid = 'f' + look[0]; s = un(importlib.import_module(look).scene(cam, rid)); x, y = cam.pt(0, TY, 0)
         glow = f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="330" ry="150" fill="url(#{rid}tablelamp)"/>'; assert s.count(glow) == 1
         return HEAD_FILE[:HEAD_FILE.index('<body>')], soft(s.replace(glow, zones(cam, rid, m) + glow), rid)
-    html = unlay(fp.jazz(os.path.join(fp.BASE, 'source', 'fd-jazz-r9.dc.html')))
+    html = un(fp.jazz(os.path.join(fp.BASE, 'source', 'fd-jazz-r9.dc.html'), live=live))
     a = html.index('<svg class="scene"'); s = html[a:html.index('url(#r9vig)"/></svg>', a) + len('url(#r9vig)"/></svg>')]
     glow = f'<ellipse cx="{cam.pt(0, TY, 0)[0]:.0f}" cy="{cam.pt(0, TY, 0)[1]:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'; assert s.count(glow) == 1
     return html[:html.index('<body>')], soft(s.replace(glow, zones(cam, 'r9', m) + glow), 'r9')
