@@ -247,7 +247,7 @@ def floor_lamp(cam, rid):
     tx, ty = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     s = blob(cam, rid, x, z, .3, .5)
-    s += lay('wallglow g1', f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.3:.1f}" fill="url(#{rid}warmwall)"/>'
+    s += lay('wallglow g2', f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.3:.1f}" fill="url(#{rid}warmwall)"/>'
              f'<circle cx="{tx:.1f}" cy="{ty - sc*.08:.1f}" r="{sc*.45:.1f}" fill="url(#{rid}glow)"/>', (tx - sc*1.3, ty - sc*1.3, tx + sc*1.3, ty + sc*1.3))
     pool = circle_floor(cam, x, z, .85, y=.003)
     xs = [p[0] for p in pool]; ys = [p[1] for p in pool]

@@ -121,6 +121,9 @@ def door(cam, rid):
     # peephole slot, open, warm light behind, two bars
     slot = wall_quad(cam, x0 + .27, x1 - .27, z - .005, 1.45, 1.58)
     s += poly(slot, f'url(#{rid}slot)')
+    # its glow lies on the door; whoever passes and the bars stand dark in front of it
+    sx, sy = cam.pt((x0 + x1) / 2, 1.5, z)
+    s += f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="{cam.scale(sx, 1.5, z) * .5:.1f}" ry="{cam.scale(sx, 1.5, z) * .22:.1f}" fill="url(#{rid}glow)" opacity=".7"/>'
     # someone walks past on the other side now and then: a head and shoulders, waiting out of sight beside the slot
     ax, ay = min(p[0] for p in slot), min(p[1] for p in slot); bx, by = max(p[0] for p in slot), max(p[1] for p in slot); sh = by - ay
     hx = ax - sh * .95
@@ -129,8 +132,6 @@ def door(cam, rid):
         xx = x0 + .27 + i * (x1 - x0 - .54) / 3
         s += poly(wall_quad(cam, xx - .006, xx + .006, z - .006, 1.45, 1.58), '#1A1210')
     s += poly(wall_quad(cam, x0 + .24, x1 - .24, z - .007, 1.42, 1.45), '#2A1E16')
-    sx, sy = cam.pt((x0 + x1) / 2, 1.5, z)
-    s += f'<ellipse cx="{sx:.1f}" cy="{sy:.1f}" rx="{cam.scale(sx, 1.5, z) * .5:.1f}" ry="{cam.scale(sx, 1.5, z) * .22:.1f}" fill="url(#{rid}glow)" opacity=".7"/>'
     hx, hy = cam.pt(x1 - .14, 1.0, z - .01)                                   # ring handle
     s += f'<circle cx="{hx:.1f}" cy="{hy:.1f}" r="5" fill="none" stroke="#6A5A40" stroke-width="2"/>'
     # stencil over the door

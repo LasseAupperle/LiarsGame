@@ -9,18 +9,18 @@ from candle import candle, flame
 
 CSS = '''
 .room{--k:1;--beat:1.15s;--slow:1.7}.lv-lively{--k:2;--beat:.66s;--slow:1.1}
-.lv-off *,.lv-light .band,.lv-light .band *:not(.lampglow),.lv-light .roll{animation:none!important}
+.lv-off *,.lv-light .band,.lv-light .band *:not(.lampglow),.lv-light .roll,.lv-light .passer{animation:none!important}
 .room:not(.lv-lively) .swing:not(.drift){animation:none;will-change:auto}.lv-off *,.lv-light .band{will-change:auto!important}.room:not(.lv-lively) .trail{display:none}
 .ly{position:absolute;display:block;overflow:visible;pointer-events:none}
 .full{overflow:hidden}.mv{will-change:transform}.gl{position:absolute;border-radius:50%;pointer-events:none;will-change:opacity}
 .flame{animation:flame 1.9s ease-in-out infinite}.flame.f1{animation-duration:2.3s;animation-delay:-.7s}.flame.f2{animation-duration:1.6s;animation-delay:-1.1s}
 @keyframes flame{0%,100%{transform:scale(1,1) skewX(0)}18%{transform:scale(.93,1.1) skewX(-5deg)}33%{transform:scale(1.05,.92) skewX(3deg)}52%{transform:scale(.96,1.14) skewX(6deg)}70%{transform:scale(1.04,.95) skewX(-3deg)}86%{transform:scale(.97,1.07) skewX(-6deg)}}
-.cglow{animation:cglow 2.7s ease-in-out infinite}
+.cglow{animation:cglow calc(2.7s*var(--slow)) ease-in-out infinite}
 @keyframes cglow{0%,100%{opacity:.8}21%{opacity:1}38%{opacity:.7}57%{opacity:.96}76%{opacity:.76}90%{opacity:.92}}
 .spots{animation:spots 9s ease-in-out infinite}@keyframes spots{0%,100%{opacity:.55}50%{opacity:1}}
 .beam{animation:beam 13s ease-in-out infinite;transform-origin:var(--o)}.beam.b1{animation-duration:17s;animation-delay:-5s}
 @keyframes beam{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
-.pool{animation:cglow 2.3s ease-in-out infinite}.pool.p1{animation-duration:2.9s;animation-delay:-1.2s}
+.pool{animation:cglow calc(2.3s*var(--slow)) ease-in-out infinite}.pool.p1{animation-duration:calc(2.9s*var(--slow));animation-delay:-1.2s}
 .lampglow{animation:lampglow 6s ease-in-out infinite}.lampglow.l1{animation-duration:7.7s;animation-delay:-2.9s}.lampglow.feltglow{animation-duration:9.4s;animation-delay:-1.7s}@keyframes lampglow{0%,100%{opacity:.5}50%{opacity:1}}
 .pluck,.hitl,.hitr,.hitl-arm,.hitr-arm,.keyl,.keyr,.nod,.lean,.sway{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 /* everything loops over whole beats and starts together, so the band plays in time */
@@ -64,18 +64,19 @@ CSS = '''
 .tray{animation-name:tray;animation-duration:4.4s}@keyframes tray{0%,100%{transform:rotate(calc(var(--k)*.8deg))}50%{transform:rotate(calc(var(--k)*-.6deg))}}
 .h-wait{animation-name:hwait;animation-duration:8.8s}@keyframes hwait{0%,100%{transform:rotate(calc(var(--k)*.5deg))}30%,48%{transform:rotate(calc(var(--k)*-1.6deg))}70%{transform:rotate(calc(var(--k)*.4deg))}}
 .h-suit{animation-name:hsuit;animation-duration:9.6s}@keyframes hsuit{0%,22%,100%{transform:rotate(0deg)}36%,60%{transform:rotate(calc(var(--k)*1.9deg)) translateY(calc(var(--k)*.4px))}78%{transform:rotate(calc(var(--k)*-.8deg))}}
+.sip.s-suit{animation-duration:calc(var(--beat)*11);animation-delay:calc(var(--beat)*-4)}
 /* herringbone lounge: the fire, the record on the gramophone and the woman beside it, in time with the music */
 .tongue{--d:1.3s;animation:lick calc(var(--d)*var(--slow)) ease-in-out infinite}.tongue.t1{--d:1.7s;animation-delay:-.6s}.tongue.t2{--d:1.1s;animation-delay:-.3s}.tongue.t3{--d:1.9s;animation-delay:-1.2s}.tongue.t4{--d:1.5s;animation-delay:-.9s}
 @keyframes lick{0%,100%{transform:scale(1,1) skewX(0)}22%{transform:scale(.94,1.08) skewX(-4deg)}41%{transform:scale(1.05,.88) skewX(3deg)}60%{transform:scale(.92,1.11) skewX(5deg)}80%{transform:scale(1.03,.93) skewX(-3deg)}}
-.fglow{will-change:opacity!important;animation:cglow 2.1s ease-in-out infinite}
+.fglow{will-change:opacity!important;animation:cglow calc(2.1s*var(--slow)) ease-in-out infinite}
 .room:not(.lv-lively) .spark{animation:none}.spark{animation:spark 2.6s ease-out infinite}.spark.k1{animation-duration:3.4s;animation-delay:-1.4s}.spark.k2{animation-duration:2.2s;animation-delay:-.7s}.spark.k3{animation-duration:3.9s;animation-delay:-2.5s}
 .spark.k0{--x:7px}.spark.k1{--x:-9px}.spark.k2{--x:3px}.spark.k3{--x:-4px}
 @keyframes spark{0%,25%{transform:translate(0,0);opacity:0}32%{opacity:1}60%{transform:translate(calc(var(--rise,1)*var(--x)*-.4),calc(var(--rise,1)*-26px));opacity:.8}100%{transform:translate(calc(var(--rise,1)*var(--x)),calc(var(--rise,1)*-60px));opacity:0}}
-.spin{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.spin{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}/* the record is drawn with its y axis upwards: this is clockwise */
 .dance{animation:dance calc(var(--beat)*4) ease-in-out infinite}@keyframes dance{0%,100%{transform:rotate(calc(var(--k)*-.6deg))}50%{transform:rotate(calc(var(--k)*.6deg))}}
 .h-flap{animation-name:hflap;animation-duration:calc(var(--beat)*4)}@keyframes hflap{0%,100%{transform:rotate(calc(var(--k)*-1.5deg))}25%,75%{transform:rotate(0deg) translateY(calc(var(--k)*.5px))}50%{transform:rotate(calc(var(--k)*1.5deg))}}
 .sip{animation-name:sip;animation-duration:calc(var(--beat)*8)}@keyframes sip{0%,100%{transform:rotate(calc(var(--k)*-1.2deg))}50%{transform:rotate(calc(var(--k)*1.4deg))}}
-.wallglow{will-change:opacity!important;animation:wallglow 5.6s ease-in-out infinite}.wallglow.g1{animation-duration:4.1s;animation-delay:-1.3s}
+.wallglow{will-change:opacity!important;animation:wallglow 5.6s ease-in-out infinite}.wallglow.g2{animation-duration:7.3s;animation-delay:-4.4s}.wallglow.g1{animation-duration:4.1s;animation-delay:-1.3s}
 @keyframes wallglow{0%,100%{opacity:1}28%{opacity:.76}42%{opacity:.94}63%{opacity:.7}81%{opacity:.97}}
 .shades{position:absolute;inset:0;opacity:.58}
 .swing{animation:swing 7s ease-in-out infinite;transform-origin:var(--o)}.swing.l1{animation-duration:7.8s;animation-delay:-3s}@keyframes swing{0%,100%{transform:rotate(calc(var(--k)*-.275deg))}50%{transform:rotate(calc(var(--k)*.275deg))}}

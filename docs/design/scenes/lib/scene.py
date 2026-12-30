@@ -238,7 +238,7 @@ def person_art(kind, rid, rim=RIM, extra='', arms=True):
             a_ = (arm([(33.5, 51.5), (24.5, 79), (31, 97)], [12.5, 10.5, 9], DK)                       # hand in his pocket
                   + f'<path d="M27.6 98.4 L35 95.8 L38.6 101.4 L30 105Z" fill="{SKIN}" stroke="#0A0504" stroke-width=".7"/>' + cuff((24.5, 79), (31, 97), 8.8)
                   + f'<path d="M27.4 105.4 L41 100 L43 112 L29 112Z" fill="#160C0D"/><path d="M27.4 105.2 L41 99.8" stroke="#6A5044" stroke-width="1.1"/>'
-                  + playing([(62.5, 51.5), (72.5, 80), (60, 74.5)], [12.5, 10.5, 8.5], LT, p3.glass_highball(52.5, 81, 125, '#B8782A') + cuff((72.5, 80), (60.4, 74.7), 8.4) + fist(59.6, 74.4, 186, .92, -1), 'sip', lit=1, rim=rim))
+                  + playing([(62.5, 51.5), (72.5, 80), (60, 74.5)], [12.5, 10.5, 8.5], LT, p3.glass_highball(52.5, 81, 125, '#B8782A') + cuff((72.5, 80), (60.4, 74.7), 8.4) + fist(59.6, 74.4, 186, .92, -1), 'sip s-suit', lit=1, rim=rim))
         return (f'<ellipse cx="50" cy="199" rx="28" ry="4" fill="#000" opacity=".6"/>{head}'
                 f'{shoe(40, -1.2)}{shoe(55, 1.2)}'
                 f'<path d="M30 46 Q48 36 64 46 L68 112 L62 118 L60 193 L50 193 L48 128 L45 193 L35 193 L32 118 L27 112Z" fill="{F}"/>'
