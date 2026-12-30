@@ -46,7 +46,8 @@ Lively: bigger and faster, with swinging lamps, smoke or sparks.
 The still and the moving pictures come from the same drawing. In the scene code `lay(classes, svg, box, origin)` marks a part that may move;
 the still pages drop the marks (`unlay`), `motion.py` puts every marked part on a small layer of its own (`moving`) and holds the css that animates
 the classes. Joints are made with `turn`, `playing` and `head_on` in `lib/scene.py`. Loops that belong to music share whole beats (`--beat`).
-The landscape of the train consists of strips drawn twice, which shift by half their width.
+What moves outside the night train comes from `lib/rolling.py`: the track, poles and hills are described once in metres, projected for the still pictures
+and put on css 3D planes for the moving ones (`lay('scenery <name>', ...)`, looked up in `rolling.LIVE`), so both show the same view.
 
 `python3 desktop_motion.py` does the same for the desktop rooms: `out/md-<room>.dc.html`. Both motion scripts take the first moment of the current game screen (`scene_svg(..., live=True)`) with the marks,
 so with the level Off they equal the approved stills. Marks with a special meaning there: `lamp l0/l1` (lamp, light and swing together), `candles`,

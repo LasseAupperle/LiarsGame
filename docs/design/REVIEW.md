@@ -78,7 +78,7 @@ The old boards on the page “Exploration” still show the mistakes; they stay 
 | D7 | Start screen: links to Settings, Your look and Your record | small | ✓ |
 | D8 | How to play: add the two missing rules (last play cannot be challenged; time-out plays a card) | small | ✓ |
 | D9 | Phone buttons under 44 px: wardrobe colours, How to play, Copy and Invite | small | ✓ |
-| D10 | Night train, desktop: more depth, such as a curved ceiling and an end wall. The agent's weakest room | large | |
+| D10 | Night train, desktop: more depth, such as a curved ceiling and an end wall. The agent's weakest room. Now the short last carriage with a round glass end | large | ✓ |
 | D11 | Herringbone: calmer floor beside the table; a better gramophone horn | small | ✓ |
 | D12 | Phone lamps should throw light on the table | small | ✓ |
 | D13 | Jazz, desktop: less crowding on the right | small | ✓ |

@@ -6,10 +6,11 @@ import json, os, re, sys
 import phone as ph, phone_rooms as pr, phone_game as pg, game_screen as gs
 from phone_rooms import *  # noqa
 from candle import candle, flame
+import rolling
 
 CSS = '''
 .room{--k:1;--beat:1.15s;--slow:1.7}.lv-lively{--k:2;--beat:.66s;--slow:1.1}
-.lv-off *,.lv-light .band,.lv-light .band *:not(.lampglow),.lv-light .roll,.lv-light .passer{animation:none!important}
+.lv-off *,.lv-light .band,.lv-light .band *:not(.lampglow),.lv-light .passer{animation:none!important}
 .room:not(.lv-lively) .swing:not(.drift){animation:none;will-change:auto}.lv-off *,.lv-light .band{will-change:auto!important}.room:not(.lv-lively) .trail{display:none}
 .ly{position:absolute;display:block;overflow:visible;pointer-events:none}
 .full{overflow:hidden}.mv{will-change:transform}.gl{position:absolute;border-radius:50%;pointer-events:none;will-change:opacity}
@@ -55,9 +56,7 @@ CSS = '''
 @keyframes bulb{0%,7%,12.5%,17%,58%,63%,100%{opacity:1}9%{opacity:.62}10.5%{opacity:.9}14%{opacity:.7}30%{opacity:.9}44%{opacity:1}60%{opacity:.74}80%{opacity:.88}}
 .bulb.glass{animation-name:glass}@keyframes glass{0%,7%,12.5%,17%,58%,63%,100%{opacity:1}9%{opacity:.72}10.5%{opacity:.93}14%{opacity:.78}30%{opacity:.95}44%{opacity:1}60%{opacity:.8}80%{opacity:.93}}
 .passer{animation:passer 13s linear infinite}@keyframes passer{0%,34%{transform:translateX(0)}52%,100%{transform:translateX(var(--w))}}
-/* night train: the landscape rolls past, the nearer the faster; the car rocks */
-.roll{animation:roll var(--t) linear infinite}@keyframes roll{to{transform:translateX(-50%)}}
-.far{--t:54s}.near{--t:17s}.streak{--t:3.4s}.poles{--t:5.6s}.lv-lively .far{--t:30s}.lv-lively .near{--t:9s}.lv-lively .streak{--t:1.7s}.lv-lively .poles{--t:3s}
+/* night train: the car rocks */
 .drapes{animation:drapes 3.7s ease-in-out infinite}@keyframes drapes{0%,100%{transform:skewX(calc(var(--k)*-.35deg))}37%{transform:skewX(calc(var(--k)*.4deg))}58%{transform:skewX(calc(var(--k)*.05deg))}76%{transform:skewX(calc(var(--k)*.3deg))}}
 .balance{animation:balance 4.4s ease-in-out infinite}@keyframes balance{0%,100%{transform:rotate(calc(var(--k)*-.35deg))}50%{transform:rotate(calc(var(--k)*.35deg))}}
 .tray{animation-name:tray;animation-duration:4.4s}@keyframes tray{0%,100%{transform:rotate(calc(var(--k)*.8deg))}50%{transform:rotate(calc(var(--k)*-.6deg))}}
@@ -200,6 +199,7 @@ def moving(svg):
         if cls is None: out.append(layer(q)); continue
         if cls == 'html': out.append(q); continue                              # page code around the layers that follow
         x0, y0, x1, y1 = snap(box or (0, 0, PW, PH))
+        if cls.startswith('scenery '): out.append(rolling.LIVE[cls[8:]]); continue
         if cls == 'candles': out.append(layer(flames(q), box)); continue
         if cls == 'smoke': out.append(wisps(o)); continue
         if cls == 'felt':
@@ -217,7 +217,6 @@ def speakeasy(rid='ms'):
 
 def train(rid='mt'):
     cam = camera(); room, d, fn = pr.train(cam, rid)
-    room = re.sub(r'<!--win--><g [^>]*>|</g><!--/win-->', '', room)            # the wall around the windows covers the rest of the landscape
     return assemble(cam, rid, moving(room), unlay(room), d, players_table(cam, rid, LAMPS, chairs=True, props=PROPS, lampfn=ph.NO_LAMPS), lampfn=fn, below=-.12, drift='drift band')
 
 def herringbone(rid='mh'):
@@ -244,7 +243,7 @@ def live(html, css, js):
     """Give a screen the moving css and the buttons that pick a level."""
     old = '  renderVals() {\n    return {};\n  }\n'
     assert html.count(old) == 1
-    html = html.replace('</style>', CSS + css + '</style>', 1).replace('<div class="ph">', STILL + '<div class="ph">', 1)
+    html = html.replace('</style>', CSS + rolling.CSS + css + '</style>', 1).replace('<div class="ph">', STILL + '<div class="ph">', 1)
     return html.replace(old, js)
 
 def game(cap, *rooms):

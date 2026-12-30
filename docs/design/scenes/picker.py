@@ -6,11 +6,11 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'out')
 
 ROOMS = [('jazz', 'Jazz club', 'Live band, footlights and a long bar.', True),
          ('speakeasy', 'Speakeasy back room', 'Brick walls, whiskey barrels and a hidden door.', False),
-         ('train', 'Night train', 'A dining car rolling through the night.', False),
+         ('train', 'Night train', 'The last carriage, rolling through the night.', False),
          ('herringbone', 'Herringbone lounge', 'A crackling fire and a gramophone.', False)]
 # which part of the room a narrow crop shows (object-position)
-TALL = {'jazz': '34%', 'speakeasy': '95%', 'train': '10%', 'herringbone': '95%'}
-BAND = {'jazz': '50% 13%', 'speakeasy': '50% 13%', 'train': '50% 17%', 'herringbone': '50% 13%'}
+TALL = {'jazz': '34%', 'speakeasy': '95%', 'train': '50%', 'herringbone': '95%'}
+BAND = {'jazz': '50% 13%', 'speakeasy': '50% 13%', 'train': '50% 13%', 'herringbone': '50% 13%'}
 
 CSS = '''body{margin:0}
 a{color:#D8B46E}a:hover{color:#EBCB8B}

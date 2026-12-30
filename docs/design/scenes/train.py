@@ -1,207 +1,189 @@
-"""Night train dining car background. Run: python3 train.py  ->  out/fd-train.dc.html
+"""Night train: the last carriage. Run: python3 train.py  ->  out/fd-train.dc.html
 
-We look across the carriage: the far wall is the car's side with its windows, a low curved
-ceiling at the top of the frame, a dining table against the wall on each side."""
+We look down a short dining car to its round glass end: the track runs away behind the train, a velvet bench stands
+under the glass, one row of dining tables along the side windows. What moves outside comes from lib/rolling.py."""
 import os, sys, math, random
 BASE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(BASE, 'lib'))
 from scene import *   # noqa
+import rolling
 
-WALLZ = 2.75
-CEIL = 3.3
 PENDANTS = [(-.5, 1.72, -.05), (.5, 1.72, -.05)]
-WINDOWS = [-3.0, -1.0, 1.0, 3.0]            # window centres (x)
-WIN_W, WIN_Y0, WIN_Y1 = 1.1, .92, 1.78
-DTABLES = [(-3.2, 2.3), (3.2, 2.3)]          # dining tables (x, z centre)
-LAMP_H = .75 + .36                           # little table lamps: top of shade
+XW, ZN, ZE = 3.1, -1.3, 3.0                  # half width of the car, nearest and farthest point of the side walls
+YC, YB = 2.25, 2.2                           # the roof curve starts at YC and is YB high (its top is above the camera, so we see the inside)
+WZ, WW, WY0, WY1 = [.5, 2.05], 1.05, .95, 1.72    # windows along the side walls: centres, width, bottom and top
+RY, RD, RACK_END = 2.04, .36, 2.62           # luggage rack: height, depth, where it stops
+PIERS = [1.35]                               # wall lamps between the windows
+DTABLES = [(-2.55, 1.95), (2.55, 1.95)]      # dining tables (x, z centre)
+STEWARD = (1.74, 2.8)
+SIT = -.42                                   # a standing figure lowered by this much sits on the .46 m seat
+# the round end: half width of the car, where it starts, how far it bulges, bottom and top of the glass, posts, half the bench;
+# in picture px: horizon and lower edge of the view, left and right edge, the moon (x, y, r)
+ROUND = dict(xw=XW, ze=ZE, bow=.9, g0=.86, g1=2.42, edges=[-2.9, -1.95, -.74, .74, 1.95, 2.9], bench=2.2, hy=112, bot=196, L=190, R=790, moon=(634, 72, 13), z0=23.0, size=(W, H), k=1)
+
+line = lambda a, b, col, w, o=1: f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b[0]:.1f}" y2="{b[1]:.1f}" stroke="{col}" stroke-width="{w:.2f}"' + (f' stroke-opacity="{o}"' if o != 1 else '') + '/>'
+pl = lambda pts, col, w, o=1: f'<polyline points="{P(pts)}" fill="none" stroke="{col}" stroke-width="{w:.2f}" stroke-opacity="{o}"/>'
+cove = lambda t: (XW * math.cos(t), YC + YB * math.sin(t))
 
 def extra_defs(rid):
     return f'''
-<filter id="{rid}speed" x="-60%" y="-10%" width="220%" height="120%"><feGaussianBlur stdDeviation="1.1 .25"/></filter>
 <linearGradient id="{rid}night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#060A18"/><stop offset=".6" stop-color="#16243F"/><stop offset="1" stop-color="#34466A"/></linearGradient>
-<linearGradient id="{rid}mahog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A160C"/><stop offset="1" stop-color="#22100A"/></linearGradient>
-<linearGradient id="{rid}ceil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3226"/><stop offset="1" stop-color="#6A5C46"/></linearGradient>
 <linearGradient id="{rid}velvet" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3A0A14"/><stop offset=".45" stop-color="#7A1E2B"/><stop offset=".6" stop-color="#8E2634"/><stop offset="1" stop-color="#3A0A14"/></linearGradient>
 <linearGradient id="{rid}cloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8A8270"/><stop offset="1" stop-color="#3A352C"/></linearGradient>
 <radialGradient id="{rid}lampshade" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#FFD9A0"/><stop offset="1" stop-color="#C26A3A"/></radialGradient>
 <radialGradient id="{rid}warmwall" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FFB86A" stop-opacity=".32"/><stop offset=".5" stop-color="#FF9A4A" stop-opacity=".1"/><stop offset="1" stop-color="#FF9A4A" stop-opacity="0"/></radialGradient>
-<linearGradient id="{rid}moonbeam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FB4E0" stop-opacity=".16"/><stop offset="1" stop-color="#9FB4E0" stop-opacity="0"/></linearGradient>
-<linearGradient id="{rid}frost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8AE98"/><stop offset=".45" stop-color="#FFF6DE"/><stop offset="1" stop-color="#C8BEA6"/></linearGradient>'''
+<linearGradient id="{rid}frost" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8AE98"/><stop offset=".45" stop-color="#FFF6DE"/><stop offset="1" stop-color="#C8BEA6"/></linearGradient>
+<linearGradient id="{rid}endw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4E2614"/><stop offset="1" stop-color="#34180D"/></linearGradient>
+<radialGradient id="{rid}mglow"><stop offset="0" stop-color="#F4EAD5" stop-opacity=".4"/><stop offset=".4" stop-color="#C8D0E8" stop-opacity=".14"/><stop offset="1" stop-color="#C8D0E8" stop-opacity="0"/></radialGradient>
+<linearGradient id="{rid}haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1628"/><stop offset=".42" stop-color="#0E1628" stop-opacity=".92"/><stop offset="1" stop-color="#0E1628" stop-opacity="0"/></linearGradient>
+<linearGradient id="{rid}bench" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8E2634"/><stop offset="1" stop-color="#4A0F1A"/></linearGradient>'''
 
-# ------------------------------------------------------------------ walls
-def clerestory(cam, rid):
-    """Tall salon car: a row of small clerestory windows and a brass cornice above the luggage racks."""
-    y0, y1 = 2.48, 2.78
-    rng = random.Random(77)
-    xs = [-6.275 + .75 * i for i in range(17)]
-    quads = [wall_quad(cam, x, x + .55, WALLZ - .002, y0, y1) for x in xs]
-    top_, bot_ = cam.pt(0, y1, WALLZ)[1], cam.pt(0, y0, WALLZ)[1]
-    # one continuous night sky behind the whole row
-    s = f'<clipPath id="{rid}cler">' + ''.join(f'<polygon points="{P(q)}"/>' for q in quads) + f'</clipPath><g clip-path="url(#{rid}cler)">'
-    s += f'<rect x="0" y="{top_:.1f}" width="{W}" height="{bot_ - top_:.1f}" fill="url(#{rid}night)"/>'
-    for i in range(64):
-        s += f'<circle cx="{rng.random()*W:.1f}" cy="{top_ + rng.random()*(bot_ - top_)*.9:.1f}" r="{.35 + rng.random()**2*.75:.2f}" fill="#fff" opacity="{.25 + rng.random()*.5:.2f}"/>'
-    for cx_, cw in ((250, 210), (640, 150), (905, 170)):                      # thin moonlit cloud drifting across several panes
-        s += f'<ellipse cx="{cx_}" cy="{bot_ - 7:.1f}" rx="{cw/2}" ry="4.5" fill="#8FA4D0" opacity=".16" filter="url(#{rid}blur2)"/>'
-    s += '</g>'
-    for i, (x, q) in enumerate(zip(xs, quads)):
-        if i % 5 != 2:                                                        # each pane catches the lamplight differently
-            gx, gw_, go = .04 + rng.random() * .3, 2 + rng.random() * 5, .04 + rng.random() * .05
-            g0, g1 = cam.pt(x + gx, y1 - .02, WALLZ - .003), cam.pt(x + gx + .12, y0 + .02, WALLZ - .003)
-            s += f'<line x1="{g0[0]:.1f}" y1="{g0[1]:.1f}" x2="{g1[0]:.1f}" y2="{g1[1]:.1f}" stroke="#fff" stroke-opacity="{go:.3f}" stroke-width="{gw_:.1f}"/>'
-        s += f'<polygon points="{P(q)}" fill="none" stroke="#8A6A30" stroke-opacity=".6" stroke-width="1.2"/>'
-        m = cam.pt(x + .275, y0, WALLZ - .003), cam.pt(x + .275, y1, WALLZ - .003)
-        s += f'<line x1="{m[0][0]:.1f}" y1="{m[0][1]:.1f}" x2="{m[1][0]:.1f}" y2="{m[1][1]:.1f}" stroke="#8A6A30" stroke-opacity=".4" stroke-width="1"/>'
-    for yy, w_ in ((2.9, 3.5), (2.96, 1.5)):
-        a_, b_ = cam.pt(-7, yy, WALLZ - .01), cam.pt(7, yy, WALLZ - .01)
-        s += f'<line x1="{a_[0]:.1f}" y1="{a_[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="{w_}"/>'
+def wall_defs(cam, rid):
+    far = cam.pt(-XW, 0, ZE)[0]
+    g = lambda n, a, b, st: f'<linearGradient id="{rid}{n}" gradientUnits="userSpaceOnUse" x1="{a:.0f}" y1="0" x2="{b:.0f}" y2="0">' + ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in st) + '</linearGradient>'
+    wood, roof = ((0, '#1C0B07'), (.45, '#34170D'), (1, '#4A2413')), ((0, '#160A0C'), (.5, '#2C1518'), (1, '#40201F'))
+    s = g('wl', 0, far, wood) + g('wr', W, W - far, wood) + g('cl', 0, far, roof) + g('cr', W, W - far, roof)
     return s
 
-def landscape(cam, rid, rng):
-    """One continuous moonlit landscape far behind the wall, seen through every window. The hills, the poles and the streaks
-    repeat every T units and are drawn twice, so that motion.py can let each of them roll past at its own speed without a seam."""
-    T = W
-    s = f'<rect width="{W}" height="{H}" fill="url(#{rid}night)"/>'
-    mx, my = cam.pt(1.25, 1.62, WALLZ)
-    for i in range(90):
-        x_, y_, r_, o_ = rng.random()*W, rng.random()*170, .5 + rng.random()*.7, .25 + rng.random()*.5
-        if math.hypot(x_ - mx, y_ - my) > 30:                                 # the moon outshines the stars near it
-            s += f'<circle cx="{x_:.0f}" cy="{y_:.0f}" r="{r_:.1f}" fill="#fff" opacity="{o_:.2f}"/>'
-    s += f'<defs><radialGradient id="{rid}moonglow"><stop offset="0" stop-color="#F4EAD5" stop-opacity=".34"/><stop offset=".4" stop-color="#C8D0E8" stop-opacity=".12"/><stop offset="1" stop-color="#C8D0E8" stop-opacity="0"/></radialGradient></defs>'
-    s += f'<circle cx="{mx:.1f}" cy="{my:.1f}" r="62" fill="url(#{rid}moonglow)"/><circle cx="{mx:.1f}" cy="{my:.1f}" r="15" fill="#F4EAD5"/><circle cx="{mx - 4:.1f}" cy="{my - 3:.1f}" r="3.5" fill="#D8CFC0" opacity=".6"/>'
-    base = cam.pt(0, 1.18, WALLZ)[1]; low = cam.pt(0, WIN_Y0, WALLZ)[1] + 6
-    wave = lambda x, period, ph=0: math.sin(2 * math.pi * max(1, round(T / period)) * x / T + ph)
-    roll = lambda cls, q, top: lay('roll ' + cls, q + f'<g transform="translate({T} 0)">{q}</g>', (0, top, 2 * T, low))
-    hill = lambda f, col: f'<polygon points="0,{low:.0f} ' + ' '.join(f'{x},{f(x):.0f}' for x in [*range(0, T, 10), T]) + f' {T},{low:.0f}" fill="{col}"/>'
-    ridge = lambda x: base - 26 - 14*wave(x, 383) - 9*wave(x, 145)
-    farms = [(4 + rng.random()*(T - 8), rng.random()) for i in range(12)]     # far farmhouse lights, always on the hill, never in the sky
-    s += roll('far', hill(ridge, '#070B16') + ''.join(f'<circle cx="{x:.0f}" cy="{ridge(x) + 5 + r*9:.0f}" r="1.3" fill="#FFC870" opacity=".8"/>' for x, r in farms), base - 60)
-    s += roll('near', hill(lambda x: base - 4 - 8*wave(x, 232, 1) - 5*wave(x, 69), '#020307'), base - 24)
-    st = ''
-    for i in range(28):                                                       # motion streaks, low over the fields: never above the ridge
-        y = base - 1 + rng.random() * 24; w_ = 30 + rng.random()*90; x = rng.random()*(T - w_)
-        st += f'<rect x="{x:.0f}" y="{y:.0f}" width="{w_:.0f}" height="1.2" fill="#BFD0F0" opacity="{.08+rng.random()*.14:.2f}"/>'
-    s += roll('streak', st, base - 6)
-    top = max(base - 70, cam.pt(0, WIN_Y1, WALLZ)[1] + 5)                      # the crossarm stays below the top of the glass
-    n = max(1, round(T / 480))                                                # telegraph poles, blurred by speed
-    s += roll('poles', ''.join(f'<g filter="url(#{rid}speed)" opacity=".85"><rect x="{x + 60:.0f}" y="{top:.0f}" width="4" height="{base + 10 - top:.0f}" fill="#05070D"/><rect x="{x + 50:.0f}" y="{top + 4:.0f}" width="24" height="3" fill="#05070D"/></g>' for x in (k * T / n for k in range(n))), base - 78)
+# ------------------------------------------------------------------ the car
+def moon(rid, x, y, r):
+    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r*4:.1f}" fill="url(#{rid}mglow)"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#F4EAD5"/><circle cx="{x - r*.27:.1f}" cy="{y - r*.2:.1f}" r="{r*.24:.1f}" fill="#D8CFC0" opacity=".6"/>'
+
+def side_wall(cam, rid, sg, rng):
+    """One long wall: panels, windows with curtains on a night landscape, wall lamps and the roof curve with its ribs."""
+    w = lambda z, y, d=0: cam.pt(sg * (XW - d), y, z)
+    lr = 'l' if sg < 0 else 'r'
+    s = poly([w(ZN, 0), w(ZE, 0), w(ZE, YC), w(ZN, YC)], f'url(#{rid}w{lr})')
+    T = [i * .11 for i in range(9)]
+    for a, b in zip(T, T[1:]):                                                 # the roof curve, a little darker the higher it gets
+        (xa, ya), (xb, yb) = cove(a), cove(b)
+        s += poly([cam.pt(sg*xa, ya, ZN), cam.pt(sg*xa, ya, ZE), cam.pt(sg*xb, yb, ZE), cam.pt(sg*xb, yb, ZN)], f'url(#{rid}c{lr})') + poly([cam.pt(sg*xa, ya, ZN), cam.pt(sg*xa, ya, ZE), cam.pt(sg*xb, yb, ZE), cam.pt(sg*xb, yb, ZN)], '#000', f'opacity="{a*.45:.2f}"')
+    # small roof windows lie in the curve
+    z = -.62
+    while z < ZE - .5:
+        q = [cam.pt(sg*cove(t)[0], cove(t)[1], zz) for t, zz in ((.13, z), (.13, z + .5), (.27, z + .5), (.27, z))]
+        s += poly(q, '#1A2A4A')
+        for i in range(4): u, v = .1 + .8*((i*.37 + z*.61) % 1), .15 + .7*((i*.53 + z*.29 + (sg > 0)*.4) % 1); c = cam.pt(sg*cove(.13 + .14*v)[0], cove(.13 + .14*v)[1], z + .5*u); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{.6 + .25*(i % 3):.2f}" fill="#fff" opacity="{.35 + .12*(i % 4):.2f}"/>'
+        s += f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1.1"/>'
+        m = [cam.pt(sg*cove(t)[0], cove(t)[1], z + .25) for t in (.13, .27)]; s += line(*m, '#C9A15A', .9, .4)
+        z += .8
+    z = -.72
+    while z < ZE:                                                              # brass-edged ribs bend with the roof
+        r0, r1 = [[cam.pt(sg*(cove(t)[0] - .02), cove(t)[1], zz) for t in T] for zz in (z, z + .07)]
+        s += poly(r0 + r1[::-1], '#5A3218') + pl(r0, '#C9A15A', 1.2, .6); z += .8
+    for y_, wd in ((YC, 2.6), (YC - .07, 1.2)): s += line(w(ZN, y_, .01), w(ZE, y_, .01), '#C9A15A', wd, .85)
+    # panels under the windows
+    z = -.95
+    while z < ZE - .3:
+        s += f'<polygon points="{P([w(z, .16), w(z + .66, .16), w(z + .66, .78), w(z, .78)])}" fill="none" stroke="#C9A15A" stroke-opacity=".38" stroke-width="1.2"/>'
+        s += poly([w(z + .33, .64), w(z + .5, .47), w(z + .33, .3), w(z + .16, .47)], '#7A4422', 'opacity=".5"'); z += .8
+    s += poly([w(ZN, 0, .01), w(ZE, 0, .01), w(ZE, .1, .01), w(ZN, .1, .01)], '#140804')
+    s += line(w(ZN, .86, .01), w(ZE, .86, .01), '#C9A15A', 1.4, .6)
+    glass = [[w(z, y) for z, y in ((c - WW/2, WY0), (c + WW/2, WY0), (c + WW/2, WY1), (c - WW/2, WY1))] for c in WZ]
+    s += f'<clipPath id="{rid}sw{lr}">' + ''.join(f'<polygon points="{P(q)}"/>' for q in glass) + '</clipPath>'
+    for cz, q in zip(WZ, glass):
+        s += poly(q, f'url(#{rid}night)')
+        for i in range(12): a = w(cz - WW/2 + .03 + rng.random()*(WW - .06), 1.42 + rng.random()*.28); s += f'<circle cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="{.5 + rng.random()*.6:.1f}" fill="#fff" opacity="{.3 + rng.random()*.5:.2f}"/>'
+    s += lay(f'scenery {rid}side{sg}', f'<g clip-path="url(#{rid}sw{lr})">' + rolling.side(cam, rid, sg, XW, WY0, glass, (W, H), 1, rng, WZ[0] - WW/2, WZ[-1] + WW/2) + '</g>')
+    for k, (cz, q) in enumerate(zip(WZ, glass)):
+        z0, z1 = cz - WW/2, cz + WW/2; curtains = ''
+        s += poly([w(z0 + .12, WY1), w(z0 + .3, WY1), w(z0 + .5, WY0), w(z0 + .32, WY0)], '#fff', 'opacity=".05"')
+        s += f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-width="{3.4 - k*.8:.1f}"/>'
+        s += poly([w(z0 - .06, WY0 - .01), w(z1 + .06, WY0 - .01), w(z1 + .06, WY0 - .05, .1), w(z0 - .06, WY0 - .05, .1)], '#5A2E18') + line(w(z0 - .06, WY0 - .05, .1), w(z1 + .06, WY0 - .05, .1), '#C9A15A', 1.4, .8)
+        for e in (-1, 1):                                                      # tied-back curtains, folds and all
+            ze = cz + e*(WW/2 + .02); y0, y1 = WY0 - .04, WY1 + .05
+            prof = lambda t: ze - e*(.24*(1 - t/.62)**1.5 if t < .62 else .05*math.sin((t - .62)/.38*math.pi/2))
+            inn = [w(prof(i/20), y1 + (y0 - y1)*i/20, .05) for i in range(21)]
+            out = [w(ze + e*.17, y1 + (y0 - y1)*i/20, .05) for i in range(21)]
+            c_ = poly(inn + out[::-1], '#7A1E2B')
+            for f, c, o in ((.25, '#3A0A14', .7), (.55, '#A83444', .55), (.8, '#3A0A14', .7)):
+                c_ += pl([(a[0] + (b[0] - a[0])*f, a[1] + (b[1] - a[1])*f) for a, b in zip(inn, out)], c, 1.6 + 1.4*(k == 0), o)
+            c_ += poly([inn[11], out[10], out[11], inn[12]], '#B08A45') + pl([inn[12], out[11]], '#3A0A14', 1, .7)   # the sash lies around the velvet
+            xs, ys = zip(*(inn + out)); curtains += lay('drapes band', c_, (min(xs) - 4, min(ys), max(xs) + 4, max(ys) + 2), ((inn[0][0] + out[0][0])/2, (inn[0][1] + out[0][1])/2))
+        s += curtains + line(w(z0 - .24, WY1 + .06, .06), w(z1 + .24, WY1 + .06, .06), '#C9A15A', 2.8 - k*.6)
+    for z in PIERS:
+        a = w(z, 1.42, .07); k = cam.scale(sg*XW, 1.42, z); R = k*.62
+        s += f'<circle cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>' + line((a[0], a[1]), (a[0], a[1] + k*.13), '#8A6A30', k*.03)
+        s += f'<path d="M{a[0] - k*.06:.1f} {a[1]:.1f} Q{a[0]:.1f} {a[1] - k*.17:.1f} {a[0] + k*.06:.1f} {a[1]:.1f}Z" fill="url(#{rid}frost)"/>'
     return s
 
-def wall(cam, rid, rng):
-    s = ''
-    # window openings show the landscape through a clip path
-    clips = ''.join(f'<polygon points="{P(wall_quad(cam, cx - WIN_W/2, cx + WIN_W/2, WALLZ, WIN_Y0, WIN_Y1))}"/>' for cx in WINDOWS)
-    s += f'<clipPath id="{rid}win">{clips}</clipPath><!--win--><g clip-path="url(#{rid}win)">{landscape(cam, rid, rng)}</g><!--/win-->'
-    # mahogany panels around the windows
-    edges = [-7]
-    for cx in WINDOWS:
-        edges += [cx - WIN_W/2, cx + WIN_W/2]
-    edges.append(7)
-    for i in range(0, len(edges), 2):
-        s += poly(wall_quad(cam, edges[i], edges[i+1], WALLZ, 0, CEIL), f'url(#{rid}mahog)')
-    s += poly(wall_quad(cam, -7, 7, WALLZ, 0, WIN_Y0), f'url(#{rid}mahog)')
-    s += poly(wall_quad(cam, -7, 7, WALLZ, WIN_Y1, CEIL), f'url(#{rid}mahog)')
-    # marquetry panels under the windows, with a lighter inlay
-    x = -6.9
-    while x < 6.9:
-        s += f'<polygon points="{P(wall_quad(cam, x, x + .82, WALLZ - .002, .16, .78))}" fill="none" stroke="#C9A15A" stroke-opacity=".4" stroke-width="1.2"/>'
-        cx, cy = cam.pt(x + .41, .47, WALLZ - .003)
-        sc = cam.scale(x, .47, WALLZ)
-        s += f'<path d="M{cx:.1f} {cy - sc*.18:.1f} L{cx + sc*.18:.1f} {cy:.1f} L{cx:.1f} {cy + sc*.18:.1f} L{cx - sc*.18:.1f} {cy:.1f}Z" fill="#6A3A1E" opacity=".55"/>'
-        x += .92
-    s += f'<rect width="{W}" height="{H}" filter="url(#{rid}woodgrain)" opacity=".18"/>'
-    # brass window frames + sill, and a reflection streak on the glass
-    drapes = rods = ''
-    for cx in WINDOWS:
-        q = wall_quad(cam, cx - WIN_W/2, cx + WIN_W/2, WALLZ - .004, WIN_Y0, WIN_Y1)
-        s += f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-width="3.5"/>'
-        a = cam.pt(cx - WIN_W/2 + .1, WIN_Y1 - .08, WALLZ - .005); b_ = cam.pt(cx - WIN_W/2 + .4, WIN_Y0 + .1, WALLZ - .005)
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#fff" stroke-opacity=".06" stroke-width="10"/>'
-        s += poly([cam.pt(cx - WIN_W/2 - .06, WIN_Y0, WALLZ - .01), cam.pt(cx + WIN_W/2 + .06, WIN_Y0, WALLZ - .01),
-                   cam.pt(cx + WIN_W/2 + .06, WIN_Y0 - .04, WALLZ - .1), cam.pt(cx - WIN_W/2 - .06, WIN_Y0 - .04, WALLZ - .1)], '#4A2412')
-        s += f'<polyline points="{P([cam.pt(cx - WIN_W/2 - .06, WIN_Y0 - .04, WALLZ - .1), cam.pt(cx + WIN_W/2 + .06, WIN_Y0 - .04, WALLZ - .1)])}" stroke="#C9A15A" stroke-opacity=".7" stroke-width="1.5" fill="none"/>'
-        # tied-back velvet curtains on both sides, rod above
-        for sg in (-1, 1):
-            ex = cx + sg * (WIN_W/2 + .02)
-            top = cam.pt(ex, WIN_Y1 + .07, WALLZ - .03); tie = cam.pt(ex - sg*.12, WIN_Y0 + .35, WALLZ - .04); bot = cam.pt(ex + sg*.05, WIN_Y0 - .02, WALLZ - .04)
-            out_ = cam.pt(ex + sg*.2, WIN_Y1 + .07, WALLZ - .03); out_b = cam.pt(ex + sg*.18, WIN_Y0 - .02, WALLZ - .04)
-            drapes += f'<path d="M{top[0]:.1f} {top[1]:.1f} Q{tie[0] - sg*6:.1f} {(top[1] + tie[1])/2:.1f} {tie[0]:.1f} {tie[1]:.1f} Q{bot[0]:.1f} {(tie[1] + bot[1])/2:.1f} {bot[0]:.1f} {bot[1]:.1f} L{out_b[0]:.1f} {out_b[1]:.1f} L{out_[0]:.1f} {out_[1]:.1f}Z" fill="url(#{rid}velvet)"/>'
-            drapes += f'<ellipse cx="{tie[0] + sg*4:.1f}" cy="{tie[1]:.1f}" rx="5" ry="2.5" fill="#C9A15A"/>'
-        rl, rr = cam.pt(cx - WIN_W/2 - .22, WIN_Y1 + .07, WALLZ - .03), cam.pt(cx + WIN_W/2 + .22, WIN_Y1 + .07, WALLZ - .03)
-        rods += f'<line x1="{rl[0]:.1f}" y1="{rl[1]:.1f}" x2="{rr[0]:.1f}" y2="{rr[1]:.1f}" stroke="#C9A15A" stroke-width="2.5"/>'
-    y0 = cam.pt(0, WIN_Y1 + .07, WALLZ - .03)[1]
-    s += lay('drapes band', drapes, (0, y0 - 2, W, cam.pt(0, WIN_Y0 - .1, WALLZ - .04)[1] + 4), (W/2, y0)) + rods
-    # brass sconces between the windows
-    for i, x in enumerate((-2.0, 0.0, 2.0)):
-        bx, by = cam.pt(x, 1.55, WALLZ - .03)
-        sc = cam.scale(x, 1.55, WALLZ)
-        R = sc * .6
-        s += lay(f'wallglow w{i}', f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>', (bx - R, by - R, bx + R, by + R))
-        s += f'<rect x="{bx - 1.5:.1f}" y="{by:.1f}" width="3" height="{sc*.12:.1f}" fill="#8A6A30"/>'
-        s += f'<path d="M{bx - sc*.06:.1f} {by:.1f} Q{bx:.1f} {by - sc*.16:.1f} {bx + sc*.06:.1f} {by:.1f}Z" fill="url(#{rid}frost)"/>'
-    s += poly(wall_quad(cam, -7, 7, WALLZ - .01, 0, .1), '#140804')
+def rack(cam, rid, sg):
+    """Brass luggage rack along the wall, drawn from the far end towards us."""
+    ZE = RACK_END
+    xo, xi = sg*XW, sg*(XW - RD)
+    q = lambda x, y, z: cam.pt(x, y, z)
+    s = poly([q(xi, RY, ZN), q(xi, RY, ZE), q(xo, RY, ZE), q(xo, RY, ZN)], '#2A170C')
+    for i in range(1, 6): x = xo + (xi - xo)*i/6; s += line(q(x, RY, ZN), q(x, RY, ZE), '#50321A', 1)
+    items = [(2.0, .62, .22, '#2A3A4A'), (.75, .8, .3, '#5A3A20'), (-.35, .6, .22, '#3A2A1A')] if sg < 0 else \
+            [(1.95, .7, .3, '#4A2E1E'), (.9, .55, .24, '#6A1E22'), (-.4, .75, .28, '#2A3A4A')]
+    for z, L, h, col in [i for i in items if i[0] + i[1] < ZE - .1]:
+        a, b = sorted((sg*(XW - .04), sg*(XW - .32)))
+        s += box(cam, a, b, RY, RY + h, z, z + L, mix(col, '#000000', .35), col, mix(col, '#ffffff', .1))
+        xf = sg*(XW - .322)
+        for f in (.16, .84): s += line(q(xf, RY, z + L*f), q(xf, RY + h, z + L*f), '#000', 1.8, .35)
+        s += line(q(xf, RY + h*.74, z), q(xf, RY + h*.74, z + L), '#000', 1, .4)
+        c = [q(xf, RY + h*(.5 + .16*math.sin(math.pi*i/8)), z + L*(.4 + .2*i/8)) for i in range(9)]; s += pl(c, '#C9A15A', 1.6)
+    s += poly([q(xi, RY, ZN), q(xi, RY, ZE), q(xi, RY - .035, ZE), q(xi, RY - .035, ZN)], '#6A4422') + line(q(xi, RY - .035, ZN), q(xi, RY - .035, ZE), '#C9A15A', 1.2, .7)
+    s += line(q(xi, RY + .13, ZN), q(xi, RY + .13, ZE), '#C9A15A', 2)
+    s += line(q(xi, RY - .03, ZE), q(xi, RY + .13, ZE), '#C9A15A', 1.8) + line(q(xi, RY + .13, ZE), q(xo, RY + .13, ZE), '#C9A15A', 1.6) + line(q(xi, RY - .02, ZE), q(xo, RY - .02, ZE), '#C9A15A', 1.4)
+    z = -.72
+    while z < ZE:
+        s += line(q(xi, RY, z), q(xi, RY + .13, z), '#C9A15A', 1.4) + line(q(xo, RY - .24, z), q(xi, RY - .02, z), '#8A6A30', 2); z += .8
     return s
 
-def luggage_racks(cam, rid, rng):
-    """Brass racks above the windows with suitcases and a hatbox."""
-    y, z0, z1 = 2.04, WALLZ - .36, WALLZ
-    s = poly([cam.pt(-7, y, z0), cam.pt(7, y, z0), cam.pt(7, y, z1), cam.pt(-7, y, z1)], '#2A170C')
-    zz = z0 + .06
-    while zz < z1:                                                            # slats of the shelf
-        a = cam.pt(-7, y + .001, zz); b_ = cam.pt(7, y + .001, zz)
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#4A2E18" stroke-width="1"/>'
-        zz += .07
-    s += poly([cam.pt(-7, y, z0), cam.pt(7, y, z0), cam.pt(7, y - .035, z0), cam.pt(-7, y - .035, z0)], '#5A3A1E')
-    items = [(-3.6, .62, .26, '#4A2E1E'), (-2.7, .5, .2, '#2A3A4A'), (-1.4, .7, .3, '#5A3A20'), (.3, .44, .3, '#6A1E22'),
-             (1.0, .58, .22, '#3A2A1A'), (2.4, .66, .28, '#4A3A2A'), (3.4, .4, .18, '#2A2A3A')]
-    for x, w, h, col in items:
-        zf = z0 + .04
-        s += box(cam, x, x + w, y + .02, y + .02 + h, zf, zf + .3, col, mix(col, '#000000', .4), mix(col, '#ffffff', .1))
-        xs = x + w if x + w < cam.C[0] else x                                  # lid seam and leather corners on the visible end
-        if (x + w) * x > 0:
-            a, b_ = cam.pt(xs, y + .02 + h * .72, zf), cam.pt(xs, y + .02 + h * .72, zf + .3)
-            s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#000" stroke-opacity=".45" stroke-width="1"/>'
-        hx, hy = cam.pt(x + w/2, y + .02 + h * .82, zf - .001)
-        s += f'<path d="M{hx - 6:.1f} {hy:.1f} Q{hx:.1f} {hy - 6:.1f} {hx + 6:.1f} {hy:.1f}" stroke="#C9A15A" stroke-width="1.6" fill="none"/>'
-        for fx in (.12, .88):
-            a = cam.pt(x + w*fx, y + .02, zf - .001); b_ = cam.pt(x + w*fx, y + .02 + h, zf - .001)
-            s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#000" stroke-opacity=".35" stroke-width="2"/>'
-    a = cam.pt(-7, y + .14, z0 - .01); b_ = cam.pt(7, y + .14, z0 - .01)         # one brass guard rail
-    s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="2.2"/>'
-    for x in range(-6, 7):
-        a = cam.pt(x, y, z0 - .01); b_ = cam.pt(x, y + .14, z0 - .01)
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="1.4"/>'
-    a = cam.pt(-7, y - .017, z0 - .002); b_ = cam.pt(7, y - .017, z0 - .002)
-    s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#C9A15A" stroke-width="1.4" stroke-opacity=".7"/>'
-    for x in range(-6, 7, 2):                                                 # brackets: from the wall below, up to the shelf front
-        a = cam.pt(x, y - .22, WALLZ); b_ = cam.pt(x, y, z0)
-        s += f'<line x1="{a[0]:.1f}" y1="{a[1]:.1f}" x2="{b_[0]:.1f}" y2="{b_[1]:.1f}" stroke="#8A6A30" stroke-width="2"/>'
+def round_end(cam, rid, rng, E=ROUND):
+    """The round glass end close behind the players: stars, moon, hills and track behind the glass, a velvet bench under it."""
+    XW, ZE, BOW, hy, bot, L, R, (mx, my, mr) = [E[k] for k in ('xw', 'ze', 'bow', 'hy', 'bot', 'L', 'R', 'moon')]
+    zz = lambda x: ZE + BOW*math.cos(math.pi*x/(2*XW)); N = 62; xs = [-XW + 2*XW*i/N for i in range(N + 1)]
+    r = lambda y, d=0, m=XW: [cam.pt(x*(1 - d/XW), y, zz(x) - d) for x in xs if abs(x) <= m + 1e-6]
+    G0, G1, edges = E['g0'], E['g1'], E['edges']
+    s = poly(r(0) + r(3.6)[::-1], f'url(#{rid}endw)'); panes = []
+    for a, b in zip(edges, edges[1:]):
+        X = [a + .05 + (b - a - .1)*i/12 for i in range(13)]; panes.append([cam.pt(x, G0, zz(x)) for x in X] + [cam.pt(x, G1, zz(x)) for x in X[::-1]])
+    s += f'<clipPath id="{rid}pan">' + ''.join(f'<polygon points="{P(p)}"/>' for p in panes) + f'</clipPath><g clip-path="url(#{rid}pan)"><rect x="{L}" y="0" width="{R - L}" height="{hy + 8}" fill="url(#{rid}night)"/>'
+    for i in range(85):
+        x, y = L + rng.random()*(R - L), 30 + rng.random()*(hy - 50)
+        if math.hypot(x - mx, y - my) > 36: s += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{.5 + rng.random()*.8:.1f}" fill="#fff" opacity="{.3 + rng.random()*.5:.2f}"/>'
+    s += moon(rid, mx, my, mr)
+    ridge = lambda x, k, a: hy - a - a*.7*math.sin(x/47 + k) - a*.4*math.sin(x/19 + 2*k)
+    for k, a, c in ((.6, 11, '#141D33'), (2.4, 5, '#0C1322')): s += f'<polygon points="{L},{hy + 2} ' + ' '.join(f'{x},{ridge(x, k, a):.1f}' for x in range(L, R + 1, 6)) + f' {R},{hy + 2}" fill="{c}"/>'
+    s += f'<rect x="{L}" y="{hy}" width="{R - L}" height="190" fill="#0E1628"/>'
+    s += '</g>' + lay(f'scenery {rid}track', f'<g clip-path="url(#{rid}pan)">' + rolling.track(rid, cam.cx, hy, bot, panes, E['size'], E['k'], rng, E['z0']) + '</g>') + f'<g clip-path="url(#{rid}pan)">'
+    for m, o in ((-2.45, .05), (-1.2, .045), (.15, .035), (1.05, .05), (2.35, .05)): s += poly([cam.pt(m + .1, G1, zz(m)), cam.pt(m + .34, G1, zz(m)), cam.pt(m + .1, G0, zz(m)), cam.pt(m - .14, G0, zz(m))], '#fff', f'opacity="{o}"')
+    s += '</g>' + ''.join(f'<polygon points="{P(p)}" fill="none" stroke="#C9A15A" stroke-width="2.6"/>' for p in panes)
+    s += pl(r(G1 + .12), '#C9A15A', 2.4, .85) + pl(r(G1 + .18), '#C9A15A', 1.1, .6) + pl(r(.8), '#C9A15A', 1.6, .8)
+    for x in edges[1:-1]:                                          # small brass studs where the posts meet the rail
+        c = cam.pt(x, G1 + .12, zz(x) - .02); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="3" fill="#E0B868"/>'
+    q = P(r(0) + [cam.pt(XW, 0, ZE - .02), cam.pt(-XW, 0, ZE - .02)]); tile = .31; z = -4 + tile*math.floor((ZE + 4)/tile)
+    s += f'<clipPath id="{rid}bow"><polygon points="{q}"/></clipPath><g clip-path="url(#{rid}bow)">'
+    k = round((z + 4)/tile)                                                     # same tiles as the rest of the floor, in step with it
+    for i in range(k, k + 5):
+        for j in range(int(2*XW/tile) + 1):
+            x = -XW + j*tile; s += poly([cam.pt(x, 0, -4 + i*tile), cam.pt(x + tile, 0, -4 + i*tile), cam.pt(x + tile, 0, -4 + (i + 1)*tile), cam.pt(x, 0, -4 + (i + 1)*tile)], '#4A1018' if (i + j) % 2 == 0 else '#3E0D15')
+    s += '</g>' + poly(r(0) + r(.1)[::-1], '#140804')
+    M = E['bench']; b = lambda y, d: r(y, d, M)                                        # bench: shadow, front, seat, back, buttons
+    s += poly(b(0, .5) + b(0, .72)[::-1], '#000', 'opacity=".35"') + poly(b(0, .5) + b(.07, .5)[::-1], '#140804') + poly(b(.07, .5) + b(.42, .5)[::-1], '#43101B')
+    s += poly(b(.42, .5) + b(.45, .1)[::-1], '#8A2433') + poly(b(.45, .1) + b(.8, .03)[::-1], f'url(#{rid}bench)') + pl(b(.45, .1), '#2A0810', 2, .7) + pl(b(.42, .5), '#C06070', 1.6, .5) + pl(b(.09, .5), '#C9A15A', 1.3, .7) + pl(b(.8, .03), '#C9A15A', 2, .9)
+    sh = lambda x, y, d: cam.pt(x*(1 - d/XW), y, zz(x) - d); n = 12
+    for i in range(1, n): x = -M + 2*M*i/n; s += line(sh(x, .79, .03), sh(x, .46, .1), '#3A0A14', 1.3, .8) + line(sh(x, .45, .1), sh(x, .42, .5), '#5A1420', 1, .7)
+    for i in range(n): c = sh(-M + 2*M*(i + .5)/n, .63, .06); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="1.7" fill="#3A0A14"/><circle cx="{c[0] - .5:.1f}" cy="{c[1] - .6:.1f}" r=".7" fill="#D08090" opacity=".7"/>'
+    for sg in (-1, 1): x = sg*M; s += pl([sh(x, .8, .03), sh(x, .45, .1), sh(x, .42, .5), sh(x, .07, .5)], '#C9A15A', 1.8, .8)      # brass edge at both ends
     return s
 
-def floor(cam, rid, rng):
-    s = floor_rect(cam, -7, -4, 7, WALLZ, '#3A0C14')
-    s += checker(cam, '#4A1018', '#3E0D15', (-7, 7, -4, WALLZ), size=.3)
-    # small gold medallion in every other tile
-    z = -1.4
-    while z < WALLZ:
-        X = -5.4
-        while X < 5.4:
-            cx, cy = cam.pt(X + .15, .002, z + .15)
-            sc = cam.scale(X, 0, z)
-            s += f'<ellipse cx="{cx:.1f}" cy="{cy:.1f}" rx="{sc*.035:.1f}" ry="{sc*.022:.1f}" fill="#C9A15A" opacity=".28"/>'
-            X += .6
-        z += .6
-    s += poly([cam.pt(-7, .001, WALLZ - .3), cam.pt(7, .001, WALLZ - .3), cam.pt(7, .001, WALLZ - .26), cam.pt(-7, .001, WALLZ - .26)], '#C9A15A', 'opacity=".45"')
-    s += f'<rect y="{cam.pt(0, 0, WALLZ)[1]:.0f}" width="{W}" height="{H}" filter="url(#{rid}grain)" opacity=".7"/>'
-    # cool moonlight falling in through the windows
-    for cx in WINDOWS:
-        q = [cam.pt(cx - WIN_W/2, 0, WALLZ - .02), cam.pt(cx + WIN_W/2, 0, WALLZ - .02), cam.pt(cx + WIN_W/2 + .3, 0, WALLZ - 1.4), cam.pt(cx - WIN_W/2 + .3, 0, WALLZ - 1.4)]
-        s += poly(q, f'url(#{rid}moonbeam)')
+def floor(cam, rid, E=ROUND):
+    XW, ZE = E['xw'], E['ze']
+    s = floor_rect(cam, -XW, ZN - 2, XW, ZE, '#3A0C14') + checker(cam, '#4A1018', '#3E0D15', (-XW, XW, -4, ZE), size=.31)
+    for i in range(-4, 5):
+        z = -3.7
+        while z < ZE:
+            c = cam.pt(i*.62, .002, z); k = cam.scale(0, 0, z); s += f'<ellipse cx="{c[0]:.1f}" cy="{c[1]:.1f}" rx="{k*.035:.1f}" ry="{k*.022:.1f}" fill="#C9A15A" opacity=".28"/>'; z += .62
+    for sg in (-1, 1):
+        s += poly([cam.pt(sg*(XW - .24), .001, -4), cam.pt(sg*(XW - .24), .001, ZE), cam.pt(sg*(XW - .28), .001, ZE), cam.pt(sg*(XW - .28), .001, -4)], '#C9A15A', 'opacity=".5"')
+        s += poly([cam.pt(sg*XW, .001, -4), cam.pt(sg*XW, .001, ZE), cam.pt(sg*(XW - .5), .001, ZE), cam.pt(sg*(XW - .5), .001, -4)], '#000', 'opacity=".22"')
+    s += f'<clipPath id="{rid}fl"><polygon points="{P([cam.pt(-XW, 0, -3), cam.pt(-XW, 0, ZE), cam.pt(XW, 0, ZE), cam.pt(XW, 0, -3)])}"/></clipPath><rect width="{W}" height="{H}" filter="url(#{rid}grain)" opacity=".7" clip-path="url(#{rid}fl)"/>'
     return s
 
-# ------------------------------------------------------------------ dining tables
-SIT = -.42                                   # a standing figure lowered by this much sits on the .46 m seat
-
+# ------------------------------------------------------------------ the guests
 def diner_arms(cam, rid, x, z, zg, d, guest, hs):
     """Two jointed arms: shoulder -> elbow at the table's far edge -> wrist on the cloth, then cuff and hand.
     hs: side (-1/1) of the hand that holds the glass, the side of the table lamp."""
@@ -360,26 +342,16 @@ def dining_table(cam, rid, x, z, guest=None, side=1, mirror=False, second_glass=
 
 # ------------------------------------------------------------------ scene
 def scene(cam, rid):
-    rng = random.Random(30)
-    b = f'<svg class="scene" viewBox="0 0 {W} {H}" width="{W}" height="{H}" aria-hidden="true"><defs>{defs_all(rid)}{extra_defs(rid)}</defs>'
-    b += f'<rect width="{W}" height="{H}" fill="#0C0706"/>'
-    b += wall(cam, rid, rng)
-    b += luggage_racks(cam, rid, rng)
-    b += clerestory(cam, rid)
-    b += floor(cam, rid, rng)
-    b += dining_table(cam, rid, *DTABLES[0], guest='flapper', side=1, mirror=True)
-    b += dining_table(cam, rid, *DTABLES[1], guest='suit', side=-1)
-    # steward with a tray, standing in the aisle next to the right-hand table
-    sx, sz = 2.42, 2.25
-    b += blob(cam, rid, sx, sz, .3, .6)
-    b += cast(cam, rid, sx, sz, 1.8, .45, (3.2, LAMP_H, 2.46), .3, maxlen=1.0)
-    b += standing(cam, rid, sx, sz, 'waiter', 1.8, live='balance band')
-    b += lamp_pool(cam, rid, r=2.3)
-    b += table_block(cam, rid, PENDANTS, pendant_fn=tulip_pendant)
-    b += f'<rect width="{W}" height="{H}" fill="url(#{rid}grade)"/>'
-    b += you_and_chair(cam, rid)
-    b += f'<rect width="{W}" height="{H}" fill="url(#{rid}vig)"/></svg>'
-    return b
+    rng = random.Random(30); r = f'<rect width="{W}" height="{H}" fill="url(#{rid}'
+    b = f'<svg class="scene" viewBox="0 0 {W} {H}" width="{W}" height="{H}" aria-hidden="true"><defs>{defs_all(rid)}{extra_defs(rid)}{wall_defs(cam, rid)}</defs><rect width="{W}" height="{H}" fill="#0C0706"/>'
+    b += floor(cam, rid) + round_end(cam, rid, rng) + side_wall(cam, rid, -1, rng) + side_wall(cam, rid, 1, rng)
+    T = [i*.08 for i in range(9)]                                               # where roof and walls meet the round end
+    for sg in (-1, 1): q = [cam.pt(sg*cove(t)[0], cove(t)[1], ZE) for t in T]; e = cam.pt(sg*XW, 0, ZE), cam.pt(sg*XW, YC, ZE); b += pl(q, '#5A3218', 7) + pl(q, '#C9A15A', 1.6, .85) + line(*e, '#5A3218', 5) + line(*e, '#C9A15A', 1.4, .7)
+    b += f'<rect width="{W}" height="300" filter="url(#{rid}woodgrain)" opacity=".1"/>' + rack(cam, rid, -1) + rack(cam, rid, 1)
+    b += blob(cam, rid, *STEWARD, .3, .6) + standing(cam, rid, *STEWARD, 'waiter', 1.8, live='balance band')
+    b += dining_table(cam, rid, *DTABLES[0], guest='flapper', side=1, mirror=True) + dining_table(cam, rid, *DTABLES[1], guest='suit', side=-1)
+    b += lamp_pool(cam, rid, r=2.3) + table_block(cam, rid, PENDANTS, pendant_fn=tulip_pendant) + r + 'grade)"/>'
+    return b + you_and_chair(cam, rid) + r + 'vig)"/></svg>'
 
 def tulip_pendant(cam, rid, x, y, z):
     """Frosted-glass tulip on a short brass rod from the low ceiling."""
@@ -398,10 +370,8 @@ def tulip_pendant(cam, rid, x, y, z):
 
 if __name__ == '__main__':
     cam = Cam(**CAMP)
-    frames = [frame_html('T1 · Night train dining car', scene(cam, 't1'), cam,
-                         'Across a Pullman salon car: windows on a moonlit landscape, velvet curtains, luggage racks, clerestory windows, dining tables with fringed lamps, a steward.',
-                         'Night train dining car · round 1')]
-    html, w = board_html(frames, 'Night train dining car')
+    frames = [frame_html('Night train', unlay(scene(cam, 't1')), cam, 'The last carriage of the night train.', 'Night train')]
+    html, w = board_html(frames, 'Night train')
     os.makedirs(os.path.join(BASE, 'out'), exist_ok=True)
     open(os.path.join(BASE, 'out', 'fd-train.dc.html'), 'w').write(html)
     print(w, len(html))

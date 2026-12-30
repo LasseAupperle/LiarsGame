@@ -76,13 +76,14 @@ def speakeasy(cam, rid):
     b += blob(cam, rid, 1.41, 2.9, .32, .6) + cast(cam, rid, 1.41, 2.9, 1.95, .55, (1.015, 2.18, 3.18), .45, maxlen=1.3) + standing(cam, rid, 1.41, 2.9, 'doorman', 1.9, live='band')
     return b, defs_all(rid) + sp.extra_defs(rid), sp.enamel_pendant, with_ashtray(cam, rid)[0]
 
+# the round end on a phone: a narrower car, so the picture shows three panes and the curve
+END = dict(xw=2.1, ze=3.25, bow=.9, g0=.86, g1=1.86, edges=[-2.0, -.95, .95, 2.0], bench=2.1, hy=88, bot=176, L=0, R=PW, moon=(516, 68, 13), z0=26.0, size=(PW, PH), k=1.5)
+
 def train(cam, rid):
     rng = random.Random(30)
-    old, tr.WALLZ = tr.WALLZ, 3.15
-    b = rect() + ' fill="#0C0706"/>' + tr.wall(cam, rid, rng) + tr.luggage_racks(Moved(cam, .95, 0, -.1), rid, rng) + tr.clerestory(cam, rid) + tr.floor(cam, rid, rng)
-    b += tr.dining_table(cam, rid, 1.3, 2.55, guest='suit', side=-1, second_glass=False)
+    b = rect() + ' fill="#0C0706"/>' + tr.floor(cam, rid, END) + tr.round_end(cam, rid, rng, END) + f'<rect width="{PW}" height="400" filter="url(#{rid}woodgrain)" opacity=".1"/>'
+    b += tr.dining_table(cam, rid, 1.3, 2.5, guest='suit', side=-1, second_glass=False)
     b += blob(cam, rid, -1.09, 2.65, .3, .6) + standing(cam, rid, -1.09, 2.65, 'waiter', 1.8, live='balance band')
-    tr.WALLZ = old
     return b, defs_all(rid) + tr.extra_defs(rid), tr.tulip_pendant
 
 def jazz(cam, rid):

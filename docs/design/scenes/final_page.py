@@ -163,7 +163,7 @@ if __name__ == '__main__':
     src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(BASE, 'source', 'fd-jazz-r9.dc.html')
     open(os.path.join(out, 'final-jazz.dc.html'), 'w').write(unlay(jazz(src)))
     for mod, name, rid, fn in (('speakeasy', 'Speakeasy back room', 'fs', 'final-speakeasy'),
-                               ('train', 'Night train dining car', 'ft', 'final-train'),
+                               ('train', 'Night train', 'ft', 'final-train'),
                                ('herringbone', 'Herringbone lounge', 'fh', 'final-herringbone')):
         open(os.path.join(out, fn + '.dc.html'), 'w').write(unlay(build(mod, name, rid)))
     print('ok')

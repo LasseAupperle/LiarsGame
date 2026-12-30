@@ -10,9 +10,6 @@ mo.PW, mo.PH, mo.K = W, H, 1                                                    
 
 CSS = '''
 .room{position:absolute;inset:0;overflow:hidden}.board{height:1010px}
-/* the figures are smaller than on the phone and the windows show more: less travel, a longer way for the landscape */
-.desk .far{--t:135s}.desk .near{--t:42s}.desk .streak{--t:8.5s}.desk .poles{--t:14s}
-.desk.lv-lively .far{--t:75s}.desk.lv-lively .near{--t:23s}.desk.lv-lively .streak{--t:4.4s}.desk.lv-lively .poles{--t:7.6s}
 .desk .trail{transform:scale(.42);transform-origin:50% 100%}
 .desk .shades{opacity:.5}.desk.lv-off .beam{opacity:0}
 .butler{--k:.5}.lv-lively .butler{--k:1.1}
@@ -49,7 +46,6 @@ def board(key):
     ds = []
     body = re.sub(r'<defs>(.*?)</defs>', lambda m: ds.append(m[1]) or '', body, flags=re.S)          # all definitions in one place, for every layer
     if key == 'train':
-        body = re.sub(r'<!--win--><g [^>]*>|</g><!--/win-->', '', body)       # the wall around the windows covers the rest of the landscape
         body = re.sub(r'<!--lay lamp (l\d)\|', r'<!--lay lamp \1 drift band|', body)
     for cls, q, *_ in pieces(body):
         n = len(re.findall(r'<(?:g|svg|text|linearGradient|clipPath|filter)\b[^>]*(?<!/)>', q)) - len(re.findall(r'</(?:g|svg|text|linearGradient|clipPath|filter)>', q))
@@ -66,7 +62,7 @@ def board(key):
     old = '</div>\n</x-dc>'; assert html.count(old) == 1
     html = html.replace(old, '<div class="under"><span class="lb">Background motion</span>' + mo.SEG + '<div><div class="hp dyn">{{ help }}</div>' + mo.STILL + '</div></div>' + old)
     old = '  renderVals() {\n    return {};\n  }\n'; assert html.count(old) == 1
-    return html.replace('</style>', mo.CSS + mo.SET_CSS + CSS + '</style>', 1).replace(old, mo.JS % (json.dumps(mo.HELP), '{}')).replace('"height":916', '"height":1010').replace('<div class="board">', '<div class="board" style="position:relative">', 1)
+    return html.replace('</style>', mo.CSS + mo.rolling.CSS + mo.SET_CSS + CSS + '</style>', 1).replace(old, mo.JS % (json.dumps(mo.HELP), '{}')).replace('"height":916', '"height":1010').replace('<div class="board">', '<div class="board" style="position:relative">', 1)
 
 if __name__ == '__main__':
     for k in sys.argv[1:] or ROOMS:
