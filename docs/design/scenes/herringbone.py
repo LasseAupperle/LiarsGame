@@ -247,8 +247,8 @@ def floor_lamp(cam, rid):
     tx, ty = cam.pt(x, y, z)
     sc = cam.scale(x, y, z)
     s = blob(cam, rid, x, z, .3, .5)
-    s += f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.3:.1f}" fill="url(#{rid}warmwall)"/>'
-    s += f'<circle cx="{tx:.1f}" cy="{ty - sc*.08:.1f}" r="{sc*.45:.1f}" fill="url(#{rid}glow)"/>'
+    s += lay('wallglow g1', f'<circle cx="{tx:.1f}" cy="{ty:.1f}" r="{sc*1.3:.1f}" fill="url(#{rid}warmwall)"/>'
+             f'<circle cx="{tx:.1f}" cy="{ty - sc*.08:.1f}" r="{sc*.45:.1f}" fill="url(#{rid}glow)"/>', (tx - sc*1.3, ty - sc*1.3, tx + sc*1.3, ty + sc*1.3))
     pool = circle_floor(cam, x, z, .85, y=.003)
     xs = [p[0] for p in pool]; ys = [p[1] for p in pool]
     s += f'<ellipse cx="{(min(xs)+max(xs))/2:.1f}" cy="{(min(ys)+max(ys))/2:.1f}" rx="{(max(xs)-min(xs))/2:.1f}" ry="{(max(ys)-min(ys))/2:.1f}" fill="url(#{rid}pool)"/>'
@@ -356,11 +356,11 @@ def scene(cam, rid):
     x, z = -2.64, 2.85
     b += blob(cam, rid, x, z, .3, .55)
     b += cast(cam, rid, x, z, 1.68, .4, (FLOOR_LAMP[0], 1.9, FLOOR_LAMP[2]), .3, maxlen=1.2, zmax=WALLZ - .05)
-    b += standing(cam, rid, x, z, 'flapper', 1.68, mirror=True)
+    b += standing(cam, rid, x, z, 'flapper', 1.68, mirror=True, live='dance band')
     # butler beside the fireplace, trolley in front of him; the fire is on his right
     b += blob(cam, rid, 4.05, 2.75, .3, .6)
     b += cast(cam, rid, 4.05, 2.75, 1.8, .45, (FIRE_LIGHT[0], 1.9, FIRE_LIGHT[2]), .3, maxlen=1.0)
-    b += standing(cam, rid, 4.05, 2.75, 'waiter', 1.8, mirror=True)
+    b += standing(cam, rid, 4.05, 2.75, 'waiter', 1.8, mirror=True, live='band butler')
     b += drinks_trolley(cam, rid, 3.12, 1.0)
     b += lamp_pool(cam, rid, r=2.3)
     b += table_block(cam, rid, PENDANTS)

@@ -7,7 +7,8 @@ sys.path.insert(0, os.path.join(BASE, 'lib')); sys.path.insert(0, BASE)
 from scene import *  # noqa
 import jazzband
 
-def jazz(src):
+def jazz(src, live=False):
+    """The jazz club; parts that can move are marked with lay(). live: for the moving version (shadows on layers of their own)."""
     s = open(src).read()
     f0 = s.index('<div class="fr"><div class="cap">R9 · fixes')
     end = s.index('\n</div>\n</x-dc>')
@@ -67,7 +68,7 @@ def jazz(src):
     first_bar = re.search(r'<svg x="865\.8"', fr).start()
     fr = fr[:first_bar] + bar_gap(cam, 'r9', 3.95, 3.55, 1.11, .24, 3.0) + fr[first_bar:]
     # J4-J7 band, instruments, piano, bar shelves and register come from lib/jazzband.py
-    shadows, players = jazzband.band(cam, 'r9')
+    shadows, players = jazzband.band(cam, 'r9', live)
     a, b = '<g opacity="0.5" filter="url(#r9softsh)">', '<polygon points="-168.3,255.2 1148.3,255.2'                       # their shadows on the curtain
     fr = between(a, b, shadows)
     a, b = '<polygon points="298.9,229.1', '<rect x="418" y="119" width="2.4"'                                        # contact shadows + four figures, up to the microphone
@@ -84,8 +85,38 @@ def jazz(src):
     a = '<ellipse cx="906.8" cy="290.8"'                                      # first glass on the counter: they stand in front of the register
     assert fr.count(a) == 1
     fr = fr.replace(a, jazzband.cash_register(cam, 'r9') + a)
+    fr = jazz_marks(fr, cam)
     html, _ = board_html([fr], 'Jazz club')
     return html
+
+def jazz_marks(fr, cam):
+    """Mark what can move besides the band: lights, flames, staff and guests, and the hanging lamps."""
+    def mark(a, b, cls, box, origin=None, art=lambda q: q):                     # from a up to (not including) b
+        nonlocal fr
+        assert fr.count(a) == 1, (fr.count(a), a)
+        i = fr.index(a); j = fr.index(b, i + len(a))
+        fr = fr[:i] + lay(cls, art(fr[i:j]), box, origin) + fr[j:]
+    a = '<ellipse cx="490" cy="119" rx="520" ry="160"'
+    mark(a, '<', 'spots', None)
+    m = re.search(r'<circle cx="(\d+)" cy="250" r="7" fill="url\(#r9glow\)"/>', fr)       # footlights: one weak old row of bulbs
+    mark(m[0], '<rect width="980" height="297"', 'foots', (110, 240, 860, 260))
+    a = '<circle cx="137" cy="261" r="94" fill="url(#r9candle)"/>'                 # the little lamp on the guest table
+    mark(a, '<', 'pool p1', (43, 167, 231, 355))
+    mark('<ellipse cx="137" cy="263" rx="1.3" ry="3.3"', '<', '', (129, 253, 145, 271), art=lambda q: turn(q, 137, 266.3, 'flame f2'))
+    a = '<circle cx="882.1" cy="69.8" r="43.0" fill="url(#r9neonglow)"/>'
+    mark(a, '<defs><linearGradient id="r9gap"', 'neon', (834, 22, 930, 118))
+    for x, w, h, cls in (('187.5', 85, 170, 'band butler'), ('674', 92.1, 184.2, 'band'), ('740.0', 110.8, 221.7, 'band'), ('865.8', 102.8, 205.7, 'band'), ('865.8', 102.8, 205.7, 'band')):
+        m = next(m for m in re.finditer(rf'<svg x="{re.escape(x)}[\d.]*" y="([\d.]+)" width="{w}"[^>]*viewBox="0 0 100 200"[^>]*>', fr) if fr[m.start() - 3:m.start()] != '-->')
+        e = fr.index('</svg>', m.end()) + 6; x_, y_ = float(re.match(r'<svg x="([\d.]+)', m[0])[1]), float(m[1])
+        fr = fr[:m.start()] + lay(cls, fr[m.start():e], (x_ - w*.3, y_ - h*.08, x_ + w*1.3, y_ + h*1.04)) + fr[e:]
+    a = '<circle cx="387" cy="155" r="2.3"'                                        # specks of dust in the stage light
+    mark(a, '<ellipse cx="490" cy="745"', 'dust band', None)
+    glow = f'<ellipse cx="{cam.pt(0, TY, 0)[0]:.0f}" cy="{cam.pt(0, TY, 0)[1]:.0f}" rx="330" ry="150" fill="url(#r9tablelamp)"/>'
+    assert fr.count(glow) == 1
+    fr = fr.replace(glow, glow + table_lights(cam, -.44))
+    for i, (key, x, end) in enumerate((('411', 411.6, '<defs><linearGradient id="r9cord568"'), ('568', 568.4, '<rect width="980" height="740" fill="url(#r9grade)"'))):
+        mark(f'<defs><linearGradient id="r9cord{key}"', end, f'lamp l{i}', (x - 160, 0, x + 160, 480), (x, 278.6))
+    return fr
 
 def build(mod, name, rid):
     m = importlib.import_module(mod)

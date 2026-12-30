@@ -3,7 +3,7 @@ World: stage floor at y = STAGE, from z = 3.05 (footlights) to the curtain at z 
 import math, random, re
 from cam import *
 import props3d as p3
-from scene import arm, fist, cuff, shoe, limb, SKIN, turn, playing
+from scene import arm, fist, cuff, shoe, limb, SKIN, turn, playing, lay, unlay
 
 STAGE, CURTAIN = .34, 4.5
 RIMC = '#E8B070'
@@ -305,21 +305,26 @@ def defs(rid):
             f'<linearGradient id="{rid}case" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1E1514"/><stop offset=".3" stop-color="#120C0C"/><stop offset=".55" stop-color="#2A1E1C"/><stop offset="1" stop-color="#080505"/></linearGradient>'
             f'<linearGradient id="{rid}lid" x1="0" y1="1" x2=".6" y2="0"><stop offset="0" stop-color="#7A5224" stop-opacity=".6"/><stop offset=".45" stop-color="#3A2418" stop-opacity=".45"/><stop offset="1" stop-color="#140E0E" stop-opacity="0"/></linearGradient></defs>')
 
-def band(cam, rid):
-    """(shadows on the curtain, the band itself)."""
-    figs = [(art_box(531, 86, 68, 136, drummer(rid)), (565, 222)), ]
+def band(cam, rid, live=False):
+    """(shadows on the curtain, the band itself). live: every shadow on a layer of its own; the layer moves, not the arms in it, so its blur is drawn once."""
+    drum = lay('band', art_box(531, 86, 68, 136, drummer(rid)), (500, 70, 640, 236))
     legs, body = pianist(cam, rid)
     pno = piano(cam, rid)
-    figs.append((legs + pno + body, cam.pt(PX + .5, PY, 3.7)))
-    figs.append((art_box(245, 75, 78, 156, bassist(rid)), (284, 231)))
-    figs.append((art_box(349, 86, 76, 152, saxophonist(rid)), (387, 238)))
+    figs = [('', drum, (565, 222)),
+            ('', legs + pno + lay('band', body, (600, 60, 720, 256)), cam.pt(PX + .5, PY, 3.7)),
+            ('sway', lay('sway band', art_box(245, 75, 78, 156, bassist(rid)), (220, 40, 350, 244), (284, 231)), (284, 231)),
+            ('lean', lay('band', art_box(349, 86, 76, 152, saxophonist(rid)), (320, 60, 450, 250)), (387, 238))]
     sh = ''
-    for art, foot in figs:
-        art_ = re.sub(r'<polygon [^>]*class="noshadow"[^>]*/>|<clipPath.*?</clipPath>', '', art, flags=re.S)
-        sh += on_curtain(art_, foot)
-    sh = f'<g opacity=".5" filter="url(#{rid}softsh)">{sh}</g>'
+    for cls, art, foot in figs:
+        art_ = re.sub(r'<polygon [^>]*class="noshadow"[^>]*/>|<clipPath.*?</clipPath>', '', unlay(art), flags=re.S)
+        one = on_curtain(art_, foot)
+        if live:                                                               # the box also takes in what the blur adds
+            one = re.sub(r' class="(?:nod [\w-]+|pluck|lean|hit[lr](?:-arm)?|keyl|keyr)"', '', one)
+            one = lay(('mv band ' + cls).strip(), f'<g filter="url(#{rid}softsh)">{one}</g>', (foot[0] - 120, 0, foot[0] + 230, foot[1] + 20), (foot[0] + 24, foot[1] - 15 - (64 if cls == 'lean' else 0)))
+        sh += one
+    sh = lay('html', '<div class="shades">') + sh + lay('html', '</div>') if live else f'<g opacity=".5" filter="url(#{rid}softsh)">{sh}</g>'
     pads = ''.join(f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="#000" opacity=".55" filter="url(#{rid}blur2)"/>' for x, y, rx, ry in ((284, 231, 24, 6), (387, 237, 26, 6), (566, 222, 48, 7), (cam.pt(*[PIANIST[0], PY, PIANIST[1]])[0], cam.pt(PIANIST[0], PY, PIANIST[1])[1], 26, 8)))
-    return sh, defs(rid) + pads + ''.join(a.replace(' class="noshadow"', '') for a, _ in figs) + candelabra(cam, rid)
+    return sh, defs(rid) + pads + ''.join(a.replace(' class="noshadow"', '') for _, a, _ in figs) + lay('candles', candelabra(cam, rid), (655, 70, 760, 175))
 
 # ------------------------------------------------------------------ bar: bottle shelves and cash register
 def bar_shelves(cam, rid, xw=4.0, z0=.54, z1=2.78):

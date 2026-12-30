@@ -156,7 +156,8 @@ def candle_wall_shadows(cam, rid):
     """Guests between the candle and the back wall throw big soft shadows up the bricks."""
     lx, ly, lz = CANDLE
     gx, gy = cam.pt(lx, 1.35, WALLZ - .02)
-    out = f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{cam.scale(lx, 1.3, WALLZ) * 1.3:.1f}" ry="{cam.scale(lx, 1.3, WALLZ) * .95:.1f}" fill="url(#{rid}warmwall)"/>'
+    rx, ry = cam.scale(lx, 1.3, WALLZ) * 1.3, cam.scale(lx, 1.3, WALLZ) * .95
+    out = lay('pool p0', f'<ellipse cx="{gx:.1f}" cy="{gy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="url(#{rid}warmwall)"/>', (gx - rx, gy - ry, gx + rx, gy + ry))
     out += f'<g opacity=".24" filter="url(#{rid}blur2)">'
     for gx, gz, kind, hgt in ((3.22, 3.32, 'flapper', 1.68), (3.82, 3.3, 'suit', 1.8)):
         sc_ = (WALLZ - .01 - lz) / (gz - lz)
@@ -167,6 +168,7 @@ def candle_wall_shadows(cam, rid):
         hpx = a[1] - b_[1]; w = hpx * .5
         art = re.sub(r'fill="[^"]+"', 'fill="#000"', person_art(kind, rid))
         art = re.sub(r'stroke="[^"]+"', 'stroke="none"', art)
+        art = re.sub(r' class="[^"]+"', '', art)                              # the shadows stand still at every level
         if kind == 'suit':                                                    # matches the mirrored figure
             art = f'<g transform="translate(100 0) scale(-1 1)">{art}</g>'
         out += f'<svg x="{a[0] - w/2:.1f}" y="{b_[1]:.1f}" width="{w:.1f}" height="{hpx:.1f}" viewBox="0 0 100 200" overflow="visible">{art}</svg>'
@@ -268,11 +270,11 @@ def barrel_table_props(cam, rid):
     # candle in a bottle
     bx, by = cam.pt(x, 1.0, z)
     sc = cam.scale(x, 1.0, z)
-    s += f'<circle cx="{bx:.1f}" cy="{by - sc*.12:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}candle)"/>'
+    s += lay('pool p0', f'<circle cx="{bx:.1f}" cy="{by - sc*.12:.1f}" r="{sc*.9:.1f}" fill="url(#{rid}candle)"/>', (bx - sc*.9, by - sc*1.02, bx + sc*.9, by + sc*.78))
     s += f'<path d="M{bx - sc*.035:.1f} {by:.1f} L{bx - sc*.035:.1f} {by - sc*.06:.1f} L{bx - sc*.012:.1f} {by - sc*.09:.1f} L{bx + sc*.012:.1f} {by - sc*.09:.1f} L{bx + sc*.035:.1f} {by - sc*.06:.1f} L{bx + sc*.035:.1f} {by:.1f}Z" fill="#2E4A2A"/>'
     s += f'<path d="M{bx - sc*.012:.1f} {by - sc*.09:.1f} L{bx - sc*.016:.1f} {by - sc*.06:.1f} M{bx + sc*.012:.1f} {by - sc*.09:.1f} L{bx + sc*.018:.1f} {by - sc*.05:.1f}" stroke="#EDE3CC" stroke-width="1.4"/>'
     s += f'<rect x="{bx - sc*.01:.1f}" y="{by - sc*.14:.1f}" width="{sc*.02:.1f}" height="{sc*.05:.1f}" fill="#EDE3CC"/>'
-    s += f'<ellipse cx="{bx:.1f}" cy="{by - sc*.16:.1f}" rx="{sc*.012:.1f}" ry="{sc*.026:.1f}" fill="#FFE2A0"/>'
+    s += lay('', turn(f'<ellipse cx="{bx:.1f}" cy="{by - sc*.16:.1f}" rx="{sc*.012:.1f}" ry="{sc*.026:.1f}" fill="#FFE2A0"/>', bx, by - sc*.137, 'flame f0'), (bx - 8, by - sc*.16 - 10, bx + 8, by - sc*.16 + 8))
     gx, gy = cam.pt(x - .2, 1.0, z - .1)
     s += p3.glass_highball(gx, gy, sc * .9, '#B8782A')
     gx, gy = cam.pt(x + .22, 1.0, z - .05)
@@ -351,7 +353,7 @@ def scene(cam, rid):
     # doorman beside the door (light from the bulb above: shadow falls forward)
     b += blob(cam, rid, 2.62, 3.45, .32, .6)
     b += cast(cam, rid, 2.62, 3.45, 1.95, .55, DOOR_BULB, .45, maxlen=1.3)
-    b += standing(cam, rid, 2.62, 3.45, 'doorman', 1.95)
+    b += standing(cam, rid, 2.62, 3.45, 'doorman', 1.95, live='band')
     # bar with barman, stools, everything near the bar sorted by depth
     b += bar(cam, rid, rng)
     for _, svg_ in sorted(bar_stools(cam, rid), key=lambda t: -t[0]):
@@ -360,7 +362,7 @@ def scene(cam, rid):
     for gx, gz, kind in ((3.22, 3.32, 'flapper'), (3.82, 3.3, 'suit')):
         b += blob(cam, rid, gx, gz, .3, .55)
         b += cast(cam, rid, gx, gz, 1.75, .4, PENDANTS[1], .3, maxlen=1.4)
-        b += standing(cam, rid, gx, gz, kind, 1.8 if kind == 'suit' else 1.68, mirror=(kind == 'suit'))
+        b += standing(cam, rid, gx, gz, kind, 1.8 if kind == 'suit' else 1.68, mirror=(kind == 'suit'), live='band')
     b += barrel_table(cam, rid)
     b += barrel_table_props(cam, rid)
     b += lamp_pool(cam, rid, r=2.3)

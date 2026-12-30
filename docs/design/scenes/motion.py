@@ -21,7 +21,7 @@ CSS = '''
 .beam{animation:beam 13s ease-in-out infinite;transform-origin:var(--o)}.beam.b1{animation-duration:17s;animation-delay:-5s}
 @keyframes beam{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(7deg)}}
 .pool{animation:cglow 2.3s ease-in-out infinite}.pool.p1{animation-duration:2.9s;animation-delay:-1.2s}
-.lampglow{animation:lampglow 6s ease-in-out infinite}.lampglow.l1{animation-duration:7.7s;animation-delay:-2.9s}.lampglow.felt{animation-duration:9.4s;animation-delay:-1.7s}@keyframes lampglow{0%,100%{opacity:.5}50%{opacity:1}}
+.lampglow{animation:lampglow 6s ease-in-out infinite}.lampglow.l1{animation-duration:7.7s;animation-delay:-2.9s}.lampglow.feltglow{animation-duration:9.4s;animation-delay:-1.7s}@keyframes lampglow{0%,100%{opacity:.5}50%{opacity:1}}
 .pluck,.hitl,.hitr,.hitl-arm,.hitr-arm,.keyl,.keyr,.nod,.lean,.sway{animation-timing-function:ease-in-out;animation-iteration-count:infinite}
 /* everything loops over whole beats and starts together, so the band plays in time */
 .pluck{animation-name:pluck;animation-duration:var(--beat)}
@@ -70,7 +70,7 @@ CSS = '''
 .fglow{will-change:opacity!important;animation:cglow 2.1s ease-in-out infinite}
 .room:not(.lv-lively) .spark{animation:none}.spark{animation:spark 2.6s ease-out infinite}.spark.k1{animation-duration:3.4s;animation-delay:-1.4s}.spark.k2{animation-duration:2.2s;animation-delay:-.7s}.spark.k3{animation-duration:3.9s;animation-delay:-2.5s}
 .spark.k0{--x:7px}.spark.k1{--x:-9px}.spark.k2{--x:3px}.spark.k3{--x:-4px}
-@keyframes spark{0%,25%{transform:translate(0,0);opacity:0}32%{opacity:1}60%{transform:translate(calc(var(--x)*-.4),-26px);opacity:.8}100%{transform:translate(var(--x),-60px);opacity:0}}
+@keyframes spark{0%,25%{transform:translate(0,0);opacity:0}32%{opacity:1}60%{transform:translate(calc(var(--rise,1)*var(--x)*-.4),calc(var(--rise,1)*-26px));opacity:.8}100%{transform:translate(calc(var(--rise,1)*var(--x)),calc(var(--rise,1)*-60px));opacity:0}}
 .spin{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .dance{animation:dance calc(var(--beat)*4) ease-in-out infinite}@keyframes dance{0%,100%{transform:rotate(calc(var(--k)*-.6deg))}50%{transform:rotate(calc(var(--k)*.6deg))}}
 .h-flap{animation-name:hflap;animation-duration:calc(var(--beat)*4)}@keyframes hflap{0%,100%{transform:rotate(calc(var(--k)*-1.5deg))}25%,75%{transform:rotate(0deg) translateY(calc(var(--k)*.5px))}50%{transform:rotate(calc(var(--k)*1.5deg))}}
@@ -92,7 +92,8 @@ CSS = '''
 
 def snap(box):
     """Layers start and end on whole css pixels, or the browser shifts them a little against what is behind them."""
-    return [3 * math.floor(v / 3) for v in box[:2]] + [3 * math.ceil(v / 3) for v in box[2:]]
+    u = 3 if K == 1.5 else 1
+    return [u * math.floor(v / u) for v in box[:2]] + [u * math.ceil(v / u) for v in box[2:]]
 
 def layer(svg, box=None, cls='', style=''):
     x0, y0, x1, y1 = snap(box) if box else (0, 0, PW, PH)
@@ -167,7 +168,7 @@ def assemble(cam, rid, out, body, d, front, tip=None, lights=(), lampfn=None, be
     below: where the glow sits under the shade (0 = the shade itself is lit from inside); drift: classes for the hanging lamps that already move in Calm."""
     out.append(layer(front)); body += front
     tx, ty = cam.pt(0, TY, 0); u = cam.scale(0, TY, 0)
-    out.append(f'<div class="gl lampglow felt" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
+    out.append(f'<div class="gl lampglow feltglow" style="left:{(tx - u*.95) / K:.1f}px;top:{(ty - u*.5) / K:.1f}px;width:{u*1.9 / K:.1f}px;height:{u / K:.1f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>')
     for i, (x, y) in enumerate(lights):
         v = cam.scale(1.03, TY, .1); inward = 1 if i == 0 else -1
         out.append(f'<div class="gl pool p{i}" style="left:{(x + inward*v*.12 - v*.42) / K:.1f}px;top:{(y - v*.12) / K:.1f}px;width:{v*.84 / K:.1f}px;height:{v*.5 / K:.1f}px;background:radial-gradient(closest-side,rgba(255,170,80,.34),transparent)"></div>')
@@ -194,7 +195,16 @@ def moving(svg):
     out = []
     for cls, q, box, o in pieces(svg):
         if cls is None: out.append(layer(q)); continue
-        x0, y0 = snap(box)[:2]
+        if cls == 'html': out.append(q); continue                              # page code around the layers that follow
+        x0, y0, x1, y1 = snap(box or (0, 0, PW, PH))
+        if cls == 'candles': out.append(layer(flames(q), box)); continue
+        if cls == 'smoke': out.append(wisps(o)); continue
+        if cls == 'felt':
+            out.append(f'<div class="gl lampglow feltglow" style="left:{x0 / K:.0f}px;top:{y0 / K:.0f}px;width:{(x1 - x0) / K:.0f}px;height:{(y1 - y0) / K:.0f}px;background:radial-gradient(closest-side,rgba(255,206,140,.13),transparent)"></div>'); continue
+        if cls.startswith('lamp '):                                            # lamp and light swing together
+            r = 58; g = f'<div class="gl lampglow {cls[5:]}" style="left:{(o[0] - r - x0) / K:.1f}px;top:{(o[1] - r*.1 - y0) / K:.1f}px;width:{2*r / K:.0f}px;height:{2*r / K:.0f}px;background:radial-gradient(closest-side,rgba(255,214,140,.34),transparent)"></div>'
+            out.append(f'<div class="ly mv swing {cls[5:]}" style="left:{x0 / K:.1f}px;top:{y0 / K:.1f}px;width:{(x1 - x0) / K:.1f}px;height:{(y1 - y0) / K:.1f}px;--o:{(o[0] - x0) / K:.1f}px -120px">{g}'
+                       + layer(q, box).replace(f'left:{x0 / K:.2f}px;top:{y0 / K:.2f}px', 'left:0;top:0', 1) + '</div>'); continue
         out.append(layer(q, box, 'mv ' + cls, f'transform-origin:{(o[0] - x0) / K:.1f}px {(o[1] - y0) / K:.1f}px' if o else ''))
     return out
 

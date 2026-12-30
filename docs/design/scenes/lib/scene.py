@@ -193,6 +193,16 @@ def scaled(s, a, b, k):
     p = lambda v: v and tuple(b[i % 2] + (q - a[i % 2]) * k for i, q in enumerate(v))
     return ''.join(lay(c, t + q + '</g>', p(box), p(o)) if c is not None else t + q + '</g>' for c, q, box, o in pieces(s))
 
+def hung(cam, svg, x, y, z, i):
+    """A lamp on its cord, swinging from a point above the picture."""
+    X, Y = cam.pt(x, y, z)
+    return lay(f'lamp l{i}', svg, (X - 160, 0, X + 160, Y + 200), (X, Y))
+
+def table_lights(cam, x):
+    """Marks for what only the moving rooms have over the table: the felt glowing along, and smoke from the cigarette on the far rail."""
+    tx, ty = cam.pt(0, TY, 0); sx, sy = cam.pt(x + .07, TY + .036 + .022, TAB['b'] - .095)
+    return lay('felt', '', (tx - 330, ty - 150, tx + 330, ty + 150)) + lay('smoke', '', (sx - 1, sy - 1, sx + 1, sy + 1), (sx, sy))
+
 def head_on(neck, chin, F, body, cls):
     """Neck first, in the shade of the chin; then the head, which can nod about the jaw."""
     x, y, w, h = neck
@@ -495,8 +505,9 @@ def table_block(cam, rid, pendants, pendant_fn=None):
     b += rail_props(cam, rid)
     tx, ty = cam.pt(0, TY, 0)
     b += f'<ellipse cx="{tx:.0f}" cy="{ty:.0f}" rx="330" ry="150" fill="url(#{rid}tablelamp)"/>'
-    for (x, y, z) in pendants:
-        b += (pendant_fn or p3.pendant)(cam, rid, x, y, z)
+    b += table_lights(cam, -.44)
+    for i, (x, y, z) in enumerate(pendants):
+        b += hung(cam, (pendant_fn or p3.pendant)(cam, rid, x, y, z), x, y, z, i)
     return b
 
 # ---------------------------------------------------------------- page

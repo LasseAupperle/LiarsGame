@@ -373,7 +373,7 @@ def scene(cam, rid):
     sx, sz = 2.35, 2.25
     b += blob(cam, rid, sx, sz, .3, .6)
     b += cast(cam, rid, sx, sz, 1.8, .45, (3.2, LAMP_H, 2.46), .3, maxlen=1.0)
-    b += standing(cam, rid, sx, sz, 'waiter', 1.8)
+    b += standing(cam, rid, sx, sz, 'waiter', 1.8, live='balance band')
     b += lamp_pool(cam, rid, r=2.3)
     b += table_block(cam, rid, PENDANTS, pendant_fn=tulip_pendant)
     b += f'<rect width="{W}" height="{H}" fill="url(#{rid}grade)"/>'
