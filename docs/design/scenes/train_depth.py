@@ -43,7 +43,9 @@ def side_wall(cam, rid, sg, rng, with_moon=False):
     z = -.62
     while z < ZE - .5:
         q = [cam.pt(sg*cove(t)[0], cove(t)[1], zz) for t, zz in ((.13, z), (.13, z + .5), (.27, z + .5), (.27, z))]
-        s += poly(q, '#1A2A4A') + f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1.1"/>'
+        s += poly(q, '#1A2A4A')
+        for i in range(4): u, v = .1 + .8*((i*.37 + z*.61) % 1), .15 + .7*((i*.53 + z*.29 + (sg > 0)*.4) % 1); c = cam.pt(sg*cove(.13 + .14*v)[0], cove(.13 + .14*v)[1], z + .5*u); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="{.6 + .25*(i % 3):.2f}" fill="#fff" opacity="{.35 + .12*(i % 4):.2f}"/>'
+        s += f'<polygon points="{P(q)}" fill="none" stroke="#C9A15A" stroke-opacity=".6" stroke-width="1.1"/>'
         m = [cam.pt(sg*cove(t)[0], cove(t)[1], z + .25) for t in (.13, .27)]; s += line(*m, '#C9A15A', .9, .4)
         z += .8
     z = -.72
@@ -84,21 +86,22 @@ def side_wall(cam, rid, sg, rng, with_moon=False):
                 s += pl([(a[0] + (b[0] - a[0])*f, a[1] + (b[1] - a[1])*f) for a, b in zip(inn, out)], c, 1.6 + 1.4*(k == 0), o)
             s += poly([inn[11], out[10], out[11], inn[12]], '#B08A45') + pl([inn[12], out[11]], '#3A0A14', 1, .7)   # the sash lies around the velvet
         s += line(w(z0 - .24, WY1 + .06, .06), w(z1 + .24, WY1 + .06, .06), '#C9A15A', 2.8 - k*.6)
-    for z in PIERS[1:]:
+    for z in [p for p in PIERS[1:] if p < ZE - .2]:
         a = w(z, 1.42, .07); k = cam.scale(sg*XW, 1.42, z); R = k*.62
         s += f'<circle cx="{a[0]:.1f}" cy="{a[1]:.1f}" r="{R:.1f}" fill="url(#{rid}warmwall)"/>' + line((a[0], a[1]), (a[0], a[1] + k*.13), '#8A6A30', k*.03)
         s += f'<path d="M{a[0] - k*.06:.1f} {a[1]:.1f} Q{a[0]:.1f} {a[1] - k*.17:.1f} {a[0] + k*.06:.1f} {a[1]:.1f}Z" fill="url(#{rid}frost)"/>'
     return s
 
-def rack(cam, rid, sg):
-    """Brass luggage rack along the wall, drawn from the far end towards us."""
+def rack(cam, rid, sg, end=None):
+    """Brass luggage rack along the wall, drawn from the far end towards us. end: where it stops (z)."""
+    ZE = end or globals()["ZE"]
     xo, xi = sg*XW, sg*(XW - RD)
     q = lambda x, y, z: cam.pt(x, y, z)
     s = poly([q(xi, RY, ZN), q(xi, RY, ZE), q(xo, RY, ZE), q(xo, RY, ZN)], '#2A170C')
     for i in range(1, 6): x = xo + (xi - xo)*i/6; s += line(q(x, RY, ZN), q(x, RY, ZE), '#50321A', 1)
     items = [(4.2, .55, .24, '#5A3A20'), (3.1, .7, .3, '#6A1E22'), (2.0, .62, .22, '#2A3A4A'), (.75, .8, .3, '#5A3A20'), (-.35, .6, .22, '#3A2A1A')] if sg < 0 else \
             [(4.3, .5, .2, '#2A3A4A'), (3.3, .66, .28, '#4A3A2A'), (1.95, .7, .3, '#4A2E1E'), (.9, .55, .24, '#6A1E22'), (-.4, .75, .28, '#2A3A4A')]
-    for z, L, h, col in items:
+    for z, L, h, col in [i for i in items if i[0] + i[1] < ZE - .1]:
         a, b = sorted((sg*(XW - .04), sg*(XW - .32)))
         s += box(cam, a, b, RY, RY + h, z, z + L, mix(col, '#000000', .35), col, mix(col, '#ffffff', .1))
         xf = sg*(XW - .322)
@@ -107,6 +110,7 @@ def rack(cam, rid, sg):
         c = [q(xf, RY + h*(.5 + .16*math.sin(math.pi*i/8)), z + L*(.4 + .2*i/8)) for i in range(9)]; s += pl(c, '#C9A15A', 1.6)
     s += poly([q(xi, RY, ZN), q(xi, RY, ZE), q(xi, RY - .035, ZE), q(xi, RY - .035, ZN)], '#6A4422') + line(q(xi, RY - .035, ZN), q(xi, RY - .035, ZE), '#C9A15A', 1.2, .7)
     s += line(q(xi, RY + .13, ZN), q(xi, RY + .13, ZE), '#C9A15A', 2)
+    if end: s += line(q(xi, RY - .03, ZE), q(xi, RY + .13, ZE), '#C9A15A', 1.8) + line(q(xi, RY + .13, ZE), q(xo, RY + .13, ZE), '#C9A15A', 1.6) + line(q(xi, RY - .02, ZE), q(xo, RY - .02, ZE), '#C9A15A', 1.4)
     z = -.72
     while z < ZE:
         s += line(q(xi, RY, z), q(xi, RY + .13, z), '#C9A15A', 1.4) + line(q(xo, RY - .24, z), q(xi, RY - .02, z), '#8A6A30', 2); z += .8
@@ -180,6 +184,71 @@ def glass_end(cam, rid, rng):
     for x in [-2.7 + .45*i for i in range(13)]: s += line(cam.pt(x, .8, zz(x) - .03), cam.pt(x*.985, .46, zz(x) - .07), '#3A0A14', 1.1, .8)
     return s
 
+BOW = .9                                      # how far the round end bulges out
+
+def round_end(cam, rid, rng):
+    """The short last carriage: the round glass end stands close behind the players. Track, hills and moon behind the glass, a velvet bench under it."""
+    zz = lambda x: ZE + BOW*math.cos(math.pi*x/(2*XW)); N = 62; xs = [-XW + 2*XW*i/N for i in range(N + 1)]
+    r = lambda y, d=0, m=XW: [cam.pt(x*(1 - d/XW), y, zz(x) - d) for x in xs if abs(x) <= m + 1e-6]
+    G0, G1 = .86, 2.42; edges = [-2.9, -1.95, -.74, .74, 1.95, 2.9]
+    s = poly(r(0) + r(3.6)[::-1], f'url(#{rid}endw)'); panes = []
+    for a, b in zip(edges, edges[1:]):
+        X = [a + .05 + (b - a - .1)*i/12 for i in range(13)]; panes.append([cam.pt(x, G0, zz(x)) for x in X] + [cam.pt(x, G1, zz(x)) for x in X[::-1]])
+    hy, bot, L, R = 112, 196, 190, 790; mx, my = 616, 72
+    s += f'<clipPath id="{rid}pan">' + ''.join(f'<polygon points="{P(p)}"/>' for p in panes) + f'</clipPath><g clip-path="url(#{rid}pan)"><rect x="{L}" y="0" width="{R - L}" height="{hy + 8}" fill="url(#{rid}night)"/>'
+    for i in range(85):
+        x, y = L + rng.random()*(R - L), 30 + rng.random()*(hy - 50)
+        if math.hypot(x - mx, y - my) > 36: s += f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{.5 + rng.random()*.8:.1f}" fill="#fff" opacity="{.3 + rng.random()*.5:.2f}"/>'
+    s += moon(rid, mx, my, 13)
+    ridge = lambda x, k, a: hy - a - a*.7*math.sin(x/47 + k) - a*.4*math.sin(x/19 + 2*k)
+    for k, a, c in ((.6, 11, '#141D33'), (2.4, 5, '#0C1322')): s += f'<polygon points="{L},{hy + 2} ' + ' '.join(f'{x},{ridge(x, k, a):.1f}' for x in range(L, R + 1, 6)) + f' {R},{hy + 2}" fill="{c}"/>'
+    s += f'<rect x="{L}" y="{hy}" width="{R - L}" height="110" fill="#0E1628"/>'
+    for i in range(9):                                                          # moonlight lies in long strips over the fields
+        t = ((i + 1)/9)**1.8; y = hy + (bot - hy)*t
+        for d in (-1, 1): x0 = 490 + d*(26 + 95*t + rng.random()*50); s += line((x0, y), (x0 + d*(40 + 110*t), y), '#5A6E98', .8 + 1.6*t, .22)
+    h = bot - hy; s += f'<polygon points="489,{hy} 491,{hy} {490 + h*.92:.0f},{bot} {490 - h*.92:.0f},{bot}" fill="#1C253A"/>'
+    for i in range(1, 19):                                                      # sleepers: closer together the further away
+        t = (i/18)**2.3; y = hy + h*t; s += line((490 - h*t*.72, y), (490 + h*t*.72, y), '#36435F', .6 + 4*t)
+    for d in (-1, 1): s += f'<polygon points="{490 + d*.5},{hy} {490 + d*(h*.5 - 1.6):.1f},{bot} {490 + d*(h*.5 + 1.6):.1f},{bot}" fill="#B9C7E4"/>'
+    for d in (-1, 1):
+        tops = []
+        for t in (.05, .12, .26, .6):                                           # telegraph poles beside the track, joined by a wire
+            x = 490 + d*(12 + 330*t); y = hy + 60*t; q = 14 + 95*t; tops.append((x, y - q + 4 + 3*t)); w_ = 1 + 3*t
+            s += line((x, y), (x, y - q), '#04060C', w_) + line((x - 3 - 11*t, y - q + 4 + 3*t), (x + 3 + 11*t, y - q + 4 + 3*t), '#04060C', .9 + 2*t)
+        for a, b in zip(tops, tops[1:]): s += f'<path d="M{a[0]:.1f} {a[1]:.1f} Q{(a[0] + b[0])/2:.1f} {(a[1] + b[1])/2 + 5:.1f} {b[0]:.1f} {b[1]:.1f}" fill="none" stroke="#04060C" stroke-width=".9" opacity=".8"/>'
+    for m, o in ((-2.45, .05), (-1.2, .045), (.15, .035), (1.05, .05), (2.35, .05)): s += poly([cam.pt(m + .1, G1, zz(m)), cam.pt(m + .34, G1, zz(m)), cam.pt(m + .1, G0, zz(m)), cam.pt(m - .14, G0, zz(m))], '#fff', f'opacity="{o}"')
+    s += '</g>' + ''.join(f'<polygon points="{P(p)}" fill="none" stroke="#C9A15A" stroke-width="2.6"/>' for p in panes)
+    s += pl(r(2.54), '#C9A15A', 2.4, .85) + pl(r(2.6), '#C9A15A', 1.1, .6) + pl(r(.8), '#C9A15A', 1.6, .8)
+    for x in (-1.95, 1.95, -.74, .74):                                          # small brass studs where the posts meet the rail
+        c = cam.pt(x, 2.54, zz(x) - .02); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="3" fill="#E0B868"/>'
+    q = P(r(0) + [cam.pt(XW, 0, ZE - .02), cam.pt(-XW, 0, ZE - .02)]); tile = .31; z = -4 + tile*math.floor((ZE + 4)/tile)
+    s += f'<clipPath id="{rid}bow"><polygon points="{q}"/></clipPath><g clip-path="url(#{rid}bow)">'
+    k = round((z + 4)/tile)                                                     # same tiles as the rest of the floor, in step with it
+    for i in range(k, k + 5):
+        for j in range(20):
+            x = -XW + j*tile; s += poly([cam.pt(x, 0, -4 + i*tile), cam.pt(x + tile, 0, -4 + i*tile), cam.pt(x + tile, 0, -4 + (i + 1)*tile), cam.pt(x, 0, -4 + (i + 1)*tile)], '#4A1018' if (i + j) % 2 == 0 else '#3E0D15')
+    s += '</g>' + poly(r(0) + r(.1)[::-1], '#140804')
+    M = 2.2; b = lambda y, d: r(y, d, M)                                        # bench: shadow, front, seat, back, buttons
+    s += poly(b(0, .5) + b(0, .72)[::-1], '#000', 'opacity=".35"') + poly(b(0, .5) + b(.07, .5)[::-1], '#140804') + poly(b(.07, .5) + b(.42, .5)[::-1], '#43101B')
+    s += poly(b(.42, .5) + b(.45, .1)[::-1], '#8A2433') + poly(b(.45, .1) + b(.8, .03)[::-1], f'url(#{rid}bench)') + pl(b(.45, .1), '#2A0810', 2, .7) + pl(b(.42, .5), '#C06070', 1.6, .5) + pl(b(.09, .5), '#C9A15A', 1.3, .7) + pl(b(.8, .03), '#C9A15A', 2, .9)
+    sh = lambda x, y, d: cam.pt(x*(1 - d/XW), y, zz(x) - d); n = 12
+    for i in range(1, n): x = -M + 2*M*i/n; s += line(sh(x, .79, .03), sh(x, .46, .1), '#3A0A14', 1.3, .8) + line(sh(x, .45, .1), sh(x, .42, .5), '#5A1420', 1, .7)
+    for i in range(n): c = sh(-M + 2*M*(i + .5)/n, .63, .06); s += f'<circle cx="{c[0]:.1f}" cy="{c[1]:.1f}" r="1.7" fill="#3A0A14"/><circle cx="{c[0] - .5:.1f}" cy="{c[1] - .6:.1f}" r=".7" fill="#D08090" opacity=".7"/>'
+    for sg in (-1, 1): x = sg*M; s += pl([sh(x, .8, .03), sh(x, .45, .1), sh(x, .42, .5), sh(x, .07, .5)], '#C9A15A', 1.8, .8)      # brass edge at both ends
+    return s
+
+def last_car(cam, rid):
+    """Chosen by the user: B, but short, with one row of tables and little empty floor behind the players."""
+    global ZE, WZ
+    ZE, WZ = 3.0, [.5, 2.05]; rng = random.Random(30); b = open_(rid, cam)
+    b += floor2(cam, rid, 'round') + round_end(cam, rid, rng) + side_wall(cam, rid, -1, rng) + side_wall(cam, rid, 1, rng)
+    _, l, r = end_shape(cam, ZE); b += ''.join(pl(q[:9], '#5A3218', 7) + pl(q[:9], '#C9A15A', 1.6, .85) for q in (l, r)) + ''.join(line(cam.pt(x, 0, ZE), cam.pt(x, YC, ZE), '#5A3218', 5) + line(cam.pt(x, 0, ZE), cam.pt(x, YC, ZE), '#C9A15A', 1.4, .7) for x in (-XW, XW))
+    b += f'<rect width="{W}" height="300" filter="url(#{rid}woodgrain)" opacity=".1"/>' + rack(cam, rid, -1, 2.62) + rack(cam, rid, 1, 2.62)
+    b += blob(cam, rid, *STEWARD, .3, .6) + standing(cam, rid, *STEWARD, 'waiter', 1.8, live='balance band')
+    b += tr.dining_table(cam, rid, -2.55, 1.95, guest='flapper', side=1, mirror=True) + tr.dining_table(cam, rid, 2.55, 1.95, guest='suit', side=-1)
+    return b + close(cam, rid)
+STEWARD = (1.74, 2.8)
+
 def floor2(cam, rid, end, moonside=0):
     s = floor_rect(cam, -XW, ZN - 2, XW, ZE, '#3A0C14') + checker(cam, '#4A1018', '#3E0D15', (-XW, XW, -4, ZE), size=.31)
     for i in range(-4, 5):
@@ -240,7 +309,7 @@ def corner_view(cam, rid):
     b += blob(cam, rid, 2.3, 2.25, .3, .6) + standing(cam, rid, 2.3, 2.25, 'waiter', 1.8, live='balance band')
     return b + close(cam, rid)
 
-OPTIONS = {'a': ('A · Down the carriage', lambda c: long_view(c, 'ft', 'door')), 'b': ('B · The last carriage', lambda c: long_view(c, 'ft', 'glass')), 'c': ('C · Today\'s view with end walls', lambda c: corner_view(c, 'ft'))}
+OPTIONS = {'a': ('A · Down the carriage', lambda c: long_view(c, 'ft', 'door')), 'b': ('B · The last carriage', lambda c: long_view(c, 'ft', 'glass')), 'c': ('C · Today\'s view with end walls', lambda c: corner_view(c, 'ft')), 'd': ('Night train', lambda c: last_car(c, 'ft'))}
 
 if __name__ == '__main__':
     import game_screen as gs
