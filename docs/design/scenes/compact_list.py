@@ -75,9 +75,11 @@ if __name__ == '__main__':
     if do('more'): save('24-tap', page('24 · The host taps a player', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.DM + mi.sheet('Sanne', f'<button class="it">{mi.I["host"]}Make Sanne the host</button><button class="it r">{mi.I["out"]}Remove from the table</button>', fig_=mi.fig('Sanne')))))
     if do('more'):
         gone = gs.Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=())
-        save('25-message', page('25 · A message during the game', screen(gone, pg.BARS['2'], mi.toast(NOTE, mi.I['out'], 'Max was removed', 'Max can come back in 10 minutes at the earliest.'))))
-        save('26-message-four', page('26 · A message, four players', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE, 'host', 'Sanne is the host now', 'Sanne has the host tools, and can make you the host again.'))))
-    if do('more'): save('27-message-small', page('27 · A message on a small phone, 375 × 667', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE.replace('500px', '409px'), 'host', 'Sanne is the host now', '')), 'jazz', SHORT % .9617 + '.toast{align-items:center;padding:2px 4px 2px 14px}.toast b,.toast>svg,.toast .i{margin:0}', 375, 667))        # no room for two lines: only the first
+        save('25-message', page('25 · A message during the game', screen(gone, pg.BARS['2'], mi.toast(NOTE, mi.I['out'], 'Max was removed', 'They can come back in 10 minutes.'))))
+        save('26-message-four', page('26 · A message, four players', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE, 'host', 'Sanne is the host now', 'They can make you the host again.'))))
+    if do('more'):
+        far = mi.longm(); far.sel = (); save('28-message-long', page('28 · A message with a name of 20 letters', screen(far, pg.BARS['2'], mi.toast(NOTE, 'host', mi.LONG['Sanne'] + ' is the host now', 'They can make you the host again.')), 'jazz', NAMES))
+    if do('more'): save('27-message-small', page('27 · A message on a small phone, 375 × 667', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE.replace('500px', '409px'), 'host', 'Sanne is the host now', '')), 'jazz', SHORT % .9617 + '.toast{align-items:center;padding:2px 4px 2px 14px}.toast b,.toast>svg,.toast .i{margin:0}.toast .i{width:46px;height:46px}', 375, 667))        # no room for two lines: only the first
     if do('more'): save('23-settings', page('23 · Settings: display, Compact chosen', mi.setpage(0, mi.DISPLAY.replace(mi.TABLESET, mi.sgs(*mi.TABLESET_, 1)))))
     for k, cap, fn, x, w, h in (('small', 'Small phone, 375 × 667', you, SHORT % .9617, 375, 667), ('smallest', 'Smallest phone, 320 × 568', you, SHORT % .8206 + TINY, 320, 568), ('large', 'Text size: Larger', you, mi.BIGP + BIG, 390, 844),
                                 ('contrast', 'High contrast', lambda: you(bar=pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), mi.HC + HC, 390, 844),

@@ -547,15 +547,21 @@ Each player has their own; they are remembered in the browser. The server doesn'
 - Your name and look are remembered on the device too; those are sent when you create or join a
   table.
 
-**On every screen size** (drawn at 375 × 667 and 320 × 568)
+**On every screen size** (drawn at 375 × 667, 320 × 568 and, on its side, 844 × 390)
 - A menu or window is never taller than the screen. Its title and close button stay in view and the
   rest scrolls. If there is more below, a small arrow at the bottom shows it.
 - On "New table", "Join a table" and the invite page the main button stays in view at the bottom,
-  with the notice about a seat at another table (§5.8) right above it. The rest scrolls.
-- Names can have 20 characters. A menu with a name in it gets wider, or uses two lines on a phone.
+  with the notice about a seat at another table (§5.8) right above it. The rest scrolls, with a
+  line above the fixed part and the same small arrow.
+- On a phone on its side these pages and the menu use two columns, and the notice stands beside the
+  main button.
+- With larger text the choices in the menu go under their label when they no longer fit beside it.
+- Names can have 20 characters. A menu with a name in it gets wider without covering the table
+  settings, or uses two lines on a phone.
 - On the compact table a message ("Max was removed", "Sanne is the host now") stands between the
-  list and your cards, so it never covers the table card. On a small phone it shows only its first
-  line. If a chat message is there, the other message goes first.
+  list and your cards, so it never covers the table card or your cards. The name is only in its
+  first line. On a small phone it shows only that line. If a chat message is there, the other
+  message goes first.
 
 ### 5.15 Protocol changes
 **Client → server**

@@ -94,7 +94,8 @@ D('b1-lobby-desktop', 'Lobby, host', lambda: lobbyd())
 D('b2-guest-desktop', 'Lobby, guest', lambda: lobbyd(False))
 P('b3-seats', 'Lobby with a free seat and a player offline', lambda: scr(lobbyp_open().replace('4 of 4', '3 of 4')))
 D('b3-seats-desktop', 'Lobby with a free seat and a player offline', lambda: lobbyd(seats='open'))
-D('b4-player-desktop', 'Options for a player, host', lambda: lobbyd().replace('aria-label="Options for Max"', 'aria-label="Options for Max" style="background:rgba(201,161,90,.2);border-radius:8px"') + f'<div class="pop3" role="menu" aria-label="Max" style="left:271px;top:506px"><button class="it">{I["host"]}Make Max the host</button><button class="it r">{I["out"]}Remove from the table</button></div>')
+OPTD = lambda: (lobbyd().replace('aria-label="Options for Max"', 'aria-label="Options for Max" style="background:rgba(201,161,90,.2);border-radius:8px"') + f'<div class="pop3" role="menu" aria-label="Max" style="right:739px;top:506px"><button class="it">{I["host"]}Make Max the host</button><button class="it r">{I["out"]}Remove from the table</button></div>')
+D('b4-player-desktop', 'Options for a player, host', OPTD)
 D('b5-remove-desktop', 'Remove a player', lambda: lobbyd() + DM + dialog('Remove Max?', '<p>Max leaves the table, and can come back in 10 minutes at the earliest.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove')), 'left:420px;right:auto;width:440px', fig('Max')))
 def looks():
     hats = ''.join(f'<button class="{"on" if k == "fedora" else ""}" aria-pressed="{"true" if k == "fedora" else "false"}">{gs.avatar(("#D4A93E", k))}{t}</button>' for k, t in HATN)
@@ -184,8 +185,8 @@ def gone(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0
 def pair(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0)], 'You', 'Sanne', sel=(), talk=[('Sanne', 'just the two of us?'), ('You', 'looks like it')], left=gs.yours(28), right=gs.CHOOSE)
 ASKOUT = '<p>Max loses the points, and can come back in 10 minutes at the earliest.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove'))
 ASKEND = '<p>Sanne can come back in 10 minutes at the earliest. Only you are left, so the game ends <b>without a winner</b>.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove'))
-OUTDONE = (I['out'], 'Max was removed', 'Max can come back in 10 minutes at the earliest.')
-HANDED = (I['host'], 'Sanne is the host now', 'Sanne has the host tools, and can make you the host again.')
+OUTDONE = (I['out'], 'Max was removed', 'They can come back in 10 minutes.')
+HANDED = (I['host'], 'Sanne is the host now', 'They can make you the host again.')
 MADEHOST = 'You are the host now', 'Max made you the host. The host tools are in this menu.'
 P('g1-tap', 'The host taps a player', lambda: pgame(CALM(), pg.BARS['2'], DM + sheet('Sanne', DOTAP('Sanne') + DOOUT, fig_=fig('Sanne'))))
 P('g2-tap-offline', 'The host taps a player who is offline', lambda: pgame(M('9'), pg.BARS['9'], DM + sheet('Max', DOBOT('Max') + DOOUT, fig_=fig('Max', off=True))))
@@ -200,10 +201,11 @@ D('g4-remove-last-desktop', 'Remove the last other player', lambda: dgame(pair()
 D('g5-gone-desktop', 'A player was removed, everyone sees this', lambda: dgame(gone(), toast('left:610px;top:76px;width:360px', *OUTDONE)))
 D('g6-handed-desktop', 'You made someone else the host', lambda: dgame(CALM(), toast('left:610px;top:76px;width:360px', *HANDED)))
 P('g7-made-host', 'Another player made you the host', lambda: pgame(CALM(), pg.BARS['2'], toast('left:60px;right:10px;top:62px', 'host', *MADEHOST, '<u style="right:4px"></u>'), on='more'))
-D('g7-made-host-desktop', 'Another player made you the host', lambda: dgame(CALM(), toast('right:12px;top:66px;width:350px', 'host', *MADEHOST, '<u style="right:16px"></u>')))
+D('g7-made-host-desktop', 'Another player made you the host', lambda: lit(dgame(CALM(), toast('right:12px;top:66px;width:350px', 'host', *MADEHOST, '<u style="right:16px"></u>'))))
 def LONGN(): m = mi.longm(left=gs.yours(28), right=gs.CHOOSE); m.sel = (); return m
 P('g8-long', 'Player options, a name of 20 letters', lambda: pgame(LONGN(), pg.BARS['2'], DM + sheet(mi.LONG['Max'], DOTAP(mi.LONG['Max']) + DOOUT, fig_=fig('Max'))), extra=mi.NAMES)
 D('g8-long-desktop', 'Player options, a name of 20 letters', lambda: picked(dgame(LONGN()), mi.LONG['Max']) + under(790, DOTAP(mi.LONG['Max']), DOOUT), extra=mi.NAMES)
+D('g9-lobby-long-desktop', 'Lobby, options for a player with a name of 20 letters', lambda: re.sub(r'\bMax\b', mi.LONG['Max'], OPTD()))
 
 # ------------------------------------------------------------------ a seat at another table
 def other(code, act): return f'<div class="back els">{I["warn"]}<p><b>You still have a seat at table {code}</b>If you {act}, you lose that seat and your points.</p><button class="sm3 l">Rejoin</button></div>'
@@ -229,16 +231,24 @@ D('h3-new-desktop', 'New table, with a seat at another table', lambda: dwin(f'{w
 D('h4-join-desktop', 'Join with a code, with a seat at another table', lambda: dwin(f'{wh("Join a table")}{JOIN2}<div style="height:18px"></div>{MINE_("sit down here")}{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
 
 # ------------------------------------------------------------------ the same on small phones: the top line and the main button always stay in view
-LINE = '.ft{border-top:1px solid rgba(201,161,90,.3);padding-top:12px!important;box-shadow:0 -14px 22px rgba(10,5,6,.75);z-index:1}.ft .els{margin-bottom:10px}'       # only where something scrolls behind it
-MORE = '.sht.mn:after{content:"";position:absolute;left:0;right:0;bottom:0;height:64px;background:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2726%27 height=%2726%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EBCB8B%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E") center bottom 8px no-repeat,linear-gradient(transparent,#1F1215 70%);pointer-events:none}'
-SLIM = '.els>svg{display:none}.els{padding:10px 12px}.els .sm3{padding:0 14px}.ft{padding-bottom:8px!important}'
+DOWN = 'url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2726%27 height=%2726%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23EBCB8B%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpath d=%27M6 9l6 6 6-6%27/%3E%3C/svg%3E")'
+LINE = '.ft:before{content:"";position:absolute;right:30px;top:-21px;width:30px;height:30px;box-sizing:border-box;border-radius:50%;border:1px solid rgba(201,161,90,.6);background:' + DOWN + ' center 5px/18px no-repeat,#1F1215}.ft{position:relative;border-top:1px solid rgba(201,161,90,.3);padding-top:12px!important;box-shadow:0 -14px 22px rgba(10,5,6,.75);z-index:1}.ft .els{margin-bottom:10px}'       # only where something scrolls behind it
+MORE = '.sht.mn:after{content:"";position:absolute;left:0;right:0;bottom:0;height:62px;background:' + DOWN + ' center bottom 4px no-repeat,linear-gradient(transparent,#1F1215 26px);pointer-events:none}'       # the arrow has a strip of its own
+SLIM = '.fgs{padding-left:4px;padding-right:4px}.fgs div{font-size:12px;letter-spacing:-.02em}.els>svg{display:none}.els{padding:10px 12px}.els .sm3{padding:0 14px}.ft{padding-bottom:8px!important}'
+LARGE = '.mn .it{font-size:20px;height:auto;min-height:54px}.mn .tl{font-size:19px}.mn .tl small,.mn .sm2{font-size:16px!important}.mn .stp b{font-size:19px!important}.mn .sg button{font-size:17px}.mn .kk{font-size:14px;letter-spacing:.1em}'      # text size "Larger": the choices go under their label when they no longer fit beside it
+SIDEP = '.hd2{height:46px}.bod{display:grid;grid-template-columns:1fr 1fr;gap:0 18px;align-content:start;padding-top:12px!important}.bod .inp2{height:62px}.ft{display:grid;grid-template-columns:1fr 300px;gap:14px;align-items:center;border-top:1px solid rgba(201,161,90,.3);padding:10px 20px 12px!important}.ft .els{margin:0;padding:8px 14px}'      # on its side: two columns, and the notice beside the button
 size = lambda w, h: f'.ph{{width:{w}px;height:{h}px}}'
 def S_(k, cap, fn, w, h, x=''): P(k, cap, fn, w=w, h=h, extra=x)
 menuon = lambda: pgame(M('9'), pg.BARS['9'], DM + mi.menusheet(), on='more')
 S_('i1-menu-375', 'Menu on a small phone, 375 × 667', menuon, 375, 667, mi.SHORT % .9617 + '.sht.mn{zoom:1.0398}' + MORE)
 S_('i2-menu-320', 'Menu on the smallest phone, 320 × 568', menuon, 320, 568, mi.SHORT % .8206 + '.sht.mn{zoom:1.2186}.mn .sg button{font-size:13px}' + MORE)
 S_('i3-new-375', 'New table on a small phone, 375 × 667', NEWT, 375, 667, size(375, 667) + LINE)
-S_('i4-new-320', 'New table on the smallest phone, 320 × 568', NEWT, 320, 568, size(320, 568) + LINE + SLIM)
+S_('i4-new-320', 'New table on the smallest phone, 320 × 568', NEWT, 320, 568, size(320, 568) + LINE + SLIM + '.bod{padding-top:10px}.bod .fld{margin-bottom:9px;gap:5px}.bod .inp2{height:46px}.bod .tl{min-height:56px;padding:4px 10px}.op{height:56px}')
+S_('i7-menu-large-320', 'Menu with larger text, on the smallest phone, scrolled down', menuon, 320, 568, mi.SHORT % .8206 + '.sht.mn{zoom:1.2186}' + LARGE + '.ma>:first-child{margin-top:-346px}')
+S_('i8-invited-long-320', 'Invite link, the host has a name of 20 letters', lambda: INVITED().replace('Lasse', mi.LONG['Ada']), 320, 568, size(320, 568) + LINE + SLIM)
+S_('i9-new-side', 'New table, phone on its side, 844 × 390', NEWT, 844, 390, size(844, 390) + SIDEP + '.ops{grid-template-columns:repeat(3,1fr)}.bod>.fld:nth-of-type(3),.bod>.mu{grid-column:1/3}.bod>.mu{margin:0!important}')
+S_('i10-invited-side', 'Invite link, phone on its side, 844 × 390', INVITED, 844, 390, size(844, 390) + SIDEP + '.bod>.kk{grid-row:1}.bod>h1{grid-row:2}.bod>.pill{grid-row:3}.bod>.fgs{grid-row:4;margin:12px 0 0!important}.bod>.fld{grid-area:1/2/4/3;margin:0}.bod>.fld+.fld{grid-area:4/2;margin:12px 0 0}.bod>.fill{display:none}.ft{grid-template-columns:1fr 200px 110px}')
+D('i11-menu-side', 'Menu, phone on its side, 844 × 390', lambda: lit(mi.sideways()) + DM + mi.menusheet(), w=844, h=390, extra=mi.SIDE + '.sht.mn{max-height:calc(100% - 8px)}.scl{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;align-items:start;padding-bottom:12px}.ma,.mb{display:flex;flex-direction:column}.scl>.hr{display:none}.mn .it{height:44px}.mn .tip{margin-top:2px}.mn .shh{margin-bottom:0}.mn .tl{min-height:58px}')
 S_('i5-invited-320', 'Invite link on the smallest phone, 320 × 568', INVITED, 320, 568, size(320, 568) + LINE + SLIM)
 S_('i6-running-320', 'The game has started, on the smallest phone, 320 × 568', RUNNING, 320, 568, size(320, 568) + SLIM + '.fr2{padding:14px 14px 6px}.fr2 .ico2{display:none}.fr2 .bigt{font-size:25px}.fr2 .els{margin-bottom:0}')
 

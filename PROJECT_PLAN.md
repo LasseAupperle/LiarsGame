@@ -117,6 +117,10 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Changelog
 
+### 2026-12-31 (6)
+- **9 more mistakes in the new drawings fixed**, for larger text, long names, the smallest phone and a
+  phone on its side. Rules in SPEC §5.14. Drawings and text only, no code changed.
+
 ### 2026-12-31 (5)
 - **9 mistakes in the new drawings fixed**: the host menu and the "seat at another table" notice now
   work on small phones, long names fit, and messages no longer cover the table card on the compact
