@@ -6,7 +6,7 @@ import phone as ph, phone_rooms as pr
 import scene as sc
 from scene import *  # noqa
 
-ZONES = {'b': {'left': (-.62, .4), 'far': (0, .67), 'right': (.62, .4), 'you': (-.43, -.84)}}
+ZONES = {'b': {'left': (-.54, .4), 'far': (0, .67), 'right': (.54, .4), 'you': (-.34, -.84)}}
 ZONES['c'] = ZONES['b']
 MODE = 'b'
 LOOK_ = 'jazz'                                                                   # the room everything is drawn in
@@ -14,7 +14,7 @@ at = ph.at
 
 def seats(m):
     """Who sits where with which cards, and where their played cards lie."""
-    gs.seat_players(m); sc.LIFT.update(left=17, far=12, right=17); gs.ZONE.update(ZONES['b']); gs.CARD[:] = [.23, .33, .45, .29]
+    gs.seat_players(m); sc.LIFT.update(left=17, far=12, right=17); gs.ZONE.update(ZONES['b']); gs.CARD[:] = [.23, .33, .3, .26]
 
 def room_svg(cam, rid, m, mode):
     seats(m)
@@ -37,9 +37,9 @@ def plate(m, name):
 
 def tablecard(m, y):
     x = 195
-    if m.reveal: x, y = {'right': 129, 'left': 261, 'far': 195}[m.seat[m.last]], 485    # room for the ribbon
+    if m.reveal or m.called: x, y = {'right': 149, 'left': 241, 'far': 195}[m.seat[m.last]], 485    # room for the turned cards and the ribbon, from the call on
     r, su, red = gs.SUIT[m.table]
-    return (f'<div class="tc" style="left:{x}px;top:{y}px"><div class="cd sm {red}"><span class="r">{r}</span><span class="s">{su}</span></div><div><span class="k">Table card</span><span class="q">{m.table}s</span><span class="pot">Pot {gs.pot(m)}</span></div></div>')
+    return (f'<div class="tc{" dk_" if m.spot else ""}" style="left:{x}px;top:{y}px"><div class="cd sm {red}"><span class="r">{r}</span><span class="s">{su}</span></div><div><span class="k">Table card</span><span class="q">{m.table}s</span><span class="pot">Pot {gs.pot(m)}</span></div></div>')
 
 def claim(m, mode):
     if not m.last or m.reveal: return ''
@@ -48,7 +48,7 @@ def claim(m, mode):
     if mode != 'b':
         cards = ''.join(f'<div class="cd bk" style="transform:rotate({(i - (n - 1)/2)*9:.0f}deg)"></div>' for i in range(n))
         return f'<div class="mid">{cards}</div><div class="clm" style="left:195px;top:497px">{who} <b>{what}</b></div>'
-    pos = {'left': 'left:60px;top:379px', 'right': 'right:77px;top:379px', 'far': 'left:0;right:0;top:375px;text-align:center', 'you': 'left:178px;top:470px'}[seat]
+    pos = {'left': 'left:82px;top:379px', 'right': 'right:82px;top:379px', 'far': 'left:0;right:0;top:375px;text-align:center', 'you': 'left:192px;top:470px'}[seat]
     return f'<div class="clm p2 {seat}{" lt_" if m.spot else ""}" style="{pos}"><span>{who}</span> <b>{what}</b></div>'
 
 HEAD = {'left': (79, 250), 'far': (195, 215), 'right': (311, 250), 'you': (195, 575)}
@@ -58,7 +58,7 @@ def spot(m):
     g = ','.join(f'radial-gradient(ellipse 125px {120 if m.seat[n] == "you" else 190}px at {HEAD[m.seat[n]][0]}px {HEAD[m.seat[n]][1] + (0 if m.seat[n] == "you" else 40)}px,transparent 50%,#000 100%)' for n in m.spot)
     return f'<div class="spot" style="-webkit-mask:{g};-webkit-mask-composite:source-in;mask:{g};mask-composite:intersect"></div>'
 
-RX = {'left': 105, 'far': 195, 'right': 285}
+RX = {'left': 122, 'far': 195, 'right': 268}
 def reveal(m):
     if not m.reveal: return ''
     x = RX[m.seat[m.last]]; n = len(m.reveal); o = ''
@@ -67,7 +67,7 @@ def reveal(m):
         o += (f'<div class="cd rv {c}" style="transform:rotate({(i - (n - 1)/2)*7:.0f}deg)"><span class="r">{r}</span><span class="s">{su}</span><i class="{"ok" if good else "ko"}"><svg viewBox="0 0 16 16" aria-hidden="true">'
               f'<path d="{d}" fill="none" stroke="#140B0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>')
     o = f'<div class="rvs" style="left:{x}px;top:343px">{o}</div>'
-    if m.verdict: o += f'<div class="rib2 {"bad_" if m.gain[m.last] < 0 else "good_"}" style="left:{x}px;top:446px">{m.verdict}</div>'
+    if m.verdict: o += f'<div class="rib2 {"bad_" if m.gain[m.last] < 0 else "good_"}" style="left:{x - (x - 195)*.04:.0f}px;top:441px">{m.verdict}</div>'
     return o
 
 CALLED = ('<svg class="fly" viewBox="0 0 390 700" aria-hidden="true"><path d="M224 514 Q244 474 278 456" fill="none" stroke="#FF8A78" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg><div class="liar" style="left:322px;top:434px">Liar!</div>')
@@ -126,7 +126,7 @@ CSS = re.search(r'body\{.*?\n\.cap\{[^}]*\}', ph.CSS, re.S)[0] + '''
 .row{height:36px;display:flex;align-items:center;gap:10px}.yt{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}.gap{flex:1}.ch_{font-size:14px;font-weight:600}.ch_.two_{font-size:13px;line-height:1.25;text-align:right}.clk{font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:6px}.clk svg{width:18px;height:18px}
 .eye{width:44px;height:44px;margin:-4px -6px -4px -4px;border:0;background:none;color:#EBCB8B;padding:0;display:flex;align-items:center;justify-content:center}.eye svg{width:22px;height:22px}.eyw{position:absolute;right:14px;top:6px;height:36px;display:flex;align-items:center}
 .bts{display:flex;gap:10px;margin-top:4px}.b{flex:1;height:56px;border-radius:6px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;padding:0;box-sizing:border-box}.b small{display:block;font-size:12px;font-weight:500;letter-spacing:0;text-transform:none;margin-top:3px}.yes{flex:1.2;background:#C9A15A;color:#1E1406;border:0}.no_{background:transparent;color:#FF9A8A;border:2px solid #E0604F}.b.wait{flex:1.2}.b.no_ small{color:#E9C9BE}
-.fly{width:390px;height:700px}.liar{font-size:24px}.rib2{font-size:12.5px;letter-spacing:.1em;padding:0 17px;height:28px}.cd.rv{width:52px;height:72px}.nx{width:220px;height:5px;border-radius:3px;background:#3A2A20;overflow:hidden}.nx i{display:block;height:100%;background:#C9A15A}
+.fly{width:390px;height:700px}.liar{font-size:24px}.rib2{font-size:12.5px;letter-spacing:.07em;padding:0 13px;height:28px}.cd.rv{width:46px;height:64px}.cd.rv .r{font-size:16px}.cd.rv .s{font-size:23px}.nx{width:220px;height:5px;border-radius:3px;background:#3A2A20;overflow:hidden}.nx i{display:block;height:100%;background:#C9A15A}
 .gone .room svg,.gone .pl,.gone .tc,.gone .clm{filter:saturate(.35) brightness(.6)}.gone .hand .cd{filter:brightness(.62)}.lost{position:absolute;left:0;right:0;top:56px;height:44px;background:#7A1F2B;border-bottom:1px solid #E0604F;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#FFEDE6;z-index:4}.lost svg{filter:none}
 .ph>.dimmer{top:56px;z-index:4}.tie,.seating{z-index:5}.tie{position:absolute;left:24px;right:24px;top:419px;width:auto;transform:none;background:#1F1215;border:1px solid #C9A15A;outline:1px solid rgba(201,161,90,.3);outline-offset:6px;padding:38px 20px 17px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.7)}.tie h3{margin:0 0 10px;font:italic 700 22px 'Playfair Display',serif;color:#EBCB8B}.tie p{margin:0;font-size:15px;line-height:1.5}
 .seating{position:absolute;left:50%;top:400px;margin-left:-138px;transform:rotate(-2deg);width:276px;box-sizing:border-box;background:#F4EAD5;color:#1D1410;border-radius:10px;padding:15px 20px 13px;box-shadow:0 20px 50px rgba(0,0,0,.75),inset 0 0 0 5px #F4EAD5,inset 0 0 0 6px #B88F48}.seating h3{margin:0 0 7px;text-align:center;font:italic 700 22px 'Playfair Display',serif}.seating div{display:flex;align-items:center;gap:11px;height:44px;border-top:1px solid #D9C7A2;font-size:16px;font-weight:600}.seating .no{background:#1D1410}.seating small{margin-left:auto;font-weight:400;font-size:13px;color:#5E4A34}.seating p{margin:0;font-size:14px;text-align:center;border-top:1px solid #D9C7A2;padding-top:10px}
@@ -146,7 +146,7 @@ def page(cap, body):
 def save(name, cap, body): open(os.path.join(ph.BASE, 'out', f'pg-{"" if LOOK_ == "jazz" else LOOK_ + "-"}{name}.dc.html'), 'w').write(page(cap, body))
 
 MINE = bar_turn(24, play='Play 2 as Queens', on=True, right=chosen('2 chosen'))
-NEXT = lambda n, head, body: bar_says(head, body, f'<div class="nx"><i style="width:{100 - n*25}%"></i></div>')
+NEXT = lambda n, head, body, n_=True: bar_says(head, body, f'<div class="nx"><i style="width:{100 - n*25}%"></i></div>', eye=n_)
 DIM = '<div class="dimmer"></div>'
 def dots(t): return f'<i class="dots"><u></u><u></u><u></u></i>{t}'
 
@@ -162,9 +162,9 @@ BARS = {                                                                        
     '1': MINE, '2': bar_turn(28, right=gs.EYE), '3': bar_says('Ada\'s turn', dots('Ada can call you, or play'), eye=True),
     '4': bar_turn(30, call=False, play='Play 1 as King', on=True, right=chosen('1 chosen')), '5': bar_turn(19, right='<span class="ch_">Cards hidden</span>'),
     '6': bar_says('Ada\'s turn', dots('You get cards in the next round')), '7': MINE, '8': bar_says('Tiebreak', 'Sanne and Max play on'),
-    '9': bar_says('Max is offline', 'A card is played for Max in 12 s.<br>The seat is held for another 1:42.', eye=True), '10': bar_turn(0, off=True, right='<span class="ch_ two_">After 15 s offline, a random<br>card is played for you</span>'),
-    '11': bar_says('You call Sanne', 'Sanne claimed 2 Queens'), '12': bar_says('One is a King', 'That was a bluff'), '13': NEXT(3, '+4 for you', '1 point and the pot of 3<br>Next round in 3 s'),
-    '14': NEXT(3, '−1 for you', 'A Joker counts as a Queen<br>Next round in 3 s'), '15': NEXT(3, 'Nobody called', 'Everyone gets 1 point<br>Next round in 3 s'), '16': bar_says('New round', 'New seats, new cards'), '17': MINE, '18': MINE}
+    '9': bar_says('Max is offline', 'A card is played for Max in 12 s.<br>The seat is held for another 1:42.', eye=True), '10': bar_turn(0, off=True, right='<span class="ch_ two_">After 15 s offline, a random<br>card is played for you</span>' + gs.EYE),
+    '11': bar_says('You call Sanne', 'Sanne claimed 2 Queens', eye=True), '12': bar_says('One is a King', 'That was a bluff', eye=True), '13': NEXT(3, '+4 for you', '1 point and the pot of 3<br>Next round in 3 s'),
+    '14': NEXT(3, '−1 for you', 'A Joker counts as a Queen<br>Next round in 3 s'), '15': NEXT(3, 'Nobody called', 'Everyone gets 1 point<br>Next round in 3 s', False), '16': bar_says('New round', 'New seats, new cards'), '17': MINE, '18': MINE}
 def overs(n, m):
     if n == '8': return DIM + '<div class="tie"><div class="rib">Time\'s up</div><h3>Sanne and Max are tied on 14</h3><p>They play on until one of them leads.<br>You can watch and chat.</p></div>'
     if n == '10': return f'<div class="lost">{gs.WIFI}<b>Connection lost.</b> Reconnecting…</div>'

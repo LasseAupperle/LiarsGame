@@ -41,7 +41,7 @@ def flat_card(cam, rid, x, z, ang):
     for r in (.33, .2): s += f'<polygon points="{P([at(0, r), at(r, 0), at(0, -r), at(-r, 0)])}" fill="none" stroke="#D9A95C" stroke-width=".9"/>'
     return s
 
-ZONE = {'left': (-1.2, .15), 'far': (0, .225), 'right': (1.2, .15), 'you': (-1.2, -.43)}
+ZONE = {'left': (-1.2, .15), 'far': (0, .225), 'right': (1.2, .15), 'you': (-1.17, -.4)}
 def zones(cam, rid, m):
     """Each player's cards of this round in front of them; the last play, the one that can be called, stands out."""
     s = ''
@@ -49,7 +49,7 @@ def zones(cam, rid, m):
         x, z = ZONE[m.seat[name]]; last = name == m.last; step = CARD[0]*(1 if n < 4 else CARD[2])
         if last and m.reveal: continue                                       # the turned cards are drawn on top
         if last:
-            d = .18 if m.seat[name] == 'far' and CARD[0] == .2 else .21         # on the wide table little room is left between the name plate and the table card
+            d = .18 if m.seat[name] == 'you' or m.seat[name] == 'far' and CARD[0] == .2 else .21         # little room between the name plate and the table card, and before the wooden rim
             c = [cam.pt(x + u, TY + .003, z + v) for u, v in ((-CARD[3], d), (CARD[3], d), (CARD[3], -d), (-CARD[3], -d))]
             s += f'<polygon points="{P(c)}" fill="#EBCB8B" fill-opacity=".1" stroke="#EBCB8B" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/>'
         cards = ''.join(flat_card(cam, rid, x + (i - (n - 1)/2)*step, z, (i - (n - 1)/2)*(-10 if n < 4 else -6) + (6 if n == 1 else 0)) for i in range(n))
@@ -159,10 +159,10 @@ def room(cam, svg, m):
         else: X, Y, Z = SEATS_BEHIND[m.seat[name]]; x, y = cam.pt(X, TY + .045, z); y += 24; x = cam.pt(X, Y, Z)[0]
         o += plate(m, name, x, y)
     x, y = cam.pt(0, TY, -.2); r, su, red = SUIT[m.table]
-    o += (f'<div class="tc" style="left:{x - 34:.0f}px;top:{y + 9:.0f}px"><div class="cd sm {red}"><span class="r">{r}</span><span class="s">{su}</span></div><div><span class="k">Table card</span><span class="q">{m.table}s</span><span class="pot">Pot {pot(m)}</span></div></div>')
+    o += (f'<div class="tc{" dk_" if m.spot else ""}" style="left:{x - 34:.0f}px;top:{y + 9:.0f}px"><div class="cd sm {red}"><span class="r">{r}</span><span class="s">{su}</span></div><div><span class="k">Table card</span><span class="q">{m.table}s</span><span class="pot">Pot {pot(m)}</span></div></div>')
     if m.last and not m.reveal:
         n = next(p[3] for p in m.order if p[0] == m.last); seat = m.seat[m.last]; X, Z = ZONE[seat]; beside = seat == 'far'                                       # no room below the cards of the middle seat
-        x, y = cam.pt(X + .36, TY, Z) if beside else cam.pt(X, TY, Z + (.21 if seat == 'you' else -.21))
+        x, y = cam.pt(X + .36, TY, Z) if beside else cam.pt(X, TY, Z + (.18 if seat == 'you' else -.21))
         if seat == 'you': y -= 26
         o += f'<div class="clm{" asd" if beside else ""}{" lt_" if m.spot else ""}" style="left:{x + 6*beside:.0f}px;top:{y + (2 if beside else 13):.0f}px"><span>{m.last} claim{"" if m.last == "You" else "s"}</span> <b>{n} {m.table}{"" if n == 1 else "s"}</b></div>'
     if m.spot:                                                                  # the lamps light only these players
@@ -177,7 +177,7 @@ def room(cam, svg, m):
             mark = f'<i class="{"ok" if good else "ko"}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="{"M3.5 8.5 6.6 11.5 12.5 5" if good else "M4.5 4.5l7 7M11.5 4.5l-7 7"}" fill="none" stroke="#140B0D" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'
             cards += f'<div class="cd rv {c}" style="transform:rotate({(i - (n - 1)/2)*8:.0f}deg)"><span class="r">{r_}</span><span class="s">{su}</span>{mark}</div>'
         o += f'<div class="rvs" style="left:{x:.0f}px;top:382px">{cards}</div>'
-        if m.verdict: o += f'<div class="rib2 {"bad_" if m.gain[m.last] < 0 else "good_"}" style="left:{x + 12:.0f}px;top:487px">{m.verdict}</div>'
+        if m.verdict: o += f'<div class="rib2 {"bad_" if m.gain[m.last] < 0 else "good_"}" style="left:{x + 12:.0f}px;top:485px">{m.verdict}</div>'
     if m.called:
         o += '<svg class="fly" viewBox="0 0 980 740" aria-hidden="true"><path d="M532 503 Q580 487 634 489" fill="none" stroke="#FF8A78" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/></svg><div class="liar" style="left:684px;top:488px">Liar!</div>'
     if m.bubble: x, y = cam.pt(SEATS_BEHIND[m.seat[m.bubble[0]]][0], TY, 1.3); o += f'<div class="bub" style="left:{x + 6:.0f}px;top:222px">{m.bubble[1]}</div>'
@@ -196,7 +196,7 @@ CSS = '''
 .bar{height:5px;border-radius:3px;background:#3A2A20;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:#C9A15A;border-radius:3px}.pts_{font:700 23px 'Playfair Display',serif;width:30px;text-align:right}
 .crown{width:16px;height:12px;flex:none}
 .tiles{display:grid;grid-template-columns:1fr 1.32fr;gap:10px;padding:14px 20px}.tiles div{border:1px solid rgba(201,161,90,.35);border-radius:6px;padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between}.tiles small{font-size:12px;color:#BBA98E}.tiles b{font:italic 700 20px 'Playfair Display',serif;white-space:nowrap}.tiles small{white-space:nowrap}
-.pl{position:absolute;transform:translate(-50%,-50%);z-index:1}.pl.you_{transform:translate(0,-50%)}.pl.lt_,.pl.dk_,.clm.lt_{z-index:2}.pl.dk_{filter:brightness(.38) saturate(.8)}.deal .pl.you_{visibility:hidden}.plate{position:relative;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;background:rgba(20,11,13,.94);padding:0 8px 1px 5px;border-radius:5px;border:1px solid rgba(201,161,90,.5);white-space:nowrap;font-size:14px}
+.pl{position:absolute;transform:translate(-50%,-50%);z-index:1}.pl.you_{transform:translate(0,-50%)}.pl.lt_,.pl.dk_,.clm.lt_{z-index:2}.pl.dk_{filter:brightness(.38) saturate(.8)}.tc.dk_{z-index:2;filter:brightness(.34) saturate(.8)}.deal .pl.you_{visibility:hidden}.plate{position:relative;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;background:rgba(20,11,13,.94);padding:0 8px 1px 5px;border-radius:5px;border:1px solid rgba(201,161,90,.5);white-space:nowrap;font-size:14px}
 .plate i{position:absolute;left:0;bottom:0;height:2px;background:#C9A15A;border-radius:0 0 0 4px}.plate .n{font-weight:600}.plate .sc{font:700 18px/1 'Playfair Display',serif;color:#EBCB8B}.cnt{background:#F4EAD5;color:#1D1410;font-size:12px;font-weight:700;border-radius:3px;padding:1px 6px;line-height:16px}
 .plate.me{border-color:#EBCB8B;box-shadow:0 0 0 2px rgba(235,203,139,.35),0 0 22px rgba(235,203,139,.45)}.plate.yo .n,.sn.yo{color:#EBCB8B}.bt{width:16px;height:16px;flex:none;color:#D9CBB0;margin:0 -2px}
 .cd{width:78px;height:112px;border-radius:9px;background:#F4EAD5;color:#1D1410;box-shadow:0 6px 16px rgba(0,0,0,.6);position:relative;flex:none;font-family:'Playfair Display',serif;box-sizing:border-box}.cd .r{position:absolute;top:7px;left:9px;font-weight:700;font-size:23px;line-height:1}.cd .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px}
@@ -215,13 +215,14 @@ CSS = '''
 .flo{position:absolute;left:16px;top:16px;width:268px;background:rgba(20,11,13,.84);border:1px solid rgba(201,161,90,.35);border-radius:10px;z-index:3;display:flex;flex-direction:column}.flo .ms{padding:12px}.flo .wr{padding:8px 12px 12px}.flo .m{padding:5px 10px}
 .cd.bk{background:repeating-linear-gradient(45deg,rgba(201,161,90,.5) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(201,161,90,.5) 0 1px,transparent 1px 9px),#5A1A25;border:5px solid #F4EAD5}.show{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:3;height:44px;padding:0 18px;border-radius:22px;border:1px solid #C9A15A;background:#140B0D;color:#EBCB8B;font:700 14px 'DM Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 .b.wait{background:#33251B;color:#D9C3A0;border:1px solid #6A5236}.eye{width:32px;height:32px;margin-left:10px;border-radius:8px;border:1px solid rgba(201,161,90,.5);background:rgba(20,11,13,.8);color:#EBCB8B;padding:0;display:flex;align-items:center;justify-content:center}.eye svg{width:18px;height:18px}
-.say{height:118px;display:flex;flex-direction:column;justify-content:center;gap:9px;text-shadow:0 1px 6px #000}.say b{font:italic 700 24px 'Playfair Display',serif;color:#EBCB8B}.say span{font-size:14px;line-height:1.4;color:#EFE3CC;white-space:nowrap}
-.say.lo{height:80px;gap:5px}.say.lo b{font-size:20px}
+.say{padding-top:36px;display:flex;flex-direction:column;gap:6px;text-shadow:0 1px 6px #000}.say b{font:italic 700 22px/30px 'Playfair Display',serif;color:#EBCB8B}.say span{font-size:14px;line-height:1.4;color:#EFE3CC;white-space:nowrap}
+.say.lo{padding-top:0}
+.stage_ .rib2{transform:translateX(-50%) translateY(-50%) rotate(-2deg);height:28px}
 .dots{display:inline-flex;gap:4px;margin-right:9px;vertical-align:middle}.dots u{width:6px;height:6px;border-radius:50%;background:#EBCB8B}.dots u:nth-child(2){opacity:.65}.dots u:nth-child(3){opacity:.35}
 .lit{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.17),rgba(255,214,150,.08) 45%,transparent 70%)}
 .plate.dim{border-color:rgba(201,161,90,.3)}.plate.dim .n,.plate.dim .sc{color:#CDBBA0}.plate.dim{padding-left:9px}.nt{font-size:12px;color:#CDBBA0}.wf{width:17px;height:14px;flex:none}.sr.dim .sn,.sr.dim .pts_{color:#B8A78D}.sr.dim svg{opacity:.7}.non{border-color:#5A4630;color:#B8A78D}.bad{color:#FF9A8A;font-weight:600}
 .tclk{font:700 17px 'DM Sans',sans-serif;font-variant-numeric:tabular-nums;color:#F6EBD6;border:1px solid #C9A15A;border-radius:6px;padding:4px 12px;background:rgba(201,161,90,.1)}
-.dimmer{position:absolute;inset:0;background:rgba(10,5,6,.45);z-index:3}.tie{position:absolute;left:50%;top:424px;transform:translateX(-50%);width:430px;box-sizing:border-box;background:#1F1215;border:1px solid #C9A15A;outline:1px solid rgba(201,161,90,.3);outline-offset:6px;padding:44px 28px 24px;text-align:center;z-index:4;box-shadow:0 24px 60px rgba(0,0,0,.7)}.tie h3{margin:0 0 10px;font:italic 700 26px 'Playfair Display',serif;color:#EBCB8B}.tie p{margin:0;font-size:15px;line-height:1.5}
+.dimmer{position:absolute;inset:0;background:rgba(10,5,6,.45);z-index:3}.tie{position:absolute;left:50%;top:44px;transform:translateX(-50%);width:430px;box-sizing:border-box;background:#1F1215;border:1px solid #C9A15A;outline:1px solid rgba(201,161,90,.3);outline-offset:6px;padding:36px 28px 20px;text-align:center;z-index:4;box-shadow:0 24px 60px rgba(0,0,0,.7)}.tie h3{margin:0 0 10px;font:italic 700 26px 'Playfair Display',serif;color:#EBCB8B}.tie p{margin:0;font-size:15px;line-height:1.5}
 .rib{position:absolute;left:50%;top:-22px;transform:translateX(-50%);background:linear-gradient(#EBCB8B,#B88F48);color:#1E1406;font:700 17px 'Playfair Display',serif;letter-spacing:.14em;text-transform:uppercase;padding:9px 34px;clip-path:polygon(0 0,100% 0,94% 50%,100% 100%,0 100%,6% 50%);white-space:nowrap}
 .gone .scene,.gone .pl,.gone .tc,.gone .clm{filter:saturate(.35) brightness(.6)}.gone .hand .cd{filter:brightness(.62)}.lost{position:absolute;left:0;right:0;top:0;height:48px;background:#7A1F2B;border-bottom:1px solid #E0604F;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;z-index:5;color:#FFEDE6}
 .gn{font:700 13px/18px 'DM Sans',sans-serif;border-radius:3px;padding:0 6px}.up{background:#1F3A24;color:#A6E3A8}.dn{background:#4A1A1C;color:#FFB0A6}.sn .gn{font-size:14px;line-height:20px}
@@ -243,7 +244,7 @@ WIFI = '<svg class="wf" viewBox="0 0 20 16" aria-hidden="true"><path d="M3 6a10 
 AFTER = [('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 5, 0)]
 CHOOSE = play('Your cards', 'Choose cards', '1 to 3 cards, played as Queens', on=False)
 
-def nxt(n, body): return f'<div class="say"><b>Next round in {n} s</b><span>{body}</span><div class="nx"><i style="width:{100 - n*25}%"></i></div></div>'
+def nxt(n, body, eye=True): return (f'<div class="ah2">Your cards{EYE}</div>' if eye else '') + f'<div class="say{" lo" if eye else ""}"><b>Next round in {n} s</b><span>{body}</span><div class="nx"><i style="width:{100 - n*25}%"></i></div></div>'
 def seating(m):
     rows = ''.join(f'<div><b class="no">{i + 1}</b>{who(o[0], o[0] in m.bots)}{o[0]}<small>{"starts" if i == 0 else ""}</small></div>' for i, o in enumerate(m.order))
     return f'<div class="dimmer"></div><div class="seating"><h3>Round {m.round}</h3>{rows}<p>Table card: <b>{m.table}s</b></p></div>'
@@ -259,23 +260,23 @@ MOMENTS = {
     '4-first': ('4 · New round: you start', Moment([('You', 13, 5, 0), ('Ada', 7, 5, 0), ('Sanne', 7, 5, 0), ('Max', 12, 5, 0)], 'You', None, table='King', pot=2, round_='V', talk=CAUGHT, hand=[('K', '♥', 'red'), ('A', '♣', ''), ('Q', '♠', ''), ('Q', '♦', 'red'), ('K', '♣', '')], sel=(0,),
                 left=yours(30, '', 'You start this round.<br>There is nothing to call yet.'), right=play('1 card chosen', 'Play 1 as King', 'Choose 1 to 3 cards'))),
     '5-hidden': ('5 · Your cards hidden', first(sel=(), hidden=True, bubble=None, left=yours(19), right=play('Your cards are hidden', 'Choose cards', 'Show your cards to play', on=False, eye=False))),
-    '6-joined': ('6 · You joined during a round', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('Ada', 6, 5, 0)], 'Ada', 'Sanne', talk=[('Sanne', '2 real Queens 👀'), ('You', 'hi all 👋'), ('Max', 'welcome!')], hand=[], out=[('You', 0, 0, 'next round')], left=says('Welcome', 'You get cards in the next round'), right=says('Ada\'s turn', 'Watch and chat meanwhile', True))),
+    '6-joined': ('6 · You joined during a round', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('Ada', 6, 5, 0)], 'Ada', 'Sanne', talk=[('Sanne', '2 real Queens 👀'), ('You', 'hi all 👋'), ('Max', 'welcome!')], hand=[], out=[('You', 0, 0, 'next round')], left=says('Ada\'s turn', 'Watch and chat meanwhile', True), right=says('Welcome', 'You get cards in the next round'))),
     '7-timed': ('7 · Timed game', first(goal='most points wins', clock='2:41', bubble=None)),
     '8-tie': ('8 · Time is up: tiebreak', Moment([('Sanne', 14, 5, 0), ('Max', 14, 5, 0)], None, None, pot=1, round_='IX', talk=[('Max', '14 each!'), ('You', 'good luck, you two'), ('Sanne', 'bring it on 😏')], hand=[], goal='most points wins', clock='0:00', out=[('You', 12, 0, 'watching'), ('Ada', 10, 0, 'watching')],
                 over='<div class="dimmer"></div><div class="tie"><div class="rib">Time\'s up</div><h3>Sanne and Max are tied on 14</h3><p>They play on until one of them leads.<br>You can watch and chat.</p></div>')),
     '9-offline': ('9 · A player is offline', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Max', 'Ada', hand=HAND[1:4], offline='Max', talk=[*PLAYED[2:], ('Max', 'brb, phone')], left=says('Max is offline', 'A card is played for Max in 12 s'), right=wait('Seat held', 'for another 1:42'))),
-    '10-you-offline': ('10 · You are offline', first(sel=(), bubble=None, cls='gone', left=yours(0, '<button class="b wait" disabled>Call Liar</button>', 'After 15 s offline, a random card<br>is played for you'), right=play('Your cards', 'Choose cards', 'Waiting for the connection', on=False, eye=False),
+    '10-you-offline': ('10 · You are offline', first(sel=(), bubble=None, cls='gone', left=yours(0, '<button class="b wait" disabled>Call Liar</button>', 'After 15 s offline, a random card<br>is played for you'), right=play('Your cards', 'Choose cards', 'Waiting for the connection', on=False),
                 over=f'<div class="lost">{WIFI}<b>Connection lost.</b> Reconnecting…</div>')),
-    '11-call': ('11 · You call Liar', Moment(**CALLED, called=True, spot=('Sanne', 'You'), left=says('You call Sanne', 'The table goes quiet'), right=says('Cards up', 'Sanne claimed 2 Queens'))),
-    '12-flip': ('12 · The cards turn over', Moment(**CALLED, spot=('Sanne',), reveal=BLUFF, left=says('Let\'s see…', 'Sanne claimed 2 Queens'), right=says('One is a King', 'That was a bluff'))),
+    '11-call': ('11 · You call Liar', Moment(**CALLED, called=True, spot=('Sanne', 'You'), left=says('You call Sanne', 'The table goes quiet'), right=wait('Cards up', 'Sanne claimed 2 Queens'))),
+    '12-flip': ('12 · The cards turn over', Moment(**CALLED, spot=('Sanne',), reveal=BLUFF, left=says('Let\'s see…', 'Sanne claimed 2 Queens'), right=wait('One is a King', 'That was a bluff'))),
     '13-caught': ('13 · Caught bluffing, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 7, 3, 2), ('You', 13, 5, 0), ('Ada', 7, 5, 0)]}, reveal=BLUFF, verdict='Caught bluffing', gain={'Max': 1, 'Sanne': -1, 'You': 4, 'Ada': 1}, slump=('Sanne',), newpot=2, talk=CAUGHT,
                 left=says('+4 for you', '1 point and the pot of 3'), right=nxt(3, 'New seats, new cards'))),
     '14-honest': ('14 · Told the truth, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 9, 3, 2), ('You', 8, 5, 0), ('Ada', 7, 5, 0)]}, reveal=[('Q', '♠', '', True), ('JKR', '★', 'jk', True)], verdict='Told the truth', gain={'Max': 1, 'Sanne': 1, 'You': -1, 'Ada': 1}, slump=('You',), newpot=2, talk=[*TALK[1:], ('Max', 'told the truth 😮'), ('Sanne', 'told you 😏')],
                 left=says('−1 for you', 'A Joker counts as a Queen'), right=nxt(3, 'New seats, new cards'))),
     '15-nocall': ('15 · Round without a call', Moment([('Max', 12, 0, 5), ('Sanne', 9, 0, 5), ('You', 10, 0, 5), ('Ada', 7, 0, 5)], None, None, hand=[], newpot=4, talk=[*PLAYED[2:], ('Max', 'nobody dares? 😄')], gain={'Max': 1, 'Sanne': 1, 'You': 1, 'Ada': 1},
-                left=says('Nobody called', 'Everyone gets 1 point'), right=nxt(3, 'The pot grows to 4'))),
+                left=says('Nobody called', 'Everyone gets 1 point'), right=nxt(3, 'The pot grows to 4', eye=False))),
     '16-seats': ('16 · Dealer\'s card: new order', DEAL),
-    '17-three': ('17 · Table with 3 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', talk=[TALK[0], ('You', 'we get you next time'), TALK[-1]], sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
+    '17-three': ('17 · Table with 3 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', talk=[TALK[0], ('You', 'we\'ll get you next time'), TALK[-1]], sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
     '18-two': ('18 · Table with 2 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0)], 'You', 'Sanne', talk=[('Sanne', 'just the two of us'), ('You', 'no mercy 😏'), TALK[-1]], sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
 }
 

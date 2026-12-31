@@ -122,7 +122,7 @@ Moment = gs.Moment
 
 def low(): return gs.first(bubble=None, left='<div class="ah hot">Your turn ' + RED(5) + '</div><button class="b no_">Call Liar</button><div class="as">Right <b>+4</b> · Wrong <b>−1</b></div>', right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Or a random card is played'))
 def RED(sec): return gs.clock_ring(sec).replace('#EBCB8B', '#FF7A66').replace('class="clk"', 'class="clk hot2"')
-def ranout(): return Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 4, 1), ('Ada', 6, 5, 0)], 'Ada', 'You', hand=[gs.HAND[0], *gs.HAND[2:]], left=gs.says('Time ran out', 'Your K♠ was played as 1 Queen'), right=gs.wait('Ada\'s turn', 'Ada can call you, or play', True))
+def ranout(): return Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 4, 1), ('Ada', 6, 5, 0)], 'Ada', 'You', hand=[gs.HAND[0], *gs.HAND[2:]], left=gs.says('Ada\'s turn', 'Ada can call you, or play', True), right=gs.wait('Time ran out', 'Your K♠ was played as 1 Queen'))
 def newhost(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=(), talk=[('Max', 'have to go, bye 👋'), ('You', 'see you, Max'), gs.TALK[-1]], left=gs.yours(27), right=gs.CHOOSE)
 def botmax():
     m = Moment([('Max', 11, 3, 2), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Sanne', 'Max', hand=gs.HAND[1:4], talk=gs.PLAYED, left=gs.says('Sanne\'s turn', 'Sanne can call Max, or play', True), right=gs.wait('Up next', 'You, then Ada, then Max')); m.bots = ('Ada', 'Max'); return m
@@ -260,7 +260,7 @@ def plain_room(cam, rid, m):
     return b + gs.zones(cam, rid, m).replace('stroke-opacity=".9" stroke-width="1.6"', 'stroke-width="3"').replace('opacity=".55"', 'opacity=".75"') + sc.fig_flat(*sc.LOOK['you'], *sc.you_box(cam)), sc.defs_all(rid)
 def hc_phone(m, bar):
     def rs(cam, rid, m, mode):
-        sc.LIFT.update(left=17, far=12, right=17); gs.ZONE.update(pg.ZONES['b']); gs.CARD[:] = [.23, .33, .45, .29]; b, d = plain_room(cam, rid, m); return ph.wrap(rid, b, d)
+        sc.LIFT.update(left=17, far=12, right=17); gs.ZONE.update(pg.ZONES['b']); gs.CARD[:] = [.23, .33, .3, .26]; b, d = plain_room(cam, rid, m); return ph.wrap(rid, b, d)
     old, pg.room_svg = pg.room_svg, rs; o = pgame(m, bar); pg.room_svg = old; return o
 def hc_desk(m):
     b, d = plain_room(CD, 'hc', m); svg = f'<svg class="scene" width="980" height="740" viewBox="0 0 980 740" aria-hidden="true"><defs>{d}</defs>{sc.unlay(b)}</svg>'
