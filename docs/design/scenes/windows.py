@@ -128,7 +128,7 @@ D('d1-display-desktop', 'Settings: display', lambda: tabs(0, DISPLAY.replace(TAB
 D('d2-sound-desktop', 'Settings: sound', lambda: tabs(1, SOUND.replace('first tap', 'first click')))
 D('d3-access-desktop', 'Settings: accessibility', lambda: tabs(2, ACCESS.replace('As on phone', 'As on this device')))
 D('d4-keys-desktop', 'Settings: controls', lambda: tabs(3, '<p class="mu" style="font-size:14px;margin-bottom:6px">Everything also works with the keyboard.</p>' + ''.join(f'<div class="ky"><span>{"".join(x if x == "to" else f"<kbd>{x}</kbd>" for x in k)}</span>{t}</div>' for k, t in KEYS)))
-D('e1-menu-desktop', 'Menu in the game, host', lambda: dgame(M('9'), f'<div class="pop2" role="menu" aria-label="Menu" style="width:350px;padding:14px 16px 8px">{table_menu()}</div>').replace('aria-label="Menu">', 'aria-label="Menu" style="background:rgba(201,161,90,.2);border-radius:8px">', 1))
+D('e1-menu-desktop', 'Menu in the game, host', lambda: dgame(M('9'), f'<div class="pop2" role="menu" aria-label="Menu" style="width:350px;padding:14px 16px 8px">{table_menu("Click")}</div>').replace('aria-label="Menu">', 'aria-label="Menu" style="background:rgba(201,161,90,.2);border-radius:8px">', 1))
 D('e2-offline-desktop', 'A player is offline, host', lambda: dgame(M('9'), DM + dialog('Max is offline', '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays')), ABOVE, fig('Max', off=True))))
 D('e3-ask-desktop', 'Asking before a Liar call', lambda: G0() + DM + dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>. <br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + two(btn('lin', 'Not yet'), btn('red2', 'Call Liar')), ABOVE, fig('Sanne')))
 cell = lambda *a: ''.join(f'<span class="{"p" if x[0] == "+" else "n" if x[0] == "−" else ""}">{x}</span>' for x in a)
@@ -165,5 +165,54 @@ D('f4-record-desktop', 'Your record', lambda: dwin(f'{recwin("On this device sin
 AWAY = message(CARDS3, 'The game has ended', '<p style="margin-bottom:16px">The game at table <b>K7Q2X</b> finished while you were away. Max won.</p>' + ranks(), btn('big', 'Back to the menu'))
 P('f5-away', 'The game ended while you were away', lambda: pmsg(AWAY))
 D('f5-away-desktop', 'The game ended while you were away', lambda: dmsg(AWAY))
+
+# ------------------------------------------------------------------ the host during the game: tap a player
+mi.CSS += """
+.pl.sel_ .plate{border-color:#EBCB8B;box-shadow:0 0 0 2px #EBCB8B,0 0 22px rgba(235,203,139,.55)}.pop3.at_ .it{height:44px;padding:0 2px}.pop3.at_:before{content:"";position:absolute;left:50%;top:-8px;margin-left:-8px;border:8px solid transparent;border-top:0;border-bottom-color:#C9A15A}.pop3.at_:after{content:"";position:absolute;left:50%;top:-6px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#1F1215}
+.els{align-items:flex-start;flex-wrap:wrap;gap:11px;padding:12px 14px;margin-bottom:14px;border-color:rgba(201,161,90,.6)}.els>svg{color:#EBCB8B;margin-top:1px}.els p{flex:1;min-width:0;font-size:14px!important;line-height:1.4!important;color:#D9CBB0;text-align:left;text-wrap:balance}.els p b{text-wrap:balance}.els p b{display:block;font-size:15px;color:#EFE3CC;margin-bottom:2px}.els .sm3{align-self:center}
+"""
+DOTAP = lambda n: f'<button class="it">{I["host"]}Make {n} the host</button>'
+DOBOT = lambda n: f'<button class="it">{I["bot"]}Let a bot play for {n}</button>'
+DOOUT = f'<button class="it r">{I["out"]}Remove from the table</button>'
+def picked(h, n):
+    """The name plate of the player who was tapped, lit up."""
+    a = h.index(f'<span class="n">{n}</span>'); a = h.rindex('<div class="pl', 0, a); return h[:a] + '<div class="pl sel_' + h[a + len('<div class="pl'):]
+def under(x, *b): return f'<div class="pop3 at_" role="menu" style="left:{x - 135}px;top:445px">{"".join(b)}</div>'      # on the felt under the plate: no player is covered
+CALM = lambda **k: gs.first(**{**dict(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE), **k})
+def gone(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=(), left=gs.yours(28), right=gs.CHOOSE)
+def pair(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0)], 'You', 'Sanne', sel=(), talk=[('Sanne', 'just the two of us?'), ('You', 'looks like it')], left=gs.yours(28), right=gs.CHOOSE)
+ASKOUT = '<p>Max loses the seat and the points, and can’t come back for 10 minutes.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove'))
+ASKEND = '<p>Then only you are left, and the game ends <b>without a winner</b>.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove'))
+OUTDONE = (I['out'], 'Max was removed', 'Max can come back in 10 minutes at the earliest.')
+HANDED = (I['host'], 'Sanne is the host now', 'Sanne has the host tools, and can make you the host again.')
+P('g1-tap', 'The host taps a player', lambda: pgame(CALM(), pg.BARS['2'], DM + sheet('Sanne', DOTAP('Sanne') + DOOUT, fig_=fig('Sanne'))))
+P('g2-tap-offline', 'The host taps a player who is offline', lambda: pgame(M('9'), pg.BARS['9'], DM + sheet('Max', DOBOT('Max') + DOOUT, fig_=fig('Max', off=True))))
+P('g3-remove', 'Remove a player during the game', lambda: pgame(CALM(), pg.BARS['2'], pg.DIM + dialog('Remove Max?', ASKOUT, UNDER, fig('Max'))))
+P('g4-remove-last', 'Remove the last other player', lambda: pgame(pair(), pg.BARS['2'], pg.DIM + dialog('Remove Sanne?', ASKEND, UNDER, fig('Sanne'))))
+P('g5-gone', 'A player was removed, everyone sees this', lambda: pgame(gone(), pg.BARS['2'], toast('left:16px;right:16px;top:66px', *OUTDONE)))
+P('g6-handed', 'You made someone else the host', lambda: pgame(CALM(), pg.BARS['2'], toast('left:16px;right:16px;top:66px', *HANDED)))
+D('g1-tap-desktop', 'The host clicks a player', lambda: picked(dgame(CALM()), 'Sanne') + under(948, DOTAP('Sanne'), DOOUT))
+D('g2-tap-offline-desktop', 'The host clicks a player who is offline', lambda: picked(dgame(M('9')), 'Max') + under(790, DOBOT('Max'), DOOUT))
+D('g3-remove-desktop', 'Remove a player during the game', lambda: dgame(CALM()) + DM + dialog('Remove Max?', ASKOUT, ABOVE, fig('Max')))
+D('g4-remove-last-desktop', 'Remove the last other player', lambda: dgame(pair()) + DM + dialog('Remove Sanne?', ASKEND, ABOVE, fig('Sanne')))
+D('g5-gone-desktop', 'A player was removed, everyone sees this', lambda: dgame(gone(), toast('left:610px;top:76px;width:360px', *OUTDONE)))
+D('g6-handed-desktop', 'You made someone else the host', lambda: dgame(CALM(), toast('left:610px;top:76px;width:360px', *HANDED)))
+
+# ------------------------------------------------------------------ a seat at another table
+def other(code, act): return f'<div class="back els">{I["warn"]}<p><b>You still have a seat at table {code}</b>If you {act}, you lose that seat and your points.</p><button class="sm3 l">Rejoin</button></div>'
+MAXS = lambda act: other('M4T8P', act)
+MINE_ = lambda act: other('K7Q2X', act)
+def put(h, before, x): i = h.rindex(before); return h[:i] + x + h[i:]
+SEAT = '<button class="big">Take a seat'
+P('h1-invited', 'Invite link, with a seat at another table', lambda: put(scr(joinpage()), SEAT, MAXS('sit down here')))
+P('h2-running', 'The game has started, with a seat at another table', lambda: put(pmsg(message(thin(I[LINKS['link-running'][0]]), *LINKS['link-running'][1:])), SEAT, MAXS('sit down here')))
+JOIN2 = JOIN().replace('K7Q2X', 'M4T8P').replace('<div class="inp2 er">Sanne</div>', '<div class="inp2">Lasse</div>'); JOIN2 = JOIN2[:JOIN2.index('<span class="err">')] + JOIN2[JOIN2.index('</span></span>') + 14:]
+MODE1 = op('Standard', 'First to 20 points', 1) + op('Short', 'First to 10 points', 0) + op('Timed', 'Most points when time is up', 0)
+P('h3-new', 'New table, with a seat at another table', lambda: scr(hd('New table') + f'<div class="bod">{fld("Your name", "<div class=inp2>Lasse</div>")}{fld("Your look", LOOKT())}{fld("Game", f"<div class=ops role=radiogroup>{MODE1}</div>")}<div class="fill"></div>{MINE_("open a new table")}{LATER}{btn("big", "Open the table")}</div>'))
+P('h4-join', 'Join with a code, with a seat at another table', lambda: scr(hd('Join a table') + f'<div class="bod">{JOIN2}<div class="fill"></div>{MINE_("sit down here")}{btn("big", "Take a seat")}{btn("txt", "Browse open tables")}</div>'))
+D('h1-invited-desktop', 'Invite link, with a seat at another table', lambda: put(joind().replace('<div style="height:24px"></div>', '<div style="height:4px"></div>'), SEAT, MAXS('sit down here')))
+D('h2-running-desktop', 'The game has started, with a seat at another table', lambda: put(dmsg(message(thin(I[LINKS['link-running'][0]]), *LINKS['link-running'][1:])), SEAT, MAXS('sit down here')))
+D('h3-new-desktop', 'New table, with a seat at another table', lambda: dwin(f'{wh("New table")}<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">{fld("Your name", "<div class=inp2 style=height:62px>Lasse</div>")}{fld("Your look", LOOKT())}</div>{fld("Game", f"<div class=ops role=radiogroup style=grid-template-columns:repeat(3,1fr)>{MODE1}</div>")}{MINE_("open a new table")}<div class="lt2">{LATER}{btn("big", "Open the table")}</div>', 760), extra='.op{height:74px}')
+D('h4-join-desktop', 'Join with a code, with a seat at another table', lambda: dwin(f'{wh("Join a table")}{JOIN2}<div style="height:18px"></div>{MINE_("sit down here")}{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
 
 if __name__ == '__main__': mi.main('wi')

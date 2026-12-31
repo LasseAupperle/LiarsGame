@@ -375,16 +375,21 @@ The server decides when the game waits, so everybody sees the same moment. `game
   code much harder, not impossible. (filled in)
 
 ### 5.5 Host tools
-All of these work in the lobby and during a game, unless stated otherwise.
-- **Make someone the host:** a connected human at the table.
+All of these work in the lobby and during a game, unless stated otherwise. During a game the turn
+timer, who can join, "Let a bot play" and "End the game" are in the ⋯ menu. The host taps or
+clicks a player for the rest: at the table, in the turn order or in the compact list. Bots and
+the host themself have no options.
+- **Make someone the host:** a connected human at the table. The new host is told who made them the
+  host; the old host sees that they no longer have the tools.
 - **Remove a player:** the seat is free at once, as if they left (§2.1). They are told who
   removed them and can come back after **10 minutes** at the earliest, as a new player. This is
   checked with a random device id that the browser keeps, so it is not watertight. Bots are
   removed without a waiting time, and only in the lobby. The host can't remove themself.
+  - The app asks first. Afterwards everyone at the table sees that the player was removed.
   - If removing someone during a game leaves fewer than two players, the game ends **without a
     winner**, as with "End the game for everyone". The host can't win by removing the others.
 - **Let a bot play** (during a game, only for a human who is offline). The host gets the question
-  when someone drops out, and it stays in the menu.
+  when someone drops out, and it stays in the menu and in that player's options.
   - The bot plays with that player's cards, name, look and points, at the table's bot level.
   - The seat is then kept until the game ends; the 120 s no longer count.
   - A player who returns gets the seat back at once. If it is their turn, the turn timer starts
@@ -431,8 +436,8 @@ All of these work in the lobby and during a game, unless stated otherwise.
   code), or that you were **removed** and when you can come back.
 - If this browser already has a seat at that table, the link goes straight there.
 - **A seat somewhere else:** if this browser still has a seat at another table, the page says so
-  ("You still have a seat at table K7Q2X. If you sit down here, you give it up.") and offers the
-  way back. New table and Join with a code do the same. Whoever goes on gives up the old seat,
+  ("You still have a seat at table K7Q2X. If you sit down here, you lose that seat and your
+  points.") and offers Rejoin. When that table is still in the lobby, the points are left out. New table and Join with a code do the same. Whoever goes on gives up the old seat,
   also when that seat belonged to an earlier connection (`giveUp` in §5.15; adds to §2).
 - The website needs a redirect rule so that `/j/…` opens the app.
 
@@ -568,6 +573,7 @@ Each player has their own; they are remembered in the browser. The server doesn'
 | `game:won` | adds `gameId, awards[{award, playerId, value?}]`; `value` only where a number is shown. `finalScores` adds `look` |
 | `game:rejoin`, game finished | `winner` becomes the full `game:won` payload |
 | `game:timeUp` | sent at the start of `timeup` |
+| `player:left` | adds `reason` (`left`, `removed`, `expired`) |
 | `game:ended` (new) | `{reason, hostName, roundNumber, scores}` — no winner; `reason` is `host_ended` or `player_removed` (too few players left) |
 | `player:removed` (new) | `{lobbyCode, hostName, until}` — only to the removed player |
 

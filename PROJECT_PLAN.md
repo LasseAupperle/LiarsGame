@@ -76,8 +76,7 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ## Backlog
 
 ### New design (SPEC §5, drawings on the design canvas)
-- [ ] Drawings: host tools during a game (make host, remove, who can join); the notice "You still
-      have a seat at another table".
+- [x] Drawings: host tools during a game, and the notice "You still have a seat at another table".
 - [ ] 1. Stages and pauses, turn timer, new host after 30 s offline, waiting players count, no
       double names (SPEC §5.16).
 - [ ] 2. Table settings (without bot levels), who can join, host tools, seat time.
@@ -117,6 +116,10 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ---
 
 ## Changelog
+
+### 2026-12-31 (4)
+- **The last missing screens are drawn**: host tools during a game (menu, tapping a player, removing,
+  handing over) and the notice about a seat at another table. The spec says where to find them.
 
 ### 2026-12-31 (3)
 - **18 mistakes and gaps in the new spec fixed** (SPEC §5). Among others: removing players can't

@@ -71,6 +71,7 @@ if __name__ == '__main__':
         save('20-three-cards', page('20 · Three cards turned over', screen(m3, pg.BARS['13'])))
         save('21-ask', page('21 · Asking before a Liar call', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + mi.dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>.<br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + mi.two(mi.btn('lin', 'Not yet'), mi.btn('red2', 'Call Liar')), 'top:62%', mi.fig('Sanne')))))
         save('22-menu', page('22 · Menu in the game, host', screen(M['9'][2], pg.BARS['9'], mi.DM + f'<div class="sht" role="menu" aria-label="Menu">{mi.table_menu()}</div>', 'more')))
+    if do('more'): save('24-tap', page('24 · The host taps a player', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.DM + mi.sheet('Sanne', f'<button class="it">{mi.I["host"]}Make Sanne the host</button><button class="it r">{mi.I["out"]}Remove from the table</button>', fig_=mi.fig('Sanne')))))
     if do('more'): save('23-settings', page('23 · Settings: display, Compact chosen', mi.setpage(0, mi.DISPLAY.replace(mi.TABLESET, mi.sgs(*mi.TABLESET_, 1)))))
     for k, cap, fn, x, w, h in (('small', 'Small phone, 375 × 667', you, SHORT % .9617, 375, 667), ('smallest', 'Smallest phone, 320 × 568', you, SHORT % .8206 + TINY, 320, 568), ('large', 'Text size: Larger', you, mi.BIGP + BIG, 390, 844),
                                 ('contrast', 'High contrast', lambda: you(bar=pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), mi.HC + HC, 390, 844),

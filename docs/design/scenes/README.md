@@ -72,7 +72,7 @@ Both scripts take a room as first argument (`speakeasy`, `train` or `herringbone
 `python3 missing.py` draws the 55 screens that were still missing (host tools, invite, settings, awards, stats, record, turn timer, events, confirmations, high contrast, larger text, long names,
 other screen sizes) into `out/ms-<name>.dc.html`; give name beginnings to draw a part, such as `missing.py a c2`. The table screens reuse `game_screen.py` and `phone_game.py`; the rest is written in this file.
 
-`python3 windows.py` draws the other 44 screens in the current style into `out/wi-<name>.dc.html`: start, lobby, inviting, desktop settings, windows during the game and results.
+`python3 windows.py` draws the other 64 screens in the current style into `out/wi-<name>.dc.html`: start, lobby, inviting, desktop settings, windows during the game, results, the host tools during a game (`g`) and the notice about a seat at another table (`h`).
 They replace the rows D and E and the chosen windows of row H on the canvas page Exploration. It takes its parts from `missing.py` and has its own list of screens.
 
 Every player is drawn by the same three functions of `game_screen.py`: `avatar` (the hat figure), `who` (the figure with the label "bot" or "offline") and `plate` (the name plate, with an icon for a bot

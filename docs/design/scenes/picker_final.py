@@ -44,14 +44,14 @@ LOBBY_P = W.scr(M.lobby()) + mine(f'''<sc-if value="{{{{ isRoom }}}}" hint-place
 {motion(14, 44)}
 <button class="btn bp" onClick="{{{{ close }}}}">Done</button></div></sc-if>''')
 
-def menu():
+def menu(tap='Tap'):
     """The same menu as in the new windows; everybody is online here, so no "Let a bot play"."""
-    h = M.table_menu(); a = h.index(M.I['bot']); return h[:h.rindex('<button', 0, a)] + h[h.index('</button>', a) + 9:]
+    h = M.table_menu(tap); a = h.index(M.I['bot']); return h[:h.rindex('<button', 0, a)] + h[h.index('</button>', a) + 9:]
 HEAD = lambda fs: f'<div style="display: flex; align-items: center; gap: 4px"><button class="ib" style="width: 44px; height: 44px" aria-label="Back to the menu" onClick="{{{{ openMenu }}}}">{BACK}</button><h2 class="h" style="margin: 0; flex: 1; font-size: {fs}px; font-style: italic; color: #EBCB8B">Your room</h2><button class="ib" style="width: 44px; height: 44px" aria-label="Close" onClick="{{{{ close }}}}">{CLOSE}</button></div>'
 
 GAME_D = mine(f'''{bigs('50% 0%', 'game')}
 <div style="position: absolute; right: 0; top: 0; width: 340px; height: 60px; box-sizing: border-box; padding-right: 14px; background: #140B0D; border-bottom: 1px solid rgba(201,161,90,.25); display: flex; align-items: center; justify-content: flex-end"><button class="ib" aria-label="Menu" aria-expanded="{{{{ expanded }}}}" onClick="{{{{ toggle }}}}" style="background: {{{{ dotBg }}}}">{DOTS}</button></div>
-''') + f'''<sc-if value="{{{{ isMenu }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop2" role="menu" aria-label="Menu" style="width:350px;padding:14px 16px 8px">{menu()}</div></sc-if>''' + mine(f'''
+''') + f'''<sc-if value="{{{{ isMenu }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop2" role="menu" aria-label="Menu" style="width:350px;padding:14px 16px 8px">{menu("Click")}</div></sc-if>''' + mine(f'''
 <sc-if value="{{{{ isRoom }}}}" hint-placeholder-val="{{{{ false }}}}"><div class="pop" role="dialog" aria-label="Your room" style="width: 392px; padding: 8px 14px 14px; gap: 8px">{HEAD(22)}
 <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">{card(112, 13, False)}</div>{motion(13)}<span class="muted" style="font-size: 12px; padding-top: 4px">{ALSO} The game goes on.</span></div></sc-if>''')
 

@@ -179,10 +179,13 @@ SOUND = sw('All sound', 'Starts after your first tap.', True) + sld('Music', 'Th
 ACCESS = (sgs('Text size', 'Names, scores, cards and buttons.', ('Standard', 'Large', 'Larger'), 0) + sgs('Reduce motion', 'Quick fades instead of moving things. Also stops the background.', ('As on phone', 'Off', 'On'), 0)
           + sw('High contrast', 'Brighter text, clear borders, a plain room.', False) + sw('Large card letters', 'One big letter on each of your cards.', False) + sw('Ask before calling Liar', 'So you never call by accident.', False))
 
-def table_menu():
+CSS += '.pop2 .it{height:44px}.pop2 .stp>div{width:210px!important}.tip{display:block;border-top:1px solid rgba(201,161,90,.18);margin-top:6px;padding-top:9px;text-wrap:balance}.pop2 .tip{margin:3px 0 2px;padding-top:7px}.pop2 .stp+.sm2{display:block;margin-bottom:3px!important}.pop2 .sg button{height:40px}\n'
+def table_menu(tap='Tap'):
+    opt = lambda t, o, on: f'<div class="stp" style="margin-bottom:7px"><b style="all:unset;font-weight:600;font-size:15.5px;white-space:nowrap">{t}</b><div style="width:236px">{seg(o, on)}</div></div>'
     it = lambda i, t, c='': f'<button class="it {c}">{I[i]}{t}</button>'
     return (ROOMTILE + '<div style="height:6px"></div>' + it('gear', 'Settings') + it('share', 'Invite') + it('stats', 'Game stats') + it('book', 'How to play') + it('leave', 'Leave the table', 'r') + '<div class="hr"></div>'
-            '<span class="kk" style="margin-bottom:9px">Only for you, the host</span><div class="stp" style="margin-bottom:4px"><b style="all:unset;font-weight:600;font-size:16px;white-space:nowrap">Turn timer</b><div style="width:205px">' + seg(('Off', '30 s', '60 s'), 1) + '</div></div>' + it('bot', 'Let a bot play for Max') + it('stop', 'End the game for everyone', 'r'))
+            '<span class="kk" style="margin-bottom:9px">Only for you, the host</span>' + opt('Turn timer', ('Off', '30 s', '60 s'), 1) + opt('Who can join', ('Open', 'Private', 'Locked'), 1) + '<span class="mu sm2" style="margin:0 0 5px">Private: only with the table code or the link.</span>'
+            + it('bot', 'Let a bot play for Max') + it('stop', 'End the game for everyone', 'r') + f'<span class="mu sm2 tip">{tap} a player at the table to make them the host, or to remove them.</span>')
 
 INVITE = (f'<p class="mu" style="text-align:center;margin-bottom:12px">Scan with a phone camera, or send the link</p><div style="align-self:center;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #C9A15A" class="qr">{QR}</div>'
           f'<div class="inp2" style="margin:16px 0 10px;font-size:15px;justify-content:space-between;padding-right:4px">liars.netlify.app/j/K7Q2X{ib("copy", "Copy the link")}</div>{btn("big", "Share the link", "share")}<p style="text-align:center;margin-top:14px" class="mu">or tell them the table code</p><span class="cod" style="align-self:center;font-size:30px;margin-top:6px">K7Q2X</span>')

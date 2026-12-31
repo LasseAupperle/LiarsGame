@@ -59,8 +59,9 @@ OFF = '<p>The seat is held for another 1:42. Only you, the host, see this questi
 WONC = [(3, 9, '#EBCB8B', 24), (9, 5, '#C8414B', -30), (20, 6.5, '#F4EAD5', 60), (34, 4, '#C9A15A', 20), (50, 7, '#C8414B', -44), (66, 4, '#EBCB8B', -18), (80, 7, '#F4EAD5', 48), (91, 4, '#C9A15A', 12), (96, 11, '#C8414B', 40)]
 won = lambda: resultd('Lasse', '<b>20 points</b> · you won!', WON, WNIGHT, [('Sanne', 'gg!'), ('Max', 'rematch?')], conf(WONC))
 
-def U_(n, cap, fn, x=''): D('1-' + n, cap + ' · tablet upright', fn, extra=UPC + x, **UP)
-def S_(n, cap, fn, x=''): D('2-' + n, cap + ' · tablet on its side', fn, extra=SIC + x, **SI)
+FING = '.pop2 .sg button{height:44px}'                                            # fingers need 44 px
+def U_(n, cap, fn, x=''): D('1-' + n, cap + ' · tablet upright', fn, extra=UPC + FING + x, **UP)
+def S_(n, cap, fn, x=''): D('2-' + n, cap + ' · tablet on its side', fn, extra=SIC + FING + x, **SI)
 WNRES = '.lb0 .wn.res{width:752px!important}'
 U_('a1-start', 'Start screen', lambda: start(68))
 U_('a2-new', 'New table, a timed game chosen', lambda: newt(748), '.op{height:74px}')
