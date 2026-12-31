@@ -385,9 +385,11 @@ the host themself have no options.
   removed them and can come back after **10 minutes** at the earliest, as a new player. This is
   checked with a random device id that the browser keeps, so it is not watertight. Bots are
   removed without a waiting time, and only in the lobby. The host can't remove themself.
-  - The app asks first. Afterwards everyone at the table sees that the player was removed.
+  - The app asks first, and says that the player loses their points and can come back in 10 minutes
+    at the earliest. Afterwards everyone at the table sees that the player was removed.
   - If removing someone during a game leaves fewer than two players, the game ends **without a
-    winner**, as with "End the game for everyone". The host can't win by removing the others.
+    winner**, as with "End the game for everyone". The host can't win by removing the others. The
+    question says this too.
 - **Let a bot play** (during a game, only for a human who is offline). The host gets the question
   when someone drops out, and it stays in the menu and in that player's options.
   - The bot plays with that player's cards, name, look and points, at the table's bot level.
@@ -437,8 +439,9 @@ the host themself have no options.
 - If this browser already has a seat at that table, the link goes straight there.
 - **A seat somewhere else:** if this browser still has a seat at another table, the page says so
   ("You still have a seat at table K7Q2X. If you sit down here, you lose that seat and your
-  points.") and offers Rejoin. When that table is still in the lobby, the points are left out. New table and Join with a code do the same. Whoever goes on gives up the old seat,
-  also when that seat belonged to an earlier connection (`giveUp` in §5.15; adds to §2).
+  points.") and offers Rejoin. When that table is still in the lobby, the points are left out.
+  New table and Join with a code do the same. Whoever goes on gives up the old seat, also when that
+  seat belonged to an earlier connection (`giveUp` in §5.15; adds to §2).
 - The website needs a redirect rule so that `/j/…` opens the app.
 
 ### 5.9 Returning to a game (changes the client behaviour in §2.1)
@@ -543,6 +546,16 @@ Each player has their own; they are remembered in the browser. The server doesn'
 - Keyboard shortcuts stay as they are today; `?` opens the list.
 - Your name and look are remembered on the device too; those are sent when you create or join a
   table.
+
+**On every screen size** (drawn at 375 × 667 and 320 × 568)
+- A menu or window is never taller than the screen. Its title and close button stay in view and the
+  rest scrolls. If there is more below, a small arrow at the bottom shows it.
+- On "New table", "Join a table" and the invite page the main button stays in view at the bottom,
+  with the notice about a seat at another table (§5.8) right above it. The rest scrolls.
+- Names can have 20 characters. A menu with a name in it gets wider, or uses two lines on a phone.
+- On the compact table a message ("Max was removed", "Sanne is the host now") stands between the
+  list and your cards, so it never covers the table card. On a small phone it shows only its first
+  line. If a chat message is there, the other message goes first.
 
 ### 5.15 Protocol changes
 **Client → server**

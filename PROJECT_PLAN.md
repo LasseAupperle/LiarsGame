@@ -117,6 +117,11 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Changelog
 
+### 2026-12-31 (5)
+- **9 mistakes in the new drawings fixed**: the host menu and the "seat at another table" notice now
+  work on small phones, long names fit, and messages no longer cover the table card on the compact
+  table. New rules for small screens in SPEC §5.14. Drawings and text only, no code changed.
+
 ### 2026-12-31 (4)
 - **The last missing screens are drawn**: host tools during a game (menu, tapping a player, removing,
   handing over) and the notice about a seat at another table. The spec says where to find them.

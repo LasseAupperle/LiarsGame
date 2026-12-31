@@ -179,13 +179,18 @@ SOUND = sw('All sound', 'Starts after your first tap.', True) + sld('Music', 'Th
 ACCESS = (sgs('Text size', 'Names, scores, cards and buttons.', ('Standard', 'Large', 'Larger'), 0) + sgs('Reduce motion', 'Quick fades instead of moving things. Also stops the background.', ('As on phone', 'Off', 'On'), 0)
           + sw('High contrast', 'Brighter text, clear borders, a plain room.', False) + sw('Large card letters', 'One big letter on each of your cards.', False) + sw('Ask before calling Liar', 'So you never call by accident.', False))
 
-CSS += '.pop2 .it{height:44px}.pop2 .stp>div{width:210px!important}.tip{display:block;border-top:1px solid rgba(201,161,90,.18);margin-top:6px;padding-top:9px;text-wrap:balance}.pop2 .tip{margin:3px 0 2px;padding-top:7px}.pop2 .stp+.sm2{display:block;margin-bottom:3px!important}.pop2 .sg button{height:40px}\n'
+CSS += '.pop2 .it{height:44px}.pop2 .stp>div{width:210px!important}.tip{display:block;border-top:1px solid rgba(201,161,90,.18);margin-top:6px;padding-top:9px;text-wrap:balance}.pop2 .tip{margin:3px 0 2px;padding-top:7px}.pop2 .stp+.sm2{display:block;margin-bottom:3px!important}.pop2 .sg button{height:40px}.pop2{max-height:calc(100% - 70px);overflow-y:auto}\n'
+CSS += '.sht.mn{padding-bottom:0;max-height:calc(100% - 64px);box-sizing:border-box}.mn .shh{flex:none;margin:-2px 0 6px}.scl{overflow-y:auto;min-height:0;margin:0 -20px;padding:0 20px 20px;scrollbar-width:none;display:flex;flex-direction:column}.scl>*{flex:none}.mn .stp>div{flex:0 1 236px;min-width:0}.sht .it{white-space:normal;line-height:1.2}\n'
 def table_menu(tap='Tap'):
-    opt = lambda t, o, on: f'<div class="stp" style="margin-bottom:7px"><b style="all:unset;font-weight:600;font-size:15.5px;white-space:nowrap">{t}</b><div style="width:236px">{seg(o, on)}</div></div>'
+    opt = lambda t, o, on: f'<div class="stp" style="margin-bottom:7px;gap:12px"><b style="all:unset;font-weight:600;font-size:15.5px;white-space:nowrap;min-width:98px">{t}</b><div style="width:236px">{seg(o, on)}</div></div>'
     it = lambda i, t, c='': f'<button class="it {c}">{I[i]}{t}</button>'
     return (ROOMTILE + '<div style="height:6px"></div>' + it('gear', 'Settings') + it('share', 'Invite') + it('stats', 'Game stats') + it('book', 'How to play') + it('leave', 'Leave the table', 'r') + '<div class="hr"></div>'
             '<span class="kk" style="margin-bottom:9px">Only for you, the host</span>' + opt('Turn timer', ('Off', '30 s', '60 s'), 1) + opt('Who can join', ('Open', 'Private', 'Locked'), 1) + '<span class="mu sm2" style="margin:0 0 5px">Private: only with the table code or the link.</span>'
             + it('bot', 'Let a bot play for Max') + it('stop', 'End the game for everyone', 'r') + f'<span class="mu sm2 tip">{tap} a player at the table to make them the host, or to remove them.</span>')
+
+def menusheet(tap='Tap', x=''):
+    """The menu on a phone: the top line with the cross stays, the rest scrolls when the phone is too small."""
+    return f'<div class="sht mn" role="menu" aria-label="Menu"><div class="shh"><h2>Menu</h2>{ib("close", "Close")}</div><div class="scl">{x or table_menu(tap)}</div></div>'
 
 INVITE = (f'<p class="mu" style="text-align:center;margin-bottom:12px">Scan with a phone camera, or send the link</p><div style="align-self:center;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #C9A15A" class="qr">{QR}</div>'
           f'<div class="inp2" style="margin:16px 0 10px;font-size:15px;justify-content:space-between;padding-right:4px">liars.netlify.app/j/K7Q2X{ib("copy", "Copy the link")}</div>{btn("big", "Share the link", "share")}<p style="text-align:center;margin-top:14px" class="mu">or tell them the table code</p><span class="cod" style="align-self:center;font-size:30px;margin-top:6px">K7Q2X</span>')
@@ -209,7 +214,7 @@ P('a2-settings', 'Table settings, host: a timed game chosen', lambda: scr(lobby(
 P('a3-player', 'Options for a player, host', lambda: scr(lobby() + DM + sheet('Max', f'<button class="it">{I["host"]}Make Max the host</button><button class="it r">{I["out"]}Remove from the table</button>', fig_=fig('Max'))))
 P('a4-remove', 'Remove a player', lambda: scr(lobby() + DM + dialog('Remove Max?', '<p>Max leaves the table, and can come back in 10 minutes at the earliest.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove')), fig_=fig('Max'))))
 P('a5-lobby-guest', 'Lobby, guest', lambda: scr(lobby(False)))
-P('a6-menu', 'Menu in the game, host', lambda: pgame(M('9'), pg.BARS['9'], DM + f'<div class="sht" role="menu" aria-label="Menu">{table_menu()}</div>', on='more'))
+P('a6-menu', 'Menu in the game, host', lambda: pgame(M('9'), pg.BARS['9'], DM + menusheet(), on='more'))
 P('a7-offline', 'A player is offline, host', lambda: pgame(M('9'), pg.BARS['9'], pg.DIM + dialog('Max is offline', '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays')), 'top:62%', fig('Max', off=True))))
 P('b1-invite', 'Invite', lambda: scr(lobby(full=False) + DM + sheet('Invite to the table', INVITE)))
 P('b2-invited', 'Opening the invite link', lambda: scr(joinpage()))

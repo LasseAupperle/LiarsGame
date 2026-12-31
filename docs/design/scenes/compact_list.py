@@ -42,6 +42,7 @@ L = C + '\n'.join(l for l in gs.CSS.split('\n') if l.startswith(('.mr', '.sn', '
 .pg_{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.pg_ .pot{margin:0!important}.pg_ small{font-size:12.5px;color:#EAD6B6}.tcb .tc{width:auto;margin:0!important;align-items:center}.tcb .pg_{display:flex!important;align-items:flex-end!important}.pg_ .pot,.pg_ small{align-self:flex-end!important}
 .rd{margin-right:9px}.nw{position:absolute;left:14px;right:14px;top:447px;z-index:1}.nw .m{font-size:14px}.nw .mr{align-items:flex-end}.gone .room{top:100px}.gone .rws,.gone .tcb{filter:saturate(.35) brightness(.6)}.liar{z-index:4}
 """
+NOTE = 'left:14px;right:14px;top:500px'                                          # a message stands under the list, where the newest chat message is: it never covers the table card
 MENUTOP = lambda t: re.sub(r'<button class="ib[^>]*aria-label="Standings".*?</button>', '', t, flags=re.S)       # the list is the standings, so that button is not needed
 def screen(m, bar, over='', on=''): return f'<div class="ph {m.cls}">{MENUTOP(pg.top(m, on))}<div class="room">{rows(m)}</div>{pg.hand(m)}<div class="bar_">{bar}</div>{over}</div>'
 def css(look='jazz', x=''): return cp.BASE + L + wall(look) + x
@@ -70,8 +71,13 @@ if __name__ == '__main__':
         m3 = gs.Moment(**{**gs.CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 7, 2, 3), ('You', 13, 5, 0), ('Ada', 7, 5, 0)]}, reveal=three, verdict='Caught bluffing', gain=src.gain, slump=('Sanne',), newpot=2)
         save('20-three-cards', page('20 · Three cards turned over', screen(m3, pg.BARS['13'])))
         save('21-ask', page('21 · Asking before a Liar call', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + mi.dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>.<br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + mi.two(mi.btn('lin', 'Not yet'), mi.btn('red2', 'Call Liar')), 'top:62%', mi.fig('Sanne')))))
-        save('22-menu', page('22 · Menu in the game, host', screen(M['9'][2], pg.BARS['9'], mi.DM + f'<div class="sht" role="menu" aria-label="Menu">{mi.table_menu()}</div>', 'more')))
+        save('22-menu', page('22 · Menu in the game, host', screen(M['9'][2], pg.BARS['9'], mi.DM + mi.menusheet(), 'more')))
     if do('more'): save('24-tap', page('24 · The host taps a player', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.DM + mi.sheet('Sanne', f'<button class="it">{mi.I["host"]}Make Sanne the host</button><button class="it r">{mi.I["out"]}Remove from the table</button>', fig_=mi.fig('Sanne')))))
+    if do('more'):
+        gone = gs.Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=())
+        save('25-message', page('25 · A message during the game', screen(gone, pg.BARS['2'], mi.toast(NOTE, mi.I['out'], 'Max was removed', 'Max can come back in 10 minutes at the earliest.'))))
+        save('26-message-four', page('26 · A message, four players', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE, 'host', 'Sanne is the host now', 'Sanne has the host tools, and can make you the host again.'))))
+    if do('more'): save('27-message-small', page('27 · A message on a small phone, 375 × 667', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE.replace('500px', '409px'), 'host', 'Sanne is the host now', '')), 'jazz', SHORT % .9617 + '.toast{align-items:center;padding:2px 4px 2px 14px}.toast b,.toast>svg,.toast .i{margin:0}', 375, 667))        # no room for two lines: only the first
     if do('more'): save('23-settings', page('23 · Settings: display, Compact chosen', mi.setpage(0, mi.DISPLAY.replace(mi.TABLESET, mi.sgs(*mi.TABLESET_, 1)))))
     for k, cap, fn, x, w, h in (('small', 'Small phone, 375 × 667', you, SHORT % .9617, 375, 667), ('smallest', 'Smallest phone, 320 × 568', you, SHORT % .8206 + TINY, 320, 568), ('large', 'Text size: Larger', you, mi.BIGP + BIG, 390, 844),
                                 ('contrast', 'High contrast', lambda: you(bar=pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), mi.HC + HC, 390, 844),
