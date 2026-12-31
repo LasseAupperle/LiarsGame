@@ -117,6 +117,10 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Changelog
 
+### 2026-12-31 (9)
+- **All drawings of the new design are approved**, now also the host tools, small phones and phones on
+  their side. Next: step 1 of the backlog (SPEC §5.17).
+
 ### 2026-12-31 (8)
 - **4 more mistakes in the new drawings fixed**, all for phones on their side. On a small phone on its side
   the game now uses the compact list beside your cards. The lobby and the result keep their main button
