@@ -117,6 +117,12 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Changelog
 
+### 2026-12-31 (7)
+- **8 more mistakes in the new drawings fixed**, mostly for phones on their side and larger text. 12 new
+  screens: small phones on their side, "Join a table", "The game has started", messages and windows on
+  their side, larger text, and "You are the host now" on the compact table. Rules in SPEC §5.14.
+  Drawings and text only, no code changed.
+
 ### 2026-12-31 (6)
 - **9 more mistakes in the new drawings fixed**, for larger text, long names, the smallest phone and a
   phone on its side. Rules in SPEC §5.14. Drawings and text only, no code changed.

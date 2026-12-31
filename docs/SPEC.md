@@ -547,21 +547,30 @@ Each player has their own; they are remembered in the browser. The server doesn'
 - Your name and look are remembered on the device too; those are sent when you create or join a
   table.
 
-**On every screen size** (drawn at 375 × 667, 320 × 568 and, on its side, 844 × 390)
+**On every screen size** (drawn at 375 × 667 and 320 × 568; on its side at 844 × 390,
+667 × 375 and 568 × 320)
 - A menu or window is never taller than the screen. Its title and close button stay in view and the
   rest scrolls. If there is more below, a small arrow at the bottom shows it.
 - On "New table", "Join a table" and the invite page the main button stays in view at the bottom,
-  with the notice about a seat at another table (§5.8) right above it. The rest scrolls, with a
-  line above the fixed part and the same small arrow.
-- On a phone on its side these pages and the menu use two columns, and the notice stands beside the
-  main button.
-- With larger text the choices in the menu go under their label when they no longer fit beside it.
+  with the notice about a seat at another table (§5.8) right above it. The rest scrolls, with the
+  same small arrow.
+- If the notice and the buttons (with the arrow) would take more than 40 % of the height, the notice
+  moves to the top of the page and scrolls along. It is still the first thing you see, and only the
+  buttons stay at the bottom. This is so on the smallest phone and with larger text.
+- On a phone on its side these pages and the menu use two columns. The notice stands beside the main
+  button, or at the top of the page if the screen is less than 740 px wide. "The game has started"
+  also has the notice and the buttons in one row.
+- On a phone on its side other windows are at most 440 px wide and stand at the bottom in the middle.
+  Messages stand at the bottom of the table. Neither covers another player.
+- With larger text the choices in the menu go under their label when they no longer fit beside it, and
+  boxes with text grow with it.
 - Names can have 20 characters. A menu with a name in it gets wider without covering the table
   settings, or uses two lines on a phone.
 - On the compact table a message ("Max was removed", "Sanne is the host now") stands between the
   list and your cards, so it never covers the table card or your cards. The name is only in its
-  first line. On a small phone it shows only that line. If a chat message is there, the other
-  message goes first.
+  first line, except in "You are the host now", which says who made you the host. On a small phone it
+  shows only the first line. When the host tools are new to you, the ⋯ button is lit. If a chat
+  message is there, the other message goes first.
 
 ### 5.15 Protocol changes
 **Client → server**

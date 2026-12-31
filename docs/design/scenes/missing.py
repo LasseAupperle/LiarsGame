@@ -240,14 +240,14 @@ D('e4-ranout-desktop', 'Time ran out', lambda: dgame(ranout()))
 
 P('f1-removed', 'Removed by the host', lambda: pmsg(REMOVED))
 P('f2-ended', 'The host ended the game', lambda: pmsg(ENDED))
-P('f3-newhost', 'You are now the host', lambda: pgame(newhost(), pg.bar_turn(27, right=gs.EYE), toast('left:60px;right:10px;top:62px', 'host', 'You are the host now', 'Max left the table. The host tools are in this menu.', '<u style="right:4px"></u>'), on='more'))
+P('f3-newhost', 'You are now the host', lambda: pgame(newhost(), pg.bar_turn(27, right=gs.EYE), toast('left:60px;right:10px;top:62px', 'host', 'You are the host now', 'Max left the table. The host tools are in the ⋯ menu.', '<u style="right:4px"></u>'), on='more'))
 P('f4-bot', 'A bot takes over', lambda: pgame(botmax(), pg.bar_says('Sanne\'s turn', pg.dots('Sanne can call Max, or play'), eye=True), toast('left:16px;right:16px;top:66px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
 P('f5-nocode', 'Unknown table code', lambda: scr(hd('Join a table') + f'<div class="bod">{NOCODE()}<div class="fill"></div>{btn("big", "Take a seat")}{btn("txt", "Browse open tables")}</div>'))
 P('f6-notables', 'No open tables', lambda: scr(hd('Open tables', right=ib('reload', 'Look again')) + f'<div class="bod" style="align-items:center;text-align:center"><div class="fill"></div>{EMPTY}<div style="flex:1.2"></div>{btn("big", "Start a table")}<div style="height:10px;flex:none"></div>{btn("lin", "Join with a code")}</div>'))
 P('f7-norecord', 'Your record, still empty', lambda: scr(hd('Your record') + f'<div class="bod">{rechead("Your first game is still to come")}{record(True)}<div class="fill"></div>{KEEP}<div style="height:12px;flex:none"></div>{btn("big", "Play a game")}</div>'))
 D('g1-removed-desktop', 'Removed by the host', lambda: dmsg(REMOVED))
 D('g2-ended-desktop', 'The host ended the game', lambda: dmsg(ENDED))
-D('g3-newhost-desktop', 'You are now the host', lambda: lit(dgame(newhost(), toast('right:12px;top:66px;width:350px', 'host', 'You are the host now', 'Max left the table. The host tools are in this menu.', '<u style="right:16px"></u>'))))
+D('g3-newhost-desktop', 'You are now the host', lambda: lit(dgame(newhost(), toast('right:12px;top:66px;width:350px', 'host', 'You are the host now', 'Max left the table. The host tools are in the ⋯ menu.', '<u style="right:16px"></u>'))))
 D('g4-bot-desktop', 'A bot takes over', lambda: dgame(botmax(), toast('left:610px;top:76px;width:360px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
 D('g5-nocode-desktop', 'Unknown table code', lambda: dwin(f'{wh("Join a table")}{NOCODE()}<div style="height:8px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
 D('g6-notables-desktop', 'No open tables', lambda: dwin(f'{wh("Open tables", AGAIN(), 26)}{EMPTY}<div style="height:26px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', 560, 'ctr'))
@@ -315,9 +315,9 @@ def split(m, wide=0):
 def fit(o, w, h, k, x, y): return f'<div style="position:absolute;width:{w}px;height:{h}px;overflow:hidden" class="fit"><div style="position:absolute;left:{x}px;top:{y}px;width:980px;height:740px;transform-origin:0 0;transform:scale({k})">{o}</div></div>'
 ICS = lambda *n: '<div style="display:flex">' + ''.join(ph.ib(i, l) for i, l in n) + '</div>'
 ALLI = (('stats', 'Standings'), ('chat', 'Chat'), ('more', 'Menu'))
-def sideways():
-    m = YOURS(); a, _ = split(m)
-    return (fit(a, 548, 390, .8, -118, -164) + f'<div class="pn"><div class="pnt"><span class="code"><b>K7Q2X</b></span>{ICS(*ALLI)}</div>{pg.hand(m)}<div class="pnb">{pg.MINE}</div></div>')
+def sideways(m=None, bar=None):
+    m = m or YOURS(); a, _ = split(m)
+    return (fit(a, 548, 390, .8, -118, -164) + f'<div class="pn"><div class="pnt"><span class="code"><b>K7Q2X</b></span>{ICS(*ALLI)}</div>{pg.hand(m)}<div class="pnb">{bar or pg.MINE}</div></div>')
 SIDE = """.pl{transform:translate(-50%,-50%) scale(1.13)}.pl.you_{transform:translate(0,-50%) scale(1.13);transform-origin:0 50%}.clm{transform:translate(-50%,-50%) scale(1.13)}.tc{transform:translate(-50%,-50%) scale(1.08);margin-top:-7px}.pn{position:absolute;right:0;top:0;bottom:0;width:296px;background:#1A0E11;border-left:1px solid rgba(201,161,90,.35);overflow:hidden}.pnt{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 16px;border-bottom:1px solid rgba(201,161,90,.25)}.code b{font:700 17px 'Playfair Display',serif;letter-spacing:.14em;color:#EBCB8B}.ib{width:44px;height:44px}
 .pn .hand{left:0;right:0;top:80px;bottom:auto}.pn .hand .cd{width:62px;height:90px;margin:0 -8px}.pn .hand .cd .r{font-size:20px;top:6px;left:8px}.pn .hand .cd .s{font-size:32px}.pn .hand .jk .r{font-size:12px}.pnb{position:absolute;left:14px;right:14px;bottom:12px}.row{display:flex;align-items:center;gap:8px;height:40px;white-space:nowrap}.yt{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}.gap{flex:1}.ch_{font-size:14px;font-weight:600}.pnb .row{border:0}.pnb .eye{flex:none;width:44px;height:44px;margin:0 -10px 0 -12px;border:0;background:none}.pnb .eye svg{width:22px;height:22px}.bts{display:flex;flex-direction:column-reverse;gap:8px}.bts .b{height:54px}.b small{display:block;font:500 12px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-top:3px}.b.no_ small{color:#E9C9BE}"""
 D('j3-sideways', 'Phone on its side, 844 × 390', sideways, w=844, h=390, extra=SIDE)
