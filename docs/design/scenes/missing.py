@@ -25,7 +25,7 @@ MED = dict(liar=ic('<path d="M2 9c0-1.5 1.5-2.5 4-2.5 2.2 0 3.6 1 6 1s3.8-1 6-1c
     red=ic('<circle cx="7" cy="14" r="4.200"/><circle cx="17" cy="14" r="4.200"/><path d="M10 9.500h4"/>', w=2.2), poker=ic('<circle cx="12" cy="12" r="9"/><path d="M8.500 10h.01M15.500 10h.01M8 15.500h8"/>', w=2.2), come=ic('<path d="M3 18l6-6 4 4 8-9M15 7h6v6"/>', w=2.4))
 AWARDS = [('liar', 'Liar of the Night', 'Most bluffs nobody called', 3), ('eagle', 'Eagle Eye', 'Best at calling Liar', 2), ('trig', 'Trigger Happy', 'Most Liar calls', 6), ('choir', 'Choirboy', 'Most honest plays', 1),
           ('pot', 'Pot Snatcher', 'Biggest pot won', 2), ('red', 'Red-Handed', 'Most bluffs caught', 4), ('poker', 'Poker Face', 'Bluffed, never caught', 1), ('come', 'Comeback Kid', 'Biggest climb', 1)]
-CARDS3 = '<svg class="c3" viewBox="0 0 120 76" aria-hidden="true">' + ''.join(f'<rect x="38" y="8" width="44" height="60" rx="6" fill="#5A1A25" stroke="#F4EAD5" stroke-width="3" transform="translate({x} {y}) rotate({r} 60 38)"/>' for x, y, r in ((-30, 3, -10), (30, 3, 10), (0, 0, 0))) + '</svg>'
+CARDS3 = '<svg class="c3" viewBox="0 0 120 76" aria-hidden="true">' + ''.join(f'<rect x="38" y="8" width="44" height="60" rx="6" stroke="#C9A15A" stroke-width="3" transform="translate({x} {y}) rotate({r} 60 38)"/>' for x, y, r in ((-30, 3, -10), (30, 3, 10), (0, 0, 0))) + '</svg>'
 ORN = '<div class="orn"><i></i><b></b><i></i></div>'
 
 CSS = '''
@@ -139,13 +139,14 @@ def record(empty=False, w=2):
     n = ((0, 'games'), (0, 'wins'), ('–', 'calls right'), (0, 'bluff run')) if empty else ((23, 'games'), (8, 'wins'), ('61%', 'calls right'), (5, 'bluff run'))
     aw = ''.join(f'<div><span class="md{" no2" if empty else ""}">{MED[k]}</span><span><b{" style=color:#D9CBB0" if empty else ""}>{t}</b><small>{d if empty else "won once" if c == 1 else f"won {c} times"}</small></span></div>' for k, t, d, c in AWARDS)
     return '<div class="nums">' + ''.join(f'<div><b>{a}</b>{b}</div>' for a, b in n) + f'</div><span class="kk" style="margin:18px 0 9px">{"Awards you can win" if empty else "Your awards"}</span><div class="aw" style="grid-template-columns:repeat({w},minmax(0,1fr))">{aw}</div>'
+def recwin(sub): return wh("Your record", mb=10) + rechead(sub)
 def rechead(sub, x=''): return f'<div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">{fig("Lasse", 58)}<div style="flex:1;text-align:left"><h2>Lasse</h2><span class="mu sm2">{sub}</span></div>{x}</div>'
 KEEP = '<p class="mu sm2" style="margin-top:14px">Kept only in this browser. It does not follow you to another device.</p>'
 
 def message(icon, title, body, *b, big=False):
     """A full-screen message: phone (framed) and desktop (window) share it."""
     return f'<span class="ico2">{icon}</span><h1 class="bigt">{title}</h1>{ORN}{body}', ''.join(b)
-CSS += '''.ico2{color:#C9A15A;display:block;margin-bottom:16px}.scr .ico2 svg,.wn .ico2 svg{width:58px;height:58px}.scr .ico2 .c3,.wn .ico2 .c3{width:120px;height:76px}.fr2 .txt{margin-bottom:-8px}
+CSS += '''.ico2{color:#C9A15A;display:block;margin-bottom:16px}.scr .ico2 svg,.wn .ico2 svg{width:58px;height:58px}.scr .ico2 .c3,.wn .ico2 .c3{width:106px;height:67px}.c3 rect{fill:#140B0D}.wn .c3 rect{fill:#1F1215}.fr2 .txt{margin-bottom:-8px}
 '''
 thin = lambda s: s.replace('stroke-width="1.9"', 'stroke-width="1.2"')
 def pmsg(t): a, b = t; return framed(f'<div style="flex:1"></div>{a}<div style="flex:1.15"></div><div style="width:100%;display:flex;flex-direction:column;gap:10px">{b}</div>')
@@ -241,12 +242,12 @@ D('g3-newhost-desktop', 'You are now the host', lambda: dgame(newhost(), toast('
 D('g4-bot-desktop', 'A bot takes over', lambda: dgame(botmax(), toast('left:610px;top:76px;width:360px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
 D('g5-nocode-desktop', 'Unknown table code', lambda: dwin(f'{wh("Join a table")}{NOCODE()}<div style="height:8px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
 D('g6-notables-desktop', 'No open tables', lambda: dwin(f'{wh("Open tables", AGAIN(), 26)}{EMPTY}<div style="height:26px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', 560, 'ctr'))
-D('g7-norecord-desktop', 'Your record, still empty', lambda: dwin(f'{rechead("Your first game is still to come", ib("close", "Close"))}{record(True, 4)}{KEEP}<div style="height:16px"></div><div style="width:240px">{btn("big", "Play a game")}</div>', 900))
+D('g7-norecord-desktop', 'Your record, still empty', lambda: dwin(f'{recwin("Your first game is still to come")}{record(True, 4)}{KEEP}<div style="height:16px"></div><div style="width:240px">{btn("big", "Play a game")}</div>', 900))
 
 P('h1-end', 'End the game for everyone?', lambda: pgame(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + dialog('End the game for everyone?', CONF_END, UNDER)))
 P('h2-reset', 'Erase my record?', lambda: scr(S['d3-record']()[0].split('<div class="scr">')[1].split('</div></div></div>\n</x-dc>')[0] + DM + dialog('Erase your record?', CONF_RESET)), extra='.r_{color:#FF9A8A;margin-bottom:-12px}')
 D('h3-end-desktop', 'End the game for everyone?', lambda: dgame(gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE), DM + dialog('End the game for everyone?', CONF_END, ABOVE)))
-D('h4-reset-desktop', 'Erase my record?', lambda: dwin(f'{rechead("On this device since 14 November", ib("close", "Close"))}{record(w=4)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', 900) + DM + dialog('Erase your record?', CONF_RESET, 'left:420px;right:auto;width:440px'))
+D('h4-reset-desktop', 'Erase my record?', lambda: dwin(f'{recwin("On this device since 14 November")}{record(w=4)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', 900) + DM + dialog('Erase your record?', CONF_RESET, 'left:420px;right:auto;width:440px'))
 
 # ------------------------------------------------------------------ reading aids: high contrast, larger text, long names
 def plain_room(cam, rid, m):

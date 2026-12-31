@@ -18,6 +18,8 @@ UPC = BASEC + PORT + '''.st0 .fr3{flex-direction:column;gap:46px}.st0 .lft{width
 .dk>.tie,.dk>.sheet_{top:560px}'''
 SIC = BASEC + EYE44 + '.lb0 .wn{width:846px;grid-template-columns:minmax(0,1fr) 322px;gap:26px;padding:24px 26px 26px}.lb0 .rt{padding-left:26px}.act.l{left:22px}.act.r{right:22px}.act{top:619px}'
 
+SETH = '.tabw{height:588px}'          # keeps the window clear of "first to 20"
+
 def up(m=None, over='', on=None):
     """The game on an upright tablet: standings on top, the table, the hand, and the newest message with the message box at the bottom."""
     m = m or YOURS(); a, b = split(m); s = gs.side(m); rows = re.search(r'</div>(<div class="sr.*)<div class="tiles">', s)[1]
@@ -49,10 +51,10 @@ def looksw(w, fw, f):
 def rules(w): return win(f'{title("How to play")}<div class="how" style="display:grid;grid-template-columns:1fr 1.150fr;gap:0 34px"><div>{rule(RULES[:3])}</div><div>{rule(RULES[3:])}</div></div>', w, 'padding-bottom:16px')
 def ask(t, x, f='', y=640, x0=190, w=440): return DM + dialog(t, x, f'left:{x0}px;right:auto;width:{w}px;top:{y}px', f)
 def start(size=62): return f'<div class="st0"><div class="fr3"><div class="lft">{LOGO}<h1 class="nm" style="font-size:{size}px">Liars Game</h1>{ORN}<p style="font-size:18px">A game of bluffing and deception</p></div><div class="box">{BACKIN}{STARTB}{LNK}</div></div></div>'
-def newt(w): return dwin(f'<h1 style="font-size:30px;margin-bottom:18px">New table</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">{fld("Your name", "<div class=inp2 style=height:62px>Lasse</div>")}{fld("Your look", LOOKT())}</div>{fld("Game", f"<div class=ops role=radiogroup style=grid-template-columns:repeat(3,1fr)>{MODES}</div>")}{MINS}{LATER}{two(btn("lin", "Back"), btn("big", "Open the table"))}', w)
+def newt(w): return dwin(f'{wh("New table")}<div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">{fld("Your name", "<div class=inp2 style=height:62px>Lasse</div>")}{fld("Your look", LOOKT())}</div>{fld("Game", f"<div class=ops role=radiogroup style=grid-template-columns:repeat(3,1fr)>{MODES}</div>")}{MINS}<div class="lt2">{LATER}{btn("big", "Open the table")}</div>', w)
 def joint(): return dwin(f'{wh("Join a table")}{JOIN()}<div style="height:20px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500)
 def browse(w): return dwin(f'{wh("Open tables", AGAIN(), 6)}<div class="tb d hd0"><small>Table code</small><small>Game</small><small>Players</small><span></span></div>{tables(True)}<div style="height:18px"></div>{NOLIKE}<div style="height:14px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', w)
-def rec(w, c): return dwin(f'{rechead("On this device since 14 November", ib("close", "Close"))}{record(w=c)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', w)
+def rec(w, c): return dwin(f'{recwin("On this device since 14 November")}{record(w=c)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', w)
 OFF = '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays'))
 WONC = [(3, 9, '#EBCB8B', 24), (9, 5, '#C8414B', -30), (20, 6.5, '#F4EAD5', 60), (34, 4, '#C9A15A', 20), (50, 7, '#C8414B', -44), (66, 4, '#EBCB8B', -18), (80, 7, '#F4EAD5', 48), (91, 4, '#C9A15A', 12), (96, 11, '#C8414B', 40)]
 won = lambda: resultd('Lasse', '<b>20 points</b> · you won!', WON, WNIGHT, [('Sanne', 'gg!'), ('Max', 'rematch?')], conf(WONC))
@@ -78,7 +80,7 @@ U_('c6-offline', 'A player is offline, host', lambda: up(M('9'), ask('Max is off
 U_('d1-rooms', 'Your room', lambda: up(CALM(), rooms(740)))
 U_('d2-display', 'Settings: display', lambda: up(CALM(), settings(0, 760)))
 U_('d3-sound', 'Settings: sound', lambda: up(CALM(), settings(1, 760)))
-U_('d4-access', 'Settings: accessibility', lambda: up(CALM(), settings(2, 760)), '.tabw .pg{padding-top:14px;padding-bottom:14px}')
+U_('d4-access', 'Settings: accessibility', lambda: up(CALM(), settings(2, 760)))
 U_('d5-rules', 'How to play', lambda: up(CALM(), rules(760)))
 U_('e1-won', 'Result: you won', won, WNRES)
 U_('e2-result', 'Result: someone else won', RES2, WNRES)
@@ -92,8 +94,8 @@ S_('b3-look', 'Your look', lambda: lobbyd() + looksw(860, 240, 210))
 S_('c1-reveal', 'Caught bluffing', lambda: side(M('13')))
 S_('c2-menu', 'Menu in the game, host', lambda: side(M('9'), MENU(), 'Menu'))
 S_('d1-rooms', 'Your room', lambda: side(CALM(), rooms(700)))
-S_('d2-display', 'Settings: display', lambda: side(CALM(), settings(0, 860)))
-S_('d3-access', 'Settings: accessibility', lambda: side(CALM(), settings(2, 860)), '.tabw .pg{padding-top:14px;padding-bottom:14px}')
+S_('d2-display', 'Settings: display', lambda: side(CALM(), settings(0, 860)), SETH)
+S_('d3-access', 'Settings: accessibility', lambda: side(CALM(), settings(2, 860)), SETH)
 S_('e1-won', 'Result: you won', won)
 S_('e2-record', 'Your record', lambda: rec(900, 4))
 

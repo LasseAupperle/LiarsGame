@@ -56,6 +56,7 @@ The old boards on the page “Exploration” still show the mistakes; they stay 
 
 **Drawn on 30 December 2026** (canvas page "Missing screens", made by `scenes/missing.py`), approved on 31 December 2026. 
 Second check on 31 December 2026: 16 mistakes found on that page and fixed, also where the same parts are used on "All other screens" and "Tablets". Rules from it: the safe choice left and the red button right; a question covers no player or name plate; the crown beside the name; long names on two lines; finger targets of at least 44 px; all examples show a game to 20 points.
+Page "All other screens", check on 31 December 2026: 14 mistakes found and fixed (`scenes/windows.py`), also where the same parts are used on "Missing screens" and "Tablets"; not approved yet. Rules from it: every window has its title and cross in the same place; one gold button per window; short messages are one line and cover no button or text; an open menu marks its button.
 
 The last two sets were drawn on 31 December 2026: the compact table on phones (page "Compact table (phone)", option C chosen: a list with the played cards, on phones only, in all four rooms) and the other screens on tablets (page "Tablets", approved on 31 December 2026).
 
