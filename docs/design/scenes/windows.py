@@ -244,6 +244,9 @@ ONE = '.ft{grid-template-columns:1fr}.ft:has(.txt){grid-template-columns:1fr 130
 def ontop(h):
     """Little room: the notice goes to the top of the page and scrolls along, so that it is still seen first."""
     i = h.index('<div class="back els">'); j = h.index('</button></div>', i) + 15; n = h[i:j]; h = h[:i] + h[j:]; k = h.index('>', h.index('<div class="bod"')) + 1; return h[:k] + n + h[k:]
+def RUNTOP():
+    h = RUNNING(); i = h.index('<div class="back els">'); j = h.index('</button></div>', i) + 15; n = h[i:j]; h = h[:i] + h[j:]; k = h.index('<div class="fr2">') + 17; return h[:k] + n + h[k:]
+RTOP = '.fr2{padding:12px 16px}.fr2>.els{margin:0;width:100%;box-sizing:border-box;padding:9px 14px}.fr2 .ico2{display:none}.fr2>div:last-child{display:grid!important;grid-template-columns:1fr 130px;gap:14px!important;align-items:center}.fr2 .txt{margin:0}'
 BIGT = '.scr .kk{font-size:14px;letter-spacing:.1em}.scr h1{font-size:25px}.inp2,.op{font-size:20px}.scr .tl{font-size:18px}.scr .tl small,.op small,.scr .mu{font-size:16px!important}.els p{font-size:17px!important}.els p b{font-size:18.500px}.els .sm3{font-size:15px}.scr .big{font-size:17px}'      # text size "Larger" on a page
 size = lambda w, h: f'.ph{{width:{w}px;height:{h}px}}'
 def S_(k, cap, fn, w, h, x=''): P(k, cap, fn, w=w, h=h, extra=x)
@@ -260,7 +263,7 @@ MSIDE = mi.SIDE + '.sht.mn{max-height:calc(100% - 8px)}.scl{display:grid;grid-te
 MENUS = lambda: lit(mi.sideways()) + DM + mi.menusheet()
 D('i11-menu-side', 'Menu, phone on its side, 844 × 390', MENUS, w=844, h=390, extra=MSIDE)
 S_('i12-new-large-320', 'New table with larger text, on the smallest phone', lambda: ontop(NEWT()), 320, 568, size(320, 568) + LINE + SLIM + BIGT + '.els .sm3{flex:1 0 100%;height:46px}')
-S_('i13-new-large-side', 'New table with larger text, phone on its side', NEWT, 844, 390, size(844, 390) + SIDEP + SNEW + LINE + BIGT + '.ft .els{margin:0}')
+S_('i13-new-large-side', 'New table with larger text, phone on its side', lambda: ontop(NEWT()), 844, 390, size(844, 390) + SIDEP + SNEW + LINE + BIGT + ONE)
 S_('i14-join-side', 'Join with a code, phone on its side', JOINT, 844, 390, size(844, 390) + SIDEP + '.ft{grid-template-columns:1fr 160px 190px}.bod>.sm2,.bod>.mu{grid-column:1/3}')
 S_('i15-running-side', 'The game has started, phone on its side', RUNNING, 844, 390, size(844, 390) + '.fr2{padding:20px}.fr2 .els{margin:0;padding:8px 14px}.fr2>div:last-child{display:grid!important;grid-template-columns:1fr 190px 100px;gap:14px!important;align-items:center}.fr2 .txt{margin:0}')
 S_('i16-new-side-small', 'New table, small phone on its side, 667 × 375', lambda: ontop(NEWT()), 667, 375, size(667, 375) + SIDEP + SNEW + LINE + ONE)
@@ -275,5 +278,25 @@ D('i21-tap-side', 'The host taps a player, phone on its side', lambda: sided() +
 D('i22-remove-side', 'Remove a player, phone on its side', lambda: sided() + DM + dialog('Remove Max?', ASKOUT, '', fig('Max')), w=844, h=390, extra=mi.SIDE + SBOX)
 S_('i5-invited-320', 'Invite link on the smallest phone, 320 × 568', lambda: ontop(INVITED()), 320, 568, size(320, 568) + LINE + SLIM)
 S_('i6-running-320', 'The game has started, on the smallest phone, 320 × 568', RUNNING, 320, 568, size(320, 568) + SLIM + '.fr2{padding:14px 14px 6px}.fr2 .ico2{display:none}.fr2 .bigt{font-size:25px}.fr2 .els{margin-bottom:0}')
+
+# ------------------------------------------------------------------ the lobby and the result where there is little room
+HOSTL = lambda: foot(scr(mi.lobby()), '<button class="big', '')
+LSIDE = '.hd2{height:46px}.bod{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;align-content:start;padding:6px 20px 0!important}.bod>div:nth-child(2){grid-area:1/1;padding:0 2px 2px!important}.pr{grid-column:1;height:50px}.codep{grid-area:1/2/3/3;display:grid;grid-template-columns:auto 1fr;gap:2px 16px;padding:9px 14px;align-content:center;margin:4px 4px 10px}.codep .two{grid-area:1/2/3/3;margin:0}.codep .cod{font-size:28px}.codep .lin{padding:0 6px}.fill{display:none}.bod>div:last-child{grid-area:3/2/7/3;margin:0!important}.ft{padding:10px 20px 12px!important}'
+S_('i23-lobby-side', 'Lobby, phone on its side, 844 × 390', HOSTL, 844, 390, size(844, 390) + LSIDE)
+S_('i24-lobby-side-small', 'Lobby, smallest phone on its side, 568 × 320', HOSTL, 568, 320, size(568, 320) + LSIDE + LINE + '.codep .lin svg{display:none}.codep .cod{font-size:22px}.tl>svg:first-child{margin:0 6px!important}.codep{gap:2px 10px;padding:9px 10px}.codep .two{gap:6px}.codep .lin{font-size:12px;letter-spacing:.04em}')
+S_('i25-lobby-320', 'Lobby on the smallest phone, 320 × 568', HOSTL, 320, 568, size(320, 568) + LINE + '.ft{padding:0 16px 8px!important}')
+def ended(name, line, r, a, x=''):
+    """The result with a part that scrolls and buttons that stay."""
+    return framed(x + f'<div class="rb"><div class="rw1">{WINNER(name)}<span class="kk" style="margin:10px 0 0">Tonight\'s winner</span>{wname(name, 40)}<p style="margin:4px 0 8px">{line}</p></div><div class="rw2">{ranks(r)}</div><h2>Awards of the night</h2>{a}</div><div class="ft">{btn("big", "Rematch")}{btn("txt", "Game stats")}{btn("txt", "Leave")}</div>')
+LOST = lambda: ended('Max', '<b>20 points</b> · you came second', FINAL, award(NIGHT))
+RB = '.fr2{padding:0;overflow:hidden}.rb{flex:1;min-height:0;width:100%;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;padding:16px 15px 0}.rb h2{margin:16px 0 10px}.rw1{display:flex;flex-direction:column;align-items:center}.fr2 .ft{width:100%;box-sizing:border-box}.fr2 .ft .txt{margin:0}'
+RSIDE = RB + '.rb{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;align-content:start;align-items:center;padding:10px 20px 0}.rb h2{grid-column:1/3;margin:8px 0 7px}.rb .aw{grid-column:1/3}.rk{height:37px}.fr2 .win_ .av{--f:66px!important}.rw1 .kk{margin-top:6px!important}.rw1 .bigt{font-size:32px!important}.rw1 p{margin:2px 0 0!important}.fr2 .ft{display:grid;grid-template-columns:1fr 150px 110px;gap:10px;padding:8px 20px 10px!important}'
+S_('i26-result-side', 'Result, phone on its side, 844 × 390', LOST, 844, 390, size(844, 390) + RSIDE + '.rb .aw{grid-template-columns:repeat(4,1fr)}.aw>div{padding:5px 8px;gap:8px}.rk{height:34px}.fr2 .win_ .av{--f:56px!important}.rb{padding-top:8px}.rb h2{margin:5px 0 6px}.aw small{line-height:1.2}')
+S_('i27-result-side-small', 'Result, smallest phone on its side, 568 × 320', LOST, 568, 320, size(568, 320) + RSIDE + LINE + '.fr2{inset:8px}')
+S_('i28-result-320', 'Result on the smallest phone, 320 × 568', LOST, 320, 568, size(320, 568) + RB + LINE + '.fr2{inset:8px}.fr2 .ft{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0 14px 2px!important}.fr2 .ft .big{grid-column:1/3}.fr2 .txt{font-size:13px}.rk{height:42px}.fr2 .win_ .av{--f:84px!important}.aw{grid-template-columns:1fr}')
+S_('i29-running-side-small', 'The game has started, smallest phone on its side, 568 × 320', RUNTOP, 568, 320, size(568, 320) + RTOP + '.fr2{inset:7px}')
+S_('i30-join-side-small', 'Join with a code, smallest phone on its side, 568 × 320', lambda: ontop(JOINT()), 568, 320, size(568, 320) + SIDEP + LINE + '.bod>.sm2,.bod>.mu{grid-column:1/3;padding-bottom:14px}.ft{grid-template-columns:1fr 200px}')
+S_('i31-join-large-side', 'Join with a code, larger text, phone on its side', lambda: ontop(JOINT()), 844, 390, size(844, 390) + SIDEP + BIGT + '.bod>.sm2,.bod>.mu{grid-column:1/3}.scr .txt{font-size:17px}.ft{grid-template-columns:1fr 270px}')
+S_('i32-running-large-side', 'The game has started, larger text, phone on its side', RUNTOP, 844, 390, size(844, 390) + RTOP + BIGT + '.scr .bigt{font-size:35px}.fr2>p{font-size:18.5px}.scr .txt{font-size:17px}.fr2>.els{width:100%}')
 
 if __name__ == '__main__': mi.main('wi')

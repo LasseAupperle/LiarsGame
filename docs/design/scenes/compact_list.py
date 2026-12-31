@@ -1,5 +1,5 @@
 """The compact table on phones, option C as chosen: a list with everyone's played cards in their own row, in every moment of play and in all four room looks.
-Usage: python3 compact_list.py [moment numbers | rooms | aids | more]  ->  out/cl-<name>.dc.html. The parts (cards, table card, sizes) come from compact.py."""
+Usage: python3 compact_list.py [moment numbers | rooms | aids | more | side]  ->  out/cl-<name>.dc.html. The parts (cards, table card, sizes) come from compact.py."""
 import sys, re
 from urllib.parse import quote
 import compact as cp, game_screen as gs, phone_game as pg, phone as ph, missing as mi
@@ -55,12 +55,38 @@ SHORT = '.ph{height:694px;zoom:%s;clip-path:inset(0)}.tcb{height:72px}.tcb .cd.s
 TINY = '.ib{width:54px;height:54px}.rw .sn{font-size:18.5px}.rw .sn small,.pg_ small{font-size:15px}.cw,.cw b{font-size:16px!important}.k{font-size:13px}.pot{font-size:16px!important}.b{font-size:16px;letter-spacing:.02em}.b small{font-size:14.5px}.clk,.ch_{font-size:17px}.yt{font-size:23px}.rw .no{width:21px;height:21px;font-size:13px}'
 BIG = '.rw .sn{font-size:21px}.rw .sn small{font-size:16px}.cw{font-size:17px!important}.cw b{font-size:18px}.rw .pts_{font-size:31px!important;width:38px}.rw .no{width:22px;height:22px;font-size:14px}.q{font-size:31px}.tcb .pot{font-size:18px}.pg_ small{font-size:15px}.hand .cd{width:98px;height:142px;margin:0 -17px}.hand .cd .r{font-size:32px}.hand .cd .s{font-size:48px}.hand .cd.jk .r{font-size:17px}'
 HC = '.room{background:#000!important}.tcb{background:#000;border-bottom:2px solid #FFD97A}.rw{background:#000;border-bottom:1.5px solid #8A8A8A}.rw.on{background:#33290F;box-shadow:inset 5px 0 0 #FFD97A}.pot{background:#000}.rw .sn small,.pg_ small,.rw .pts_{color:#fff}.pc.old{opacity:.85}.bar{background:#444}.bar i{background:#FFD97A}'
+def aside(m, bar, over='', on=''):
+    """On its side: the list on the left; the code, your cards and the buttons on the right."""
+    top = f'<div class="pnt"><span class="code"><b>K7Q2X</b></span>{mi.ICS(*mi.ALLI[1:])}</div>'
+    if on: top = mi.lit(top)
+    return f'<div class="ph {m.cls}"><div class="room">{rows(m)}</div><div class="pn">{top}<div class="hw">{pg.hand(m)}</div><div class="pnb">{bar}</div></div>{over}</div>'
+SMALL = '.rc .pc:has(.cd:nth-child(4)) .cd+.cd{margin-left:-19px!important}.gone .yt,.gone .gap{display:none}.gone .pnb .ch_{text-align:left;margin-right:auto!important}.pnb .row{gap:5px!important}.yt{font-size:17px!important}.pnb .ch_{font-size:13px}.pnb .eye{margin:0 -9px 0 -13px!important}.rw .crown{width:15px;flex:none}.rw{gap:7px!important;padding:0 9px 0 8px!important}.rw .av{--f:36px}.rw .sn{font-size:15px!important;gap:5px}.rw .sn small{font-size:12px}.cw{font-size:13px!important}.cw b{font-size:13.5px!important}.rc .cd.bk{width:25px!important;height:36px!important;margin:0 -2px}.rc .rvs .cd{width:29px!important;height:42px!important}.rc .rv .r{font-size:12px}.rc .rv .s{font-size:14px!important}.rw .pts_{font-size:22px!important;width:26px!important}.pg_{gap:1px!important}.tcb .pot{font-size:13px!important;padding:2px 9px 3px!important}.pg_ small{font-size:11.5px}'
+def ASIDE(w, h):
+    """Sizes for a phone on its side, w x h: the table card and four rows fill the height exactly."""
+    s = h < 350; p = 262 if s else 300; t = 52 if s else 63; r = (h - t)//4; cw, ch, b = (56, 80, 45) if s else (62, 90, 50)
+    side = mi.SIDE[mi.SIDE.index('.pn{'):]
+    return side + (f'.ph{{width:{w}px;height:{h}px}}.room{{position:absolute;left:0;top:0;bottom:0;right:auto;width:{w - p}px;height:auto;overflow:hidden}}.tcb{{height:{t}px;box-sizing:border-box;padding:0 14px}}.tcb .cd.sm{{width:{34 if s else 40}px;height:{44 if s else 53}px}}.tcb .cd.sm .r{{font-size:15px}}.tcb .cd.sm .s{{font-size:20px}}{'.tcb .k{display:none}' if s else ''}.q{{font-size:25px}}'
+        f'.rws{{top:{t}px}}.rw{{height:{r}px;gap:9px;padding:0 12px 0 10px}}.rw .sn{{font-size:16px}}.rw .bar{{width:76px}}.rc .cd.bk{{width:33px;height:46px}}.rc .rvs .cd{{width:36px;height:50px}}.rc .rv .s{{font-size:18px}}.rw .pts_{{font-size:24px;width:29px}}.rw .liar{{left:auto;right:44px;top:62%;font-size:20px}}.nw{{display:none}}'
+        f'.pn .show{{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%)}}.gone .room{{top:0}}.lost{{left:auto;right:0;width:{p - 1}px;top:{44 if s else 48}px;height:32px;border-top:0;font-size:13px}}.gone .hw{{padding-top:30px}}.two_{{font-size:11.5px;line-height:1.25;white-space:nowrap}}.gone .pnb .row{{gap:6px}}.pn{{width:{p - 1}px}}.pnt{{height:{44 if s else 48}px}}.hw{{position:absolute;left:0;right:0;top:{44 if s else 48}px;bottom:{2*b + (42 if s else 56)}px;display:flex;align-items:center;justify-content:center;padding-top:{4 if s else 8}px}}.pn .hand{{position:static;padding:0}}.pn .hand .cd{{width:{cw}px;height:{ch}px;margin:0 -7px}}.pn .hand .cd .r{{font-size:20px;top:5px;left:7px}}.pn .hand .cd .s{{font-size:29px;padding-top:8px}}.pn .hand .jk .r{{font-size:12px}}'
+        f'{SMALL if s else ''}.pnb{{bottom:{6 if s else 12}px}}.pnb .row{{height:{30 if s else 38}px;padding:0}}.pnb{{left:12px;right:12px}}.bts{{gap:6px;padding:0}}.bts .b{{flex:none;height:{b}px;width:100%}}.b{{font-size:13.5px}}.b small{{margin-top:1px}}')
+def NOTE_S(w, h): return f'right:10px;width:{242 if h < 350 else 280}px;top:{45 if h < 350 else 52}px'                   # a message: one line, between the menu button and your cards
+ONEL = '.toast{align-items:center;padding:0 0 0 10px;gap:7px}.toast b{font-size:15.5px;letter-spacing:-.01em;line-height:1.1;white-space:normal;text-wrap:wrap}.toast .g{flex:1;min-width:0}.toast b,.toast>svg,.toast .i{margin:0}.toast .i{width:44px;height:44px}.pn .hw{padding-top:35px}'
 NAMES = '.rw .sn{display:block;font-size:16px;line-height:1.15;white-space:normal}.rw .sn small{display:block;margin-top:1px}.rw .crown{margin-left:6px}.cw{margin-top:1px}.rw .bar{margin-top:5px}'
 
 if __name__ == '__main__':
     want = sys.argv[1:]; M = {k.split('-')[0]: (k, *v) for k, v in gs.MOMENTS.items()}; do = lambda *k: not want or any(x in want for x in k)
     for n, (k, cap, m) in M.items():
         if do(n): save(k, page(cap, screen(m, pg.BARS[n], pg.overs(n, m))))
+    if do('side'):
+        S1, S2 = (667, 375), (568, 320); sp = lambda k, cap, body, wh, x='', look='jazz': save(k, page(cap, body, look, ASIDE(*wh) + x, *wh))
+        sp('30-side', '30 · Small phone on its side, 667 × 375', aside(M['1'][2], pg.BARS['1']), S1)
+        sp('31-side-small', '31 · Smallest phone on its side, 568 × 320', aside(M['1'][2], pg.BARS['1']), S2)
+        sp('32-side-caught', '32 · On its side: caught bluffing, new scores', aside(M['13'][2], pg.BARS['13'], ''), S1)
+        sp('33-side-host', '33 · On its side: a message', aside(gs.first(sel=(), bubble=None), pg.BARS['2'], mi.toast(NOTE_S(*S2), 'host', 'You are the host now', ''), 'more'), S2, ONEL)
+        sp('35-side-caught-small', '35 · Smallest phone on its side: caught bluffing', aside(M['13'][2], pg.BARS['13'], ''), S2)
+        sp('36-side-offline', '36 · Smallest phone on its side: you are offline', aside(M['10'][2], pg.BARS['10'], pg.overs('10', M['10'][2])), S2)
+        far = mi.longm()
+        sp('34-side-names', '34 · On its side: names of 20 letters', aside(far, pg.BARS['1']), S2, NAMES + '.rw .sn{font-size:13.5px!important;line-height:1.1;letter-spacing:-.025em}.rw .sn small{line-height:1.15;margin:0}.rw .crown{margin-left:3px;width:13px}.rw .bar{margin-top:3px}.cw{margin-top:0;line-height:1.15}')
     for look in ('speakeasy', 'train', 'herringbone'):
         for n in M:
             if do('rooms', look): save(f'{look}-{M[n][0]}', page(M[n][1], screen(M[n][2], pg.BARS[n], pg.overs(n, M[n][2])), look))

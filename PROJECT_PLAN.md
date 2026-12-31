@@ -117,6 +117,12 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Changelog
 
+### 2026-12-31 (8)
+- **4 more mistakes in the new drawings fixed**, all for phones on their side. On a small phone on its side
+  the game now uses the compact list beside your cards. The lobby and the result keep their main button
+  in view on small phones, upright and on the side. 17 new screens. Rules in SPEC §5.14. Drawings and
+  text only, no code changed.
+
 ### 2026-12-31 (7)
 - **8 more mistakes in the new drawings fixed**, mostly for phones on their side and larger text. 12 new
   screens: small phones on their side, "Join a table", "The game has started", messages and windows on

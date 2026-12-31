@@ -551,17 +551,21 @@ Each player has their own; they are remembered in the browser. The server doesn'
 667 × 375 and 568 × 320)
 - A menu or window is never taller than the screen. Its title and close button stay in view and the
   rest scrolls. If there is more below, a small arrow at the bottom shows it.
-- On "New table", "Join a table" and the invite page the main button stays in view at the bottom,
-  with the notice about a seat at another table (§5.8) right above it. The rest scrolls, with the
-  same small arrow.
+- In the lobby, on the result screen, and on "New table", "Join a table" and the invite page the main
+  button stays in view at the bottom. The rest scrolls, with the same small arrow. The notice about a
+  seat at another table (§5.8) stands right above the button.
 - If the notice and the buttons (with the arrow) would take more than 40 % of the height, the notice
   moves to the top of the page and scrolls along. It is still the first thing you see, and only the
   buttons stay at the bottom. This is so on the smallest phone and with larger text.
-- On a phone on its side these pages and the menu use two columns. The notice stands beside the main
-  button, or at the top of the page if the screen is less than 740 px wide. "The game has started"
-  also has the notice and the buttons in one row.
+- On a phone on its side these pages, "The game has started" and the menu use the width: two columns,
+  and the buttons in one row. The notice stands beside the buttons if the screen is at least 740 px
+  wide and the text size is Standard; otherwise it stands at the top of the page.
+- During a game on its side the table is on the left, with the code, your cards and the buttons on the
+  right. On a screen less than 740 px wide the compact list takes the place of the table, also if
+  "Whole table" is chosen, because names and points would be too small. Messages, a new chat message
+  too, then stand above your cards and show only their first line.
 - On a phone on its side other windows are at most 440 px wide and stand at the bottom in the middle.
-  Messages stand at the bottom of the table. Neither covers another player.
+  Beside the whole table, messages stand at the bottom of it. Neither covers another player there.
 - With larger text the choices in the menu go under their label when they no longer fit beside it, and
   boxes with text grow with it.
 - Names can have 20 characters. A menu with a name in it gets wider without covering the table
