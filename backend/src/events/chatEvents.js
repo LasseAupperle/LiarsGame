@@ -26,6 +26,10 @@ function postMessage(io, lobbyCode, { playerId, playerName, text, isBot = false 
 
 function rateLimited(playerId) {
   const now = Date.now();
+  // Drop everyone whose last message is older than the window, so this never piles up
+  for (const [id, times] of Object.entries(recentSends)) {
+    if (now - times[times.length - 1] >= RATE_WINDOW_MS) delete recentSends[id];
+  }
   const recent = (recentSends[playerId] || []).filter(t => now - t < RATE_WINDOW_MS);
   if (recent.length >= RATE_LIMIT) {
     recentSends[playerId] = recent;

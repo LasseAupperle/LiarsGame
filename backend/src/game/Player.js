@@ -13,6 +13,7 @@ class Player {
     this.cardsPlayedCount = 0;   // Cards played in current turn
     this.connected = true;       // Has a live socket (SPEC §2.1)
     this.left = false;           // Removed after grace period / left the game
+    this.outOfTiebreak = false;  // Was gone when a timed game ran out (SPEC §1.7)
   }
 
   addCard(card) {
@@ -56,6 +57,7 @@ class Player {
       isBot: this.isBot,
       mainScore: this.mainScore,
       spectator: this.spectator,
+      left: this.left,
       connected: this.connected,
       cardsLeft: this.hand.length,
       cardsPlayedCount: this.cardsPlayedCount

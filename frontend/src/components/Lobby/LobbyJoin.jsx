@@ -46,6 +46,7 @@ export default function LobbyJoin({ onBack, initialCode = '' }) {
       } else {
         setPlayers(response.players);
         setHostId(response.host);
+        if (response.settings) setGameSettings(response.settings);
         setStatus('lobby');
         saveSession();
       }

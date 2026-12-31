@@ -4,7 +4,7 @@
 > the single source of truth. Every change goes **spec → code → this plan** (see `CLAUDE.md`).
 > This file tracks status, backlog and history only.
 
-Last updated: 2026-11-08
+Last updated: 2026-12-31
 
 ---
 
@@ -50,7 +50,7 @@ frontend/src/
                          GameTimer, GameWon, DisconnectBanner
   components/Shared/     Header, NetworkStatus, VolumeControl, KeyboardShortcutsHelp, Toasts, ChatPanel
   features.css           styles for toasts, chat, bots, rematch (kept apart from AppStyles.css)
-frontend/src/store/__tests__/  Vitest unit tests
+frontend/src/store/__tests__/, components/__tests__/  Vitest unit and component tests
 frontend/e2e/            Playwright end-to-end tests (playwright.config.js starts both servers)
 frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ```
@@ -78,14 +78,17 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ### UI pass (owner: Lasse)
 - [ ] Show the bonus pot (`gameState.bonus` → `useGame().bonus`).
 - [ ] Spectator view (`players[].spectator`; status `spectating` is never set — decide if needed).
-- [ ] Show disconnected players on their seat (`players[].connected`).
 - [ ] Remove CSS left over from deleted components in `AppStyles.css`.
 - [ ] Bonus/score reveal: `game:liar:revealed.bonusPaid` is available.
 
 ### Gameplay / backend
 - [ ] Play-test tiebreak and timed-mode tiebreak end to end with real players.
+- [ ] Pause the game during a reveal. The round notice covers every reveal except the last,
+      because the server starts the next round at once. Needs a spec change first.
 
 ### Infra
+- [ ] Major updates of the frontend build and test tools (vite 8, vitest 5, jsdom 31). The
+      remaining `npm audit` warnings are only in those tools, not in the app players load.
 - [ ] Add the `RENDER_DEPLOY_HOOK_URL` secret in GitHub (workflow is ready, see DEPLOYMENT.md)
       and turn Render's own Auto-Deploy off.
 - [ ] Free Render instances sleep → first connect can take ~30–60 s. Consider a keep-alive
@@ -104,6 +107,23 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ---
 
 ## Changelog
+
+### 2026-12-31
+Bugs found in the design review (`docs/design/REVIEW.md`, part E), each with a test.
+- **Players who left no longer count** (SPEC §1.7): they can't win a timed game or keep a
+  tiebreak going. `players[].left` is part of `gameState`.
+- **One table at a time** (SPEC §2): creating or joining another table gives up the old seat;
+  it is kept when the new table refuses you.
+- **Result screen** (SPEC §2.1, §2.3): a dropped connection there takes the seat back, so the
+  rematch still works. The last reveal stays on the table for 3 s before the result.
+- **Table** (SPEC §2.5): the first play of a round is no longer wiped; "Time's up" is shown in a
+  tiebreak; players who left have no seat or score line; turn numbers follow the turn order;
+  Call Liar is not offered on your own play; the offline notice can't stick.
+- **Shortcuts** ignore Ctrl, Cmd and Alt. **Guests** see the game mode (`lobby:join` returns
+  `settings`). **Leaving** a table keeps your sound settings.
+- **Server memory:** tokens, results and chat limits are cleaned up when no longer needed.
+- **Packages:** backend `npm audit` is at 0 (was 13); `uuid` and the unused `react-router-dom`
+  are removed; safe updates in the frontend.
 
 ### 2026-11-08 (2)
 - **Toasts** replace every `alert()` (`uiStore.showToast` / `toast()`, `components/Shared/Toasts.jsx`);

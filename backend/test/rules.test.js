@@ -56,3 +56,12 @@ test('scores never go below 0', () => {
   p.updateScore(-1);
   assert.equal(p.mainScore, 0);
 });
+
+test('players who left do not count for the target, the top score or the win (SPEC 1.7)', () => {
+  const players = withScores(25, 20, 15);
+  players[0].left = true;
+  assert.deepEqual(getActivePlayers(players, 20).map(p => p.id), ['p1']);
+  assert.equal(getWinner(players, 20).id, 'p1');
+  players[1].mainScore = 12;
+  assert.equal(getWinner(players, 20), null, 'nobody at the table reached the target');
+});

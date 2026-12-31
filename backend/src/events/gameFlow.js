@@ -13,7 +13,7 @@ const BotBrain = require('../game/BotBrain');
 
 const turnTimers = {};    // lobbyCode -> auto-play timeout
 const gameTimers = {};    // lobbyCode -> timed-mode countdown
-const finishedGames = {}; // lobbyCode -> { winner, expiresAt }
+const finishedGames = {}; // lobbyCode -> { winner }
 
 function unref(timer) {
   timer.unref?.();
@@ -82,8 +82,13 @@ function endGame(io, lobbyCode, gameEngine, winner) {
 
   clearTimers(lobbyCode);
   gameEngine.players.forEach(p => presenceStore.clearGrace(p.id));
-  finishedGames[lobbyCode] = { winner: result, expiresAt: Date.now() + config.FINISHED_GAME_TTL_MS };
+  rememberResult(lobbyCode, result);
   sessionStore.deleteSession(lobbyCode);
+
+  // Who is not in the lobby any more can't use their token again (SPEC §2)
+  gameEngine.players
+    .filter(p => !rematch || !stayed.includes(p))
+    .forEach(p => presenceStore.forget(p.id));
 
   if (!rematch) {
     lobbyStore.deleteLobby(lobbyCode);
@@ -95,15 +100,17 @@ function endGame(io, lobbyCode, gameEngine, winner) {
   emitLobbyUpdate(io, lobbyCode);
 }
 
-/** Result of a recently finished game, for players rejoining late. */
+/** Keep a result for FINISHED_GAME_TTL_MS, for players rejoining late. */
+function rememberResult(lobbyCode, winner) {
+  const entry = { winner };
+  finishedGames[lobbyCode] = entry;
+  unref(setTimeout(() => {
+    if (finishedGames[lobbyCode] === entry) delete finishedGames[lobbyCode];
+  }, config.FINISHED_GAME_TTL_MS));
+}
+
 function getFinishedGame(lobbyCode) {
-  const entry = finishedGames[lobbyCode];
-  if (!entry) return null;
-  if (entry.expiresAt < Date.now()) {
-    delete finishedGames[lobbyCode];
-    return null;
-  }
-  return entry;
+  return finishedGames[lobbyCode] || null;
 }
 
 /** Check victory; otherwise deal a new round. Returns the new state, or null if the game ended. */

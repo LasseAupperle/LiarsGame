@@ -2,7 +2,7 @@
  * lobbyEvents.js - Socket.IO lobby, presence and rejoin handlers (SPEC §2, §4)
  */
 
-const { v4: uuidv4 } = require('uuid');
+const { randomUUID } = require('crypto');
 const generateLobbyCode = require('../utils/generateLobbyCode');
 const lobbyStore = require('../store/lobbyStore');
 const sessionStore = require('../store/sessionStore');
@@ -22,8 +22,30 @@ const MAX_PLAYERS = 4;
 
 const { emitLobbyUpdate, removeFromLobby } = flow;
 
-/** Attach a socket to a player in a lobby/game. */
-function attach(socket, lobbyCode, playerId, playerName) {
+/** Leave a waiting lobby or running game for good (SPEC §2, §2.1). */
+async function leaveTable(io, lobbyCode, playerId) {
+  const gameEngine = sessionStore.getSession(lobbyCode);
+  if (gameEngine) {
+    presenceStore.forget(playerId);
+    await flow.removeFromGame(io, lobbyCode, gameEngine, playerId);
+  } else {
+    removeFromLobby(io, lobbyCode, playerId);
+  }
+}
+
+/**
+ * Attach a socket to a player in a lobby/game. A connection sits at one table: a seat it
+ * still had somewhere else is given up (SPEC §2).
+ */
+function attach(io, socket, lobbyCode, playerId, playerName) {
+  const { lobbyCode: oldLobby, playerId: oldPlayer } = socket.data;
+  if (oldLobby && oldPlayer && oldPlayer !== playerId) {
+    if (oldLobby !== lobbyCode) socket.leave(oldLobby);
+    // Only if this is still that player's own socket (they may have reconnected elsewhere)
+    if (presenceStore.isCurrentSocket(oldPlayer, socket.id)) {
+      leaveTable(io, oldLobby, oldPlayer).catch(error => logger.error('Error leaving old table', error));
+    }
+  }
   socket.join(lobbyCode);
   socket.data.lobbyCode = lobbyCode;
   socket.data.playerId = playerId;
@@ -59,7 +81,7 @@ module.exports = (io) => {
           return;
         }
 
-        const playerId = uuidv4();
+        const playerId = randomUUID();
         // Codes must be unique among live lobbies (SPEC §2)
         let lobbyCode;
         do { lobbyCode = generateLobbyCode(); } while (lobbyStore.getLobby(lobbyCode));
@@ -70,7 +92,7 @@ module.exports = (io) => {
           return;
         }
 
-        attach(socket, lobbyCode, playerId, playerName);
+        attach(io, socket, lobbyCode, playerId, playerName);
         const token = presenceStore.issueToken(playerId);
         emitLobbyUpdate(io, lobbyCode);
 
@@ -95,14 +117,20 @@ module.exports = (io) => {
           return;
         }
 
-        const playerId = uuidv4();
+        if (socket.data.playerId && socket.data.lobbyCode === lobbyCode
+          && lobbyStore.getLobby(lobbyCode)?.players.some(p => p.id === socket.data.playerId)) {
+          cb(callback, { success: false, message: 'You are already at this table' });
+          return;
+        }
+
+        const playerId = randomUUID();
         const result = lobbyStore.joinLobby(lobbyCode, playerName, playerId);
         if (!result.success) {
           cb(callback, { success: false, message: result.message });
           return;
         }
 
-        attach(socket, lobbyCode, playerId, playerName);
+        attach(io, socket, lobbyCode, playerId, playerName);
         const token = presenceStore.issueToken(playerId);
 
         if (result.joinedRunning) {
@@ -119,7 +147,7 @@ module.exports = (io) => {
 
         emitLobbyUpdate(io, lobbyCode);
         const lobby = lobbyStore.getLobby(lobbyCode);
-        cb(callback, { success: true, lobbyCode, playerId, token, players: lobby.players, host: lobby.host, chat: lobby.chat });
+        cb(callback, { success: true, lobbyCode, playerId, token, players: lobby.players, host: lobby.host, settings: lobby.settings, chat: lobby.chat });
       } catch (error) {
         logger.error('Error joining lobby', error);
         cb(callback, { success: false, message: 'Server error' });
@@ -138,14 +166,8 @@ module.exports = (io) => {
         socket.data.lobbyCode = null;
         socket.data.playerId = null;
 
-        const gameEngine = sessionStore.getSession(lobbyCode);
-        if (gameEngine) {
-          // Leaving a running game removes you immediately (SPEC §2.1)
-          presenceStore.forget(playerId);
-          await flow.removeFromGame(io, lobbyCode, gameEngine, playerId);
-        } else {
-          removeFromLobby(io, lobbyCode, playerId);
-        }
+        // Leaving a running game removes you immediately (SPEC §2.1)
+        await leaveTable(io, lobbyCode, playerId);
 
         cb(callback, { success: true });
       } catch (error) {
@@ -296,7 +318,7 @@ module.exports = (io) => {
             lobbyStore.restorePlayer(lobbyCode, playerId, player.name);
           }
 
-          attach(socket, lobbyCode, playerId, player.name);
+          attach(io, socket, lobbyCode, playerId, player.name);
           player.connected = true;
           lobbyStore.setConnected(lobbyCode, playerId, true);
 
@@ -320,7 +342,7 @@ module.exports = (io) => {
         // Waiting lobby
         const lobbyPlayer = lobby?.status === 'waiting' && lobby.players.find(p => p.id === playerId);
         if (lobbyPlayer) {
-          attach(socket, lobbyCode, playerId, lobbyPlayer.name);
+          attach(io, socket, lobbyCode, playerId, lobbyPlayer.name);
           lobbyStore.setConnected(lobbyCode, playerId, true);
           emitLobbyUpdate(io, lobbyCode);
           cb(callback, { success: true, playerId, chat: lobbyStore.getChat(lobbyCode), phase: 'lobby', ...lobbyStore.getLobbyView(lobbyCode) });

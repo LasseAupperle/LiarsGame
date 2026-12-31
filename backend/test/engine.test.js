@@ -191,3 +191,37 @@ test('no-liar round only pays participants', () => {
   engine.players.push(new Player('late', 'Late'));
   assert.deepEqual(Object.keys(engine.resolveNoLiarCall()).sort(), ['p0', 'p1']);
 });
+
+test('timed game: a player who left can not win it (SPEC 1.7)', () => {
+  const { engine, players } = makeEngine([[1], [1], [1]], { mode: 'timed', timedMinutes: 1 });
+  [9, 5, 3].forEach((s, i) => { players[i].mainScore = s; });
+  engine.removePlayer('p0');
+  assert.equal(engine.resolveTimedGame().winner.id, 'p1');
+});
+
+test('timed tiebreak: a tied player who left is not dealt in and can not come back to play', () => {
+  const { engine, players } = makeEngine([[1], [1], [1], [1]], { mode: 'timed', timedMinutes: 1 });
+  [9, 5, 5, 2].forEach((s, i) => { players[i].mainScore = s; });
+  engine.removePlayer('p0');
+  assert.equal(engine.resolveTimedGame().winner, null);
+  engine.startRound();
+  assert.deepEqual([...engine.turnOrder].sort(), ['p1', 'p2']);
+
+  engine.restorePlayer('p0');
+  assert.equal(players[0].spectator, true, 'watches, although the score is higher');
+  engine.startRound();
+  assert.deepEqual([...engine.turnOrder].sort(), ['p1', 'p2']);
+  players[1].mainScore = 6;
+  assert.equal(engine.isVictoryConditionMet().id, 'p1');
+});
+
+test('target tiebreak: a tied player who left does not keep it going', () => {
+  const { engine, players } = makeEngine([[1], [1], [1]]);
+  [20, 20, 20].forEach((s, i) => { players[i].mainScore = s; });
+  assert.equal(engine.isVictoryConditionMet(), null);
+  engine.removePlayer('p0');
+  players[1].mainScore = 21;
+  players[0].mainScore = 21;
+  assert.equal(engine.isVictoryConditionMet().id, 'p1');
+  assert.equal(engine.getGameState().players[0].left, true);
+});

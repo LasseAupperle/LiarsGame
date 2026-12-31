@@ -21,8 +21,9 @@ export default defineConfig({
   },
   webServer: [
     {
-      // Fast bots so a full solo game finishes quickly
-      command: `PORT=${API_PORT} BOT_MIN_MS=60 BOT_MAX_MS=150 node src/server.js`,
+      // Fast bots so a full solo game finishes quickly; short lobby grace period so a
+      // lost seat shows up quickly too
+      command: `PORT=${API_PORT} BOT_MIN_MS=60 BOT_MAX_MS=150 LOBBY_GRACE_MS=3000 node src/server.js`,
       cwd: '../backend',
       url: `http://localhost:${API_PORT}/health`,
       reuseExistingServer: false,

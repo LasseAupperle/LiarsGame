@@ -13,7 +13,8 @@ export default function ActionButtons({ onPlay, onLiar }) {
     clearSelection,
     emit,
     gameCode,
-    history,
+    canCallLiar,
+    winner,
     players,
     currentPlayerId
   } = useGame();
@@ -47,6 +48,9 @@ export default function ActionButtons({ onPlay, onLiar }) {
     });
   };
 
+  // Last reveal on the table, the result follows (SPEC §2.3)
+  if (winner) return <div className="action-buttons" />;
+
   if (!isYourTurn) {
     const currentPlayer = players.find(p => p.id === currentPlayerId);
     const waitingFor = currentPlayer?.name || 'someone';
@@ -56,8 +60,6 @@ export default function ActionButtons({ onPlay, onLiar }) {
       </div>
     );
   }
-
-  const canCallLiar = history.length > 0;
 
   return (
     <div className="action-buttons">

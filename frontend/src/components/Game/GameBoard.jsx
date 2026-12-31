@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import useGameStore from '../../store/gameStore';
 import useGame from '../../hooks/useGame';
 import useKeyboardShortcuts from '../../hooks/useKeyboardShortcuts';
 import Header from '../Shared/Header';
@@ -6,6 +7,9 @@ import NetworkStatus from '../Shared/NetworkStatus';
 import DisconnectBanner from './DisconnectBanner';
 import PokerTable from './PokerTable';
 import { toast } from '../../store/uiStore';
+
+/** How long the last reveal stays on the table before the result (SPEC §2.3). */
+export const LAST_REVEAL_MS = 3000;
 
 export default function GameBoard() {
   const {
@@ -15,6 +19,7 @@ export default function GameBoard() {
     acceptGameState,
     setMyHand,
     setWinner,
+    setCurrentPlayerId,
     setStatus,
     clearSelection,
     addDisconnectedPlayer,
@@ -31,8 +36,20 @@ export default function GameBoard() {
 
     const handleGameState = (data) => acceptGameState(data);
     const handleHand = (hand) => { setMyHand(hand); clearSelection(); };
-    const handleGameWon = (data) => { setWinner(data); setStatus('won'); };
+    let revealedAt = 0;
+    const handleGameWon = (data) => {
+      setWinner(data);
+      setCurrentPlayerId(null); // nobody can act any more
+      const wait = revealedAt + LAST_REVEAL_MS - Date.now();
+      if (wait <= 0) { setStatus('won'); return; }
+      setTimeout(() => {
+        // Unless we left, or are already in the next game
+        if (useGameStore.getState().winner?.winnerId === data.winnerId
+          && useGameStore.getState().status === 'playing') setStatus('won');
+      }, wait);
+    };
     const handleLiarRevealed = (data) => {
+      revealedAt = Date.now();
       clearSelection();
       setTableDisplay({
         revealed: true,
@@ -46,6 +63,7 @@ export default function GameBoard() {
       });
     };
     const handleRoundNoLiar = (data) => {
+      revealedAt = Date.now();
       setTableDisplay({
         revealed: true,
         noLiar: true,
@@ -94,7 +112,7 @@ export default function GameBoard() {
       off('game:timeUp', handleTimeUp);
       off('game:autoPlayed', handleAutoPlayed);
     };
-  }, [gameCode, acceptGameState, setMyHand, setWinner, setStatus, clearSelection, addDisconnectedPlayer, removeDisconnectedPlayer, setTableDisplay, clearTableDisplay, on, off]);
+  }, [gameCode, acceptGameState, setMyHand, setWinner, setCurrentPlayerId, setStatus, clearSelection, addDisconnectedPlayer, removeDisconnectedPlayer, setTableDisplay, clearTableDisplay, on, off]);
 
   return (
     <div className="game-board">

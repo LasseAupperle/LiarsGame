@@ -4,7 +4,7 @@
 
 const Deck = require('./Deck');
 const Player = require('./Player');
-const { isTruthful, calculateScoreChange, shouldEnterTiebreak, getActivePlayers, getWinner } = require('./rules');
+const { isTruthful, calculateScoreChange, shouldEnterTiebreak, getActivePlayers, getWinner, inContention } = require('./rules');
 const logger = require('../utils/logger');
 const { cardIndices: isValidCardIndices } = require('../utils/validate');
 
@@ -320,11 +320,14 @@ class GameEngine {
    * @returns {{ winner: Player|null }} winner if solo leader, null if tiebreak needed
    */
   resolveTimedGame() {
-    const maxScore = Math.max(...this.players.map(p => p.mainScore));
+    // Whoever is gone now can't win any more, also not by coming back later (SPEC §1.7)
+    this.players.filter(p => p.left).forEach(p => { p.outOfTiebreak = true; });
+    const contenders = this.players.filter(inContention);
+    const maxScore = Math.max(...contenders.map(p => p.mainScore));
     this.timedThreshold = maxScore;
 
-    const leaders = this.players.filter(p => p.mainScore === maxScore);
-    this.players.forEach(p => { p.spectator = p.mainScore < maxScore; });
+    const leaders = contenders.filter(p => p.mainScore === maxScore);
+    this.players.forEach(p => { p.spectator = !leaders.includes(p); });
 
     if (leaders.length === 1) {
       return { winner: leaders[0] };

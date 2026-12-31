@@ -169,3 +169,97 @@ test('knowing a public playerId is not enough to rejoin as that player', async (
   assert.equal(res.success, false);
   assert.deepEqual(await call(attacker, 'game:checkRejoin', { lobbyCode: code, token: ids[1] }), { canRejoin: false });
 });
+
+// ---------- one table at a time (SPEC §2) ----------
+
+test('creating a second table gives up the seat at the first one', async () => {
+  const { socks, ids } = await lobbyWith(2);
+  const updates = record(socks[0], 'lobby:updated');
+  const second = await call(socks[1], 'lobby:create', 'P1', {});
+  assert.equal(second.success, true);
+  await sleep(50);
+  assert.deepEqual(updates.at(-1).players.map(p => p.id), [ids[0]]);
+  // and nothing from the old table arrives any more
+  const old = record(socks[1], 'chat:message');
+  await call(socks[0], 'chat:send', 'still here');
+  await sleep(50);
+  assert.equal(old.length, 0);
+});
+
+test('joining another table leaves the running game at once', async () => {
+  const game = await gameWith(3);
+  const other = await lobbyWith(1);
+  const left = nextEvent(game.socks[0], 'player:left');
+  assert.equal((await call(game.socks[2], 'lobby:join', other.code, 'Mover')).success, true);
+  assert.equal((await left).playerId, game.ids[2]);
+});
+
+test('the old seat is kept when the other table refuses', async () => {
+  const { code, socks, ids } = await lobbyWith(2);
+  const updates = record(socks[0], 'lobby:updated');
+  assert.equal((await call(socks[1], 'lobby:join', 'ZZZZZ', 'P1')).success, false);
+  const again = await call(socks[1], 'lobby:join', code, 'Someone else');
+  assert.equal(again.success, false);
+  assert.match(again.message, /already at this table/);
+  await call(socks[0], 'lobby:addBot');
+  await sleep(50);
+  assert.deepEqual(updates.at(-1).players.filter(p => !p.isBot).map(p => p.id), ids);
+});
+
+test('a reconnected player is not removed when their old connection joins elsewhere', async () => {
+  const { code, socks, ids, tokens } = await lobbyWith(2);
+  const fresh = await connect();
+  assert.equal((await call(fresh, 'game:rejoin', code, tokens[1])).success, true);
+  const updates = record(socks[0], 'lobby:updated');
+  await call(socks[1], 'lobby:create', 'P1', {});
+  await call(socks[0], 'lobby:addBot');
+  await sleep(50);
+  assert.deepEqual(updates.at(-1).players.filter(p => !p.isBot).map(p => p.id), ids);
+});
+
+test('a guest is told the game settings when joining', async () => {
+  const [host, guest] = [await connect(), await connect()];
+  const { lobbyCode } = await call(host, 'lobby:create', 'Host', { mode: 'timed', timedMinutes: 7 });
+  const joined = await call(guest, 'lobby:join', lobbyCode, 'Guest');
+  assert.deepEqual(joined.settings, { mode: 'timed', timedMinutes: 7 });
+});
+
+test('a player offline on the result screen keeps the seat for the rematch', async () => {
+  const { code, socks, ids, tokens } = await gameWith(3);
+  const won = nextEvent(socks[0], 'game:won');
+  await call(socks[2], 'lobby:leave');
+  await call(socks[1], 'lobby:leave');
+  assert.equal((await won).rematch, true);
+  socks[0].disconnect();
+  await sleep(100);
+  const back = await connect();
+  const res = await call(back, 'game:rejoin', code, tokens[0]);
+  assert.equal(res.phase, 'lobby');
+  await sleep(config.LOBBY_GRACE_MS + 150);
+  assert.equal((await call(back, 'lobby:addBot')).success, true, 'still the host');
+  assert.equal(res.players[0].id, ids[0]);
+});
+
+test('the server forgets tokens and results it no longer needs', async () => {
+  const presence = require('../src/store/presenceStore');
+  const flow = require('../src/events/gameFlow');
+  const ttl = config.FINISHED_GAME_TTL_MS;
+  config.FINISHED_GAME_TTL_MS = 200;
+  try {
+    const { code, socks, ids, tokens } = await gameWith(3);
+    // One is removed after the grace period, one leaves: the last one wins
+    const left = nextEvent(socks[0], 'player:left', config.GAME_GRACE_MS + 1500);
+    socks[2].disconnect();
+    await left;
+    assert.equal(presence.resolveToken(tokens[2]), ids[2], 'may still come back to the running game');
+    await call(socks[1], 'lobby:leave');
+    assert.equal(presence.resolveToken(tokens[1]), null);
+    assert.equal(presence.resolveToken(tokens[2]), null);
+    assert.equal(presence.resolveToken(tokens[0]), ids[0], 'seat for the rematch');
+    assert.ok(flow.getFinishedGame(code));
+    await sleep(300);
+    assert.equal(flow.getFinishedGame(code), null);
+  } finally {
+    config.FINISHED_GAME_TTL_MS = ttl;
+  }
+});

@@ -5,26 +5,25 @@ import TableCenter from './TableCenter';
 import SelfArea from './SelfArea';
 import RoundTransition from './RoundTransition';
 
+/** Seat the opponents in turn order; whoever sits this round out comes last (SPEC §2.5). */
 function assignPositions(opponents, turnOrder) {
-  const sorted = [...opponents].sort((a, b) =>
-    turnOrder.indexOf(a.id) - turnOrder.indexOf(b.id)
-  );
-  if (sorted.length === 1) return [{ player: sorted[0], pos: 'top', idx: 0 }];
-  if (sorted.length === 2) return [
-    { player: sorted[0], pos: 'left', idx: 0 },
-    { player: sorted[1], pos: 'right', idx: 1 },
-  ];
-  return [
-    { player: sorted[0], pos: 'left', idx: 0 },
-    { player: sorted[1], pos: 'top', idx: 1 },
-    { player: sorted[2], pos: 'right', idx: 2 },
-  ];
+  const rank = (p) => {
+    const i = turnOrder.indexOf(p.id);
+    return i === -1 ? turnOrder.length : i;
+  };
+  const sorted = [...opponents].sort((a, b) => rank(a) - rank(b));
+  const spots = { 1: ['top'], 2: ['left', 'right'] }[sorted.length] || ['left', 'top', 'right'];
+  return spots.map((pos, i) => ({
+    player: sorted[i],
+    pos,
+    idx: turnOrder.includes(sorted[i].id) ? turnOrder.indexOf(sorted[i].id) : null,
+  }));
 }
 
 export default function PokerTable() {
   const { players, playerId, turnOrder } = useGame();
 
-  const opponents = (players || []).filter(p => p.id !== playerId);
+  const opponents = (players || []).filter(p => p.id !== playerId && !p.left);
   const self = (players || []).find(p => p.id === playerId);
   const positioned = opponents.length > 0 ? assignPositions(opponents, turnOrder || []) : [];
 

@@ -11,7 +11,7 @@
 import { create } from 'zustand';
 import io from 'socket.io-client';
 import useGameStore from './gameStore';
-import useUIStore from './uiStore';
+import useUIStore, { toast } from './uiStore';
 
 const SESSION_KEY = 'lg_session';
 
@@ -24,10 +24,39 @@ function readStoredSession() {
   }
 }
 
+/** Reconnected on the result screen: take the seat back, but leave the result up. */
+function rejoinFromResult(socket, { gameCode, sessionToken, winner }) {
+  socket.emit('game:rejoin', gameCode, sessionToken, (res) => {
+    const g = useGameStore.getState();
+    // Left, or already in the next game, before the answer came
+    if (g.winner !== winner) return;
+
+    if (!res?.success) {
+      g.setWinner({ ...winner, rematch: false });
+      toast('You were away too long, so your seat is gone', 'info');
+      return;
+    }
+    useUIStore.getState().setChat(gameCode, res.chat);
+    if (res.phase === 'game') {
+      // The rematch started while we were away
+      g.resetGameState();
+      useUIStore.getState().resetGameUI();
+      g.acceptGameState(res.gameState);
+      g.setMyHand(res.hand || []);
+      if (res.settings) g.setGameSettings(res.settings, res.endTime || null);
+      g.setStatus('playing');
+    }
+  });
+}
+
 /** Rejoin the current (or stored) lobby/game after a (re)connect. */
 function rejoinSession(socket) {
   const game = useGameStore.getState();
-  if (game.status === 'won') return;
+  // Result on screen (or about to be): keep the seat for the rematch (SPEC §2.1)
+  if (game.winner) {
+    if (game.winner.rematch) rejoinFromResult(socket, game);
+    return;
+  }
 
   const stored = readStoredSession();
   const session = game.gameCode && game.sessionToken

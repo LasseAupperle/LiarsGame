@@ -139,12 +139,11 @@ const useUIStore = create((set) => ({
       }
     }),
 
+  /** Back to the menu. Sound and volume are the player's own settings and stay. */
   reset: () =>
     set({
       selectedCards: [],
       showModal: null,
-      soundEnabled: true,
-      volume: 1,
       cardsHidden: false,
       showRules: false,
       error: null,

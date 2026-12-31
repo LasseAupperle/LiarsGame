@@ -78,6 +78,10 @@ round out and score nothing from it (decided 2026-11-08).
   active players until one is the sole leader.
 - **Timed mode:** when the timer expires, if one player leads they win; otherwise
   the tied leaders play on in tiebreak (target = current top score).
+- **Players who are gone don't count.** A player who left or was removed (§2.1) is
+  ignored when checking the target, the top score and the leaders, in every mode: they
+  can't win and can't keep a tiebreak going. If they were gone when a timed game ran
+  out, they can come back to watch, but not to play on.
 
 ---
 
@@ -93,7 +97,13 @@ round out and score nothing from it (decided 2026-11-08).
 - A lobby with no human players left is deleted (bots alone never keep it alive).
 - **Joining a running game:** allowed while fewer than 4 players. The new player
   sits out the current round (no cards) and is dealt in from the next round.
-- All state is in memory; a server restart ends every game.
+- **One table at a time:** a connection sits at one table. When it creates or joins
+  another one, it first gets its new seat and then leaves the old table, exactly like
+  `lobby:leave`. If the new table refuses it, the old seat is kept. Joining the table you
+  are already at is refused.
+- All state is in memory; a server restart ends every game. The server forgets players,
+  tokens and results it no longer needs: a player's token goes when their table closes or
+  when they are no longer in it after a game, a result after 10 minutes.
 
 ### 2.1 Presence, disconnects & rejoin
 - Each player has a public `playerId` (visible to everyone in lobby/game state) and a
@@ -125,12 +135,18 @@ round out and score nothing from it (decided 2026-11-08).
     are dealt back in from the next round (like a mid-game join), keeping their score.
     A player who left on purpose (`lobby:leave`) has given up their session and
     cannot rejoin with it.
-  - A tiebreak spectator stays a spectator after rejoining.
+  - A tiebreak spectator stays a spectator after rejoining (see also §1.7).
   - If the game finished within the last 10 minutes the response is
     `{ success: false, ended: true, winner }` so the client can show the result.
 - **Client behaviour:** reconnect forever (backoff ≤ 5 s); on every (re)connect,
   and on app load when a stored session exists, call `game:rejoin` automatically.
   On failure, clear the stored session and return to the main menu.
+  - **On the result screen** the client rejoins too, so the seat and the rematch are kept.
+    The result stays on screen; if the rematch has already started the player goes to the
+    game. If the seat is gone, the result stays, without the Rematch button.
+  - A "disconnected" notice is only shown for players who are still in the game and
+    whose `connected` flag is false.
+  - Sound and volume are the player's own settings: leaving a table doesn't change them.
 
 
 ### 2.2 Bots
@@ -160,6 +176,8 @@ round out and score nothing from it (decided 2026-11-08).
   result with **Rematch** (go to the lobby room) or **Leave** (`lobby:leave`).
   Players still in the lobby when the host starts are dealt in, even if they are
   still looking at the result screen.
+- When the last round ends with a reveal or a no-liar round, clients keep that on the
+  table for 3 s before they show the result. Nobody can act in that time.
 - Humans who are disconnected when the game ends keep their seat for the lobby
   grace period (§2.1).
 - The lobby remembers `lastResult` (winner + final scores), included in its view and
@@ -176,6 +194,18 @@ round out and score nothing from it (decided 2026-11-08).
 - Messages are `{ id, playerId, playerName, text, ts, isBot }`. Bots occasionally
   comment after a liar call they were part of.
 - Chat is plain text; clients must render it as text (never as HTML).
+
+### 2.5 What the table shows
+- Players who left or were removed have no seat and no place in the score list.
+- Turn numbers follow `turnOrder`. A player who sits the round out has no turn number and
+  is seated after the players who take part.
+- **Call Liar** is only offered when it is allowed: your turn, and the last play is
+  someone else's.
+- When a timed game goes into tiebreak, the "Time's up" notice replaces that round's
+  normal round notice. Closing a round notice never removes a play of the new round.
+- Everyone in a waiting lobby sees the game mode, not only the host.
+- Keyboard shortcuts only react to the plain key, never with Ctrl, Cmd or Alt.
+
 ---
 
 ## 3. Server-side enforcement
@@ -208,7 +238,7 @@ which receives `{ success: boolean, message?: string, ... }`.
 | Event | Arguments | Success response |
 |---|---|---|
 | `lobby:create` | `playerName, settings{mode, timedMinutes}` | `lobbyCode, playerId, token, players, host` |
-| `lobby:join` | `lobbyCode, playerName` | `lobbyCode, playerId, token, players, host, chat` or `joinedRunning: true` |
+| `lobby:join` | `lobbyCode, playerName` | `lobbyCode, playerId, token, players, host, settings, chat` or `joinedRunning: true` |
 | `lobby:leave` | — (in a running game: leave immediately, see §2.1) | — |
 | `lobby:start` | — (host only) | `gameState, settings, endTime` |
 | `lobby:list` | — | `lobbies[{code, playerCount, maxPlayers, status, roundNumber}]` |
@@ -246,8 +276,11 @@ which receives `{ success: boolean, message?: string, ... }`.
   roundNumber, winningCard, currentPlayerId, turnOrder, settings,
   playHistory: [{ playerId, playerName, cardsPlayed, claim }],
   bonus,                       // shared bonus pot (§1.6)
-  players: [{ id, name, isBot, mainScore, spectator, connected, cardsLeft, cardsPlayedCount }]
+  players: [{ id, name, isBot, mainScore, spectator, left, connected, cardsLeft, cardsPlayedCount }]
 }
 ```
+`left` is true for players who left or were removed. They stay in the list with their score,
+because a removed player can come back (§2.1).
+
 Hands are never included in `gameState`; each player receives only their own hand
 via `game:hand`.

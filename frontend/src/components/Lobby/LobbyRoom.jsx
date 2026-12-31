@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import useGame from '../../hooks/useGame';
-import { toast } from '../../store/uiStore';
+import useGameStore from '../../store/gameStore';
+import useUIStore, { toast } from '../../store/uiStore';
 
 const AVATAR_COLORS = ['#6c5ce7', '#00b894', '#e17055', '#0984e3', '#fd79a8', '#fdcb6e'];
 
@@ -22,14 +23,12 @@ export default function LobbyRoom() {
     setPlayers,
     setStatus,
     acceptGameState,
-    setMyHand,
     setGameSettings,
     gameSettings,
     emit,
     on,
     off,
-    connected,
-    clearSession
+    connected
   } = useGame();
 
   const [canStart, setCanStart] = useState(false);
@@ -42,6 +41,7 @@ export default function LobbyRoom() {
       if (data.lobbyCode === gameCode) {
         setPlayers(data.players);
         if (data.host) setHostId(data.host);
+        if (data.settings) setGameSettings(data.settings);
       }
     };
 
@@ -50,7 +50,7 @@ export default function LobbyRoom() {
     return () => {
       off('lobby:updated', handleLobbyUpdate);
     };
-  }, [connected, gameCode, setPlayers, setHostId, setStatus, acceptGameState, setMyHand, on, off]);
+  }, [connected, gameCode, setPlayers, setHostId, setGameSettings, on, off]);
 
   const hostPlayerId = hostId ?? players.find(p => !p.isBot)?.id;
   const isHost = hostPlayerId === playerId;
@@ -87,8 +87,9 @@ export default function LobbyRoom() {
   const handleLeaveLobby = () => {
     emit('lobby:leave', (response) => {
       if (response.success) {
-        clearSession();
-        window.location.href = '/';
+        // No page reload: that would also reset the sound settings
+        useGameStore.getState().reset();
+        useUIStore.getState().reset();
       }
     });
   };

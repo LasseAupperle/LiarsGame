@@ -91,7 +91,11 @@ The last two sets were drawn on 31 December 2026: the compact table on phones (p
 
 ## E · Bugs in the current app
 
-Backend, frontend and end-to-end tests and the build all pass. These bugs are not covered by them.
+At the time of the review all tests passed; these bugs were not covered by them.
+
+**All fixed on 31 December 2026**, spec first, each with a test that fails on the old code (E11 is
+checked with `npm audit`). Still open from E4: the round notice covers every reveal except the last.
+That needs a pause on the server during the reveal, see F.
 
 | # | Bug | |
 |---|---|---|
@@ -105,7 +109,7 @@ Backend, frontend and end-to-end tests and the build all pass. These bugs are no
 | E8 | "Time's up" never appears, because the round banner covers it. | |
 | E9 | Guests do not see the game mode in the lobby. | |
 | E10 | Smaller: Call Liar offered on your own last play; "disconnected" banner can stick; leaving resets the sound; slow memory growth on the server. | |
-| E11 | Backend packages have known security warnings (8, of which 1 critical). Not checked whether they matter here. | |
+| E11 | Backend packages have known security warnings (8, of which 1 critical; 13 on 31 December). Now 0 on the server. In the frontend only build and test tools are left. | |
 
 ## F · Before building
 

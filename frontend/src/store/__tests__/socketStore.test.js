@@ -98,6 +98,48 @@ describe('auto-rejoin on connect', () => {
     expect(useGameStore.getState().status).toBe('lobby');
   });
 
+  describe('on the result screen', () => {
+    const winner = { winnerId: 'me', winnerName: 'Ann', finalScore: 20, finalScores: [], rematch: true };
+    const showResult = (w) => {
+      const g = useGameStore.getState();
+      g.setGameCode('ABCDE');
+      g.setPlayerId('me');
+      g.setSessionToken('tok');
+      g.setPlayerName('Ann');
+      g.setWinner(w);
+      g.setStatus('won');
+    };
+    const rejoins = (socket) => socket.emitted.filter(e => e[0] === 'game:rejoin');
+
+    it('takes the seat back and keeps showing the result', () => {
+      showResult(winner);
+      const socket = connectWith({ success: true, phase: 'lobby', playerId: 'me', players: [{ id: 'me' }], chat: [] });
+      expect(rejoins(socket)).toHaveLength(1);
+      expect(useGameStore.getState()).toMatchObject({ status: 'won', winner });
+    });
+
+    it('goes to the game when the rematch has started', () => {
+      showResult(winner);
+      connectWith({
+        success: true, phase: 'game', playerId: 'me', hand: [1], chat: [],
+        gameState: { roundNumber: 1, players: [], playHistory: [], turnOrder: [], bonus: 0 },
+      });
+      expect(useGameStore.getState()).toMatchObject({ status: 'playing', winner: null, myHand: [1] });
+    });
+
+    it('keeps the result without a rematch when the seat is gone', () => {
+      showResult(winner);
+      connectWith({ success: false, message: 'Session expired' });
+      expect(useGameStore.getState().status).toBe('won');
+      expect(useGameStore.getState().winner).toMatchObject({ winnerName: 'Ann', rematch: false });
+    });
+
+    it('does not rejoin when there is no rematch', () => {
+      showResult({ ...winner, rematch: false });
+      expect(rejoins(connectWith(null))).toHaveLength(0);
+    });
+  });
+
   it('fails acknowledgements fast while disconnected', () => {
     useSocketStore.setState({ connected: false });
     const cb = vi.fn();
