@@ -113,11 +113,11 @@ That needs a pause on the server during the reveal, see F.
 
 ## F · Before building
 
-- **Server work:** pause during the reveal, turn timer, looks and colours, host tools, open/private/locked, bot levels, invite preview, awards and stats. The spec does not describe these yet.
+- **Server work:** pause during the reveal, turn timer, looks and colours, host tools, open/private/locked, bot levels, invite preview, awards and stats. Described in `docs/SPEC.md` §5 since 31 December 2026; not built yet.
 - **The rooms must be split** into room, players, table and live text. This is the largest job.
 - **Motion on phones:** in a slowed-down test, jazz on Calm kept the main thread busy 63% of the time, against 24–40% for the other rooms. Test on a real mid-range phone first.
 - **Invite links** need a redirect rule on the website, or a first visit gives an error page. ✓
-- **To decide:** is the table code also the password? Do the round banner and the dealer's card both stay?
+- **Decided on 31 December 2026:** the table code is the only key, there is no password. The dealer's card replaces the round banner. The host tools also work during a game; that small addition still has to be drawn.
 
 ## Suggested order
 

@@ -75,6 +75,14 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ## Backlog
 
+### New design (SPEC §5, drawings on the design canvas)
+- [ ] Drawing: host tools during a game (make host, remove, who can join).
+- [ ] 1. Phases and pauses, turn timer.
+- [ ] 2. Table settings, who can join, host tools, seat time.
+- [ ] 3. Looks, seat order, suits, invite link, returning to a game.
+- [ ] 4. New screens: start, lobby and windows, game screen in the jazz club, other rooms, compact.
+- [ ] 5. Bot levels, stats, awards, record, sound, reading aids.
+
 ### UI pass (owner: Lasse)
 - [ ] Show the bonus pot (`gameState.bonus` → `useGame().bonus`).
 - [ ] Spectator view (`players[].spectator`; status `spectating` is never set — decide if needed).
@@ -83,8 +91,8 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 
 ### Gameplay / backend
 - [ ] Play-test tiebreak and timed-mode tiebreak end to end with real players.
-- [ ] Pause the game during a reveal. The round notice covers every reveal except the last,
-      because the server starts the next round at once. Needs a spec change first.
+- [ ] Pause the game during a reveal: step 1 of the new design. Until then the round notice covers
+      every reveal except the last.
 
 ### Infra
 - [ ] Major updates of the frontend build and test tools (vite 8, vitest 5, jsdom 31). The
@@ -107,6 +115,11 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ---
 
 ## Changelog
+
+### 2026-12-31 (2)
+- **Spec for the new design** (SPEC §5, new marker **[PLANNED]**): pauses, turn timer, table
+  settings, who can join, host tools, looks, invite link, bot levels, stats, awards, record,
+  device settings, protocol changes and the order of building. Text only, no code changed.
 
 ### 2026-12-31
 Bugs found in the design review (`docs/design/REVIEW.md`, part E), each with a test.
