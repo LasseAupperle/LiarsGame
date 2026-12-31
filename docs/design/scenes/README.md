@@ -78,3 +78,9 @@ They replace the rows D and E and the chosen windows of row H on the canvas page
 Every player is drawn by the same three functions of `game_screen.py`: `avatar` (the hat figure), `who` (the figure with the label "bot" or "offline") and `plate` (the name plate, with an icon for a bot
 or a lost connection). `fig` in `missing.py` is `who` with this file's example players. The rules are on one board: `python3 players.py` draws `out/pl-rules.dc.html`.
 `msg` draws one chat message with the sender's figure beside it (option A; the three options were drawn by `players.py` at commit fb8257d).
+
+`python3 compact.py` draws the compact table for phones: `out/cp-opt-{a,b,c}[-caught].dc.html` (the three options) and option A in all 18 moments, the other rooms, on small phones and with the
+reading aids (`out/cp-<name>.dc.html`). Option A shows the desktop drawing from nearer by, with its own rail and felt; people whose head would fall outside the strip are left out (`people`).
+
+`python3 tablet.py` draws the other screens on tablets into `out/tb-<name>.dc.html`: names with `1-` are upright (820 x 1180), names with `2-` on the side (1180 x 820). The windows come from `windows.py`;
+`source/pick-<room>.jpg` are the small room pictures in its room window.

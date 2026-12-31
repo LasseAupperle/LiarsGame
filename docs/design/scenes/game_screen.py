@@ -282,7 +282,7 @@ def options(cam):
 def page(headhtml, cap, body, h=916):
     headhtml = re.sub(r'<title>[^<]*</title>', f'<title>{cap}</title>', headhtml)
     return (headhtml + '<body>\n<x-dc>\n' + HELM.replace('</style>', CSS + '</style>', 1) + f'<div class="board"><div class="fr"><div class="cap">{cap}</div><div class="dk">{body}</div></div></div>\n</x-dc>\n'
-            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":1360,"height":HGT}}\'>\nclass Component extends DCLogic {\n  renderVals() {\n    return {};\n  }\n}\n</script>\n</body>\n</html>\n'.replace('HGT', str(h)))
+            '<script type="text/x-dc" data-dc-script data-props=\'{"$preview":{"width":1360,"height":@HGT@}}\'>\nclass Component extends DCLogic {\n  renderVals() {\n    return {};\n  }\n}\n</script>\n</body>\n</html>\n'.replace('@HGT@', str(h)))
 
 HEAD_FILE = open(os.path.join(sc.HERE, 'page_head.html')).read()
 HELM = HEAD_FILE[HEAD_FILE.index('<helmet>'):HEAD_FILE.index('</helmet>') + 9]
