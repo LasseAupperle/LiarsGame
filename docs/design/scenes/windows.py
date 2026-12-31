@@ -121,7 +121,7 @@ def tabs(k, x):
     return G0() + win('<div class="tabs0"><h1>Settings</h1>' + ''.join(f'<button class="{"on" if i == k else ""}" aria-pressed="{"true" if i == k else "false"}">{t}</button>' for i, t in enumerate(n))
                       + f'</div><div class="pg"><div class="pgh"><h2 style="font-size:24px">{n[k]}</h2>{ib("close", "Close")}</div>{x}<div class="fill"></div><p class="mu sm2">Remembered on this device.</p></div>', 860, '', 'tabw')
 KEYS = [(('1', 'to', '5'), 'Choose a card, or put it back'), (('Enter',), 'Play the chosen cards'), (('L',), 'Call Liar'), (('H',), 'Hide or show your cards'), (('S',), 'Sound on or off'), (('C',), 'Copy the table code'), (('?',), 'Open this list')]
-D('d1-display-desktop', 'Settings: display', lambda: tabs(0, DISPLAY.replace('Tap to change', 'Click to change')))
+D('d1-display-desktop', 'Settings: display', lambda: tabs(0, DISPLAY.replace(TABLESET, '').replace('Tap to change', 'Click to change')))
 D('d2-sound-desktop', 'Settings: sound', lambda: tabs(1, SOUND.replace('first tap', 'first click')))
 D('d3-access-desktop', 'Settings: accessibility', lambda: tabs(2, ACCESS.replace('As on phone', 'As on this device')), extra='.tabw .pg{padding-top:14px;padding-bottom:14px}')
 D('d4-keys-desktop', 'Settings: controls', lambda: tabs(3, '<p class="mu" style="font-size:14px;margin-bottom:6px">Everything also works with the keyboard.</p>' + ''.join(f'<div class="ky"><span>{"".join(x if x == "to" else f"<kbd>{x}</kbd>" for x in k)}</span>{t}</div>' for k, t in KEYS)))

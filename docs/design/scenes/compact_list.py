@@ -1,0 +1,78 @@
+"""The compact table on phones, option C as chosen: a list with everyone's played cards in their own row, in every moment of play and in all four room looks.
+Usage: python3 compact_list.py [moment numbers | rooms | aids | more]  ->  out/cl-<name>.dc.html. The parts (cards, table card, sizes) come from compact.py."""
+import sys, re
+from urllib.parse import quote
+import compact as cp, game_screen as gs, phone_game as pg, phone as ph, missing as mi
+from compact import turned, back, words, tcard, C
+
+svgbg = lambda w, h, x: f'url("data:image/svg+xml,{quote(f"""<svg xmlns='http://www.w3.org/2000/svg' width='{w}' height='{h}' viewBox='0 0 {w} {h}'>{x}</svg>""")}")'
+folds = ("<defs><linearGradient id='f'><stop offset='0' stop-color='#C77BA8' stop-opacity='0'/><stop offset='.42' stop-color='#C77BA8' stop-opacity='.075'/><stop offset='.7' stop-color='#C77BA8' stop-opacity='.02'/><stop offset='1' stop-color='#C77BA8' stop-opacity='0'/></linearGradient></defs>"
+         "<rect width='78' height='10' fill='url(#f)'/><rect x='78' width='52' height='10' fill='url(#f)'/>")
+brick = "<path d='M0 0H56M0 22H56M0 44H56M14 0V22M42 22V44' stroke='#E7B08E' stroke-opacity='.085' stroke-width='1.6' fill='none'/>"
+panel = "<path d='M9 12H121V118H9Z M17 20H113V110H17Z' stroke='#E3B765' stroke-opacity='.1' stroke-width='1.2' fill='none'/>"
+herring = "<path d='M0 20L20 0L40 20M0 40L20 20L40 40M0 60L20 40L40 60M0 80L20 60L40 80' stroke='#D9C08A' stroke-opacity='.085' stroke-width='1.4' fill='none'/>"
+WALL = {'jazz': ('#26101F', '#150A12', svgbg(130, 10, folds)), 'speakeasy': ('#2A150F', '#150B09', svgbg(56, 44, brick)),      # each room's own wall, very soft, behind the list
+        'train': ('#101A30', '#0C0D18', svgbg(130, 130, panel)), 'herringbone': ('#0E2424', '#0B1313', svgbg(40, 80, herring))}
+def wall(look):
+    a, b, p = WALL[look]; return f'.room{{background:{p},linear-gradient({a},{b} 82%)!important}}'
+
+def rows(m):
+    o = ''; ps = [*m.order, *m.out]
+    for i, p in enumerate(ps):
+        name, score, left, n = p; play = p in m.order; last = name == m.last; g = m.gain.get(name); shown = last and m.reveal
+        note = f'<small>{left} cards</small>' if play and name != 'You' and not shown and left else '' if play else f'<small>{n}</small>'
+        if m.offline == name: note = '<small class="bad">1:42</small>'
+        cards = '' if not play or not n else turned(m) if shown else back(n, last)
+        if last and not m.reveal: what = f'<span class="cw">{"claim" if name == "You" else "claims"} <b>{words(m)[1]}</b></span>'
+        elif shown: what = f'<span class="cw vd {"" if not m.verdict else "bad" if m.gain[name] < 0 else "good"}">{m.verdict or f"claimed <b>{words(m)[1]}</b>"}</span>'
+        else: what = f'<div class=bar><i style="width:{m.pct(score)}%"></i></div>'
+        far = m.spot and name not in m.spot
+        o += (f'<div class="rw{" on" if name == m.turn else ""}{" hl" if last else ""}{" off_" if far else ""}{"" if play else " dim"}">{f"<b class=no>{i + 1}</b>" if play else "<b class=no style=border-style:dashed>–</b>"}{gs.who(name, name in m.bots, name == m.offline, 44)}'
+              f'<div class="g"><div class="sn{" yo" if name == "You" else ""}"><span class="nm">{name}</span>{ph.CROWN if name in m.leads else ""}{note}</div>{what}</div><span class="rc">{cards}</span>'
+              + (f'<span class="gn {"up" if g > 0 else "dn"}">{"+" if g > 0 else "−"}{abs(g)}</span>' if g else '') + f'<span class="pts_">{score}</span>' + ('<div class="liar">Liar!</div>' if last and m.called else '') + '</div>')
+    card = tcard(m)
+    pot = re.search(r'<span class="pot">.*?</span>', card)[0]
+    card = card.replace(pot, f'<span class="pg_">{pot}<small>{m.goal}</small></span>')
+    say = f'<div class="nw">{gs.msg(*m.bubble, m.bubble[0] in m.bots)}</div>' if m.bubble else ''                  # the newest message, for a moment, under the list
+    return f'<div class="tcb{" off_" if m.spot else ""}">{card}</div><div class="rws">{o}</div>{say}'
+
+L = C + '\n'.join(l for l in gs.CSS.split('\n') if l.startswith(('.mr', '.sn', '.sr'))) + """
+.rw{position:relative;background:rgba(14,7,9,.42)}.rw.on{background:rgba(201,161,90,.2)}.rw .sn{display:flex;align-items:center;gap:6px;white-space:nowrap}.rw .sn small{margin:0;font-size:13px}.nm{overflow:hidden;text-overflow:ellipsis;min-width:0}.rw .av{flex:none}.rw .pts_{font:700 26px 'Playfair Display',serif;color:#EFE3CC;text-align:right}.rw.dim>.g,.rw.dim>.av{opacity:.75}
+.off_{filter:brightness(.4) saturate(.7)}.cw.good{color:#A6E3A8}.cw.vd{white-space:normal;line-height:1.2;font-weight:600}.rw .liar{left:300px;top:76%;font-size:23px;z-index:4}.rw:has(.liar){z-index:3}.rw small.bad{color:#FF9A8A}.rw.on .bar{background:rgba(0,0,0,.38)}.rc .tur .rvs{gap:4px}.rc .rvs .cd+.cd+.cd,.rc .rvs:has(.cd:nth-child(3)) .cd+.cd{margin-left:-13px}.rc .rvs .jk .r{font-size:9px}
+.pg_{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:5px}.pg_ .pot{margin:0!important}.pg_ small{font-size:12.5px;color:#EAD6B6}.tcb .tc{width:auto;margin:0!important;align-items:center}.tcb .pg_{display:flex!important;align-items:flex-end!important}.pg_ .pot,.pg_ small{align-self:flex-end!important}
+.rd{margin-right:9px}.nw{position:absolute;left:14px;right:14px;top:447px;z-index:1}.nw .m{font-size:14px}.nw .mr{align-items:flex-end}.gone .room{top:100px}.gone .rws,.gone .tcb{filter:saturate(.35) brightness(.6)}.liar{z-index:4}
+"""
+MENUTOP = lambda t: re.sub(r'<button class="ib[^>]*aria-label="Standings".*?</button>', '', t, flags=re.S)       # the list is the standings, so that button is not needed
+def screen(m, bar, over='', on=''): return f'<div class="ph {m.cls}">{MENUTOP(pg.top(m, on))}<div class="room">{rows(m)}</div>{pg.hand(m)}<div class="bar_">{bar}</div>{over}</div>'
+def css(look='jazz', x=''): return cp.BASE + L + wall(look) + x
+def page(cap, body, look='jazz', x='', w=390, h=844): return mi.phone_page(cap, body, w, h, css(look, x))[0]
+def save(name, h):
+    miss = set(re.findall(r'url\(#([^)]+)\)', h)) - set(re.findall(r'\bid="([^"]+)"', h)); assert not miss, miss
+    open(f'{ph.BASE}/out/cl-{name}.dc.html', 'w').write(h); print('cl-' + name, flush=True)
+
+SHORT = '.ph{height:694px;zoom:%s;clip-path:inset(0)}.tcb{height:72px}.tcb .cd.sm{width:42px;height:58px}.rws{top:73px}.rw{height:69px}.rc .cd.bk{width:35px;height:49px}.hand .cd{width:84px;height:121px;margin:0 -12px}.hand{bottom:92px}.eye{height:54px;width:54px;margin:-9px -11px -9px -4px}.ib{width:46px;height:46px}'
+TINY = '.ib{width:54px;height:54px}.rw .sn{font-size:18.5px}.rw .sn small,.pg_ small{font-size:15px}.cw,.cw b{font-size:16px!important}.k{font-size:13px}.pot{font-size:16px!important}.b{font-size:16px;letter-spacing:.02em}.b small{font-size:14.5px}.clk,.ch_{font-size:17px}.yt{font-size:23px}.rw .no{width:21px;height:21px;font-size:13px}'
+BIG = '.rw .sn{font-size:21px}.rw .sn small{font-size:16px}.cw{font-size:17px!important}.cw b{font-size:18px}.rw .pts_{font-size:31px!important;width:38px}.rw .no{width:22px;height:22px;font-size:14px}.q{font-size:31px}.tcb .pot{font-size:18px}.pg_ small{font-size:15px}.hand .cd{width:98px;height:142px;margin:0 -17px}.hand .cd .r{font-size:32px}.hand .cd .s{font-size:48px}.hand .cd.jk .r{font-size:17px}'
+HC = '.room{background:#000!important}.tcb{background:#000;border-bottom:2px solid #FFD97A}.rw{background:#000;border-bottom:1.5px solid #8A8A8A}.rw.on{background:#33290F;box-shadow:inset 5px 0 0 #FFD97A}.pot{background:#000}.rw .sn small,.pg_ small,.rw .pts_{color:#fff}.pc.old{opacity:.85}.bar{background:#444}.bar i{background:#FFD97A}'
+NAMES = '.rw .sn{display:block;font-size:16px;line-height:1.15;white-space:normal}.rw .sn small{display:block;margin-top:1px}.rw .crown{margin-left:6px}.cw{margin-top:1px}.rw .bar{margin-top:5px}'
+
+if __name__ == '__main__':
+    want = sys.argv[1:]; M = {k.split('-')[0]: (k, *v) for k, v in gs.MOMENTS.items()}; do = lambda *k: not want or any(x in want for x in k)
+    for n, (k, cap, m) in M.items():
+        if do(n): save(k, page(cap, screen(m, pg.BARS[n], pg.overs(n, m))))
+    for look in ('speakeasy', 'train', 'herringbone'):
+        for n in M:
+            if do('rooms', look): save(f'{look}-{M[n][0]}', page(M[n][1], screen(M[n][2], pg.BARS[n], pg.overs(n, M[n][2])), look))
+    you = lambda m=None, bar=pg.MINE: screen(m or mi.YOURS(), bar)
+    if do('more'):
+        save('19-chat', page('19 · Chat open', screen(gs.first(sel=()), pg.MINE, pg.chat_sheet(), 'chat')))
+        three = [('Q', '♠', '', True), ('K', '♦', 'red', False), ('JKR', '★', 'jk', True)]; src = M['13'][2]
+        m3 = gs.Moment(**{**gs.CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 7, 2, 3), ('You', 13, 5, 0), ('Ada', 7, 5, 0)]}, reveal=three, verdict='Caught bluffing', gain=src.gain, slump=('Sanne',), newpot=2)
+        save('20-three-cards', page('20 · Three cards turned over', screen(m3, pg.BARS['13'])))
+        save('21-ask', page('21 · Asking before a Liar call', screen(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + mi.dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>.<br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + mi.two(mi.btn('lin', 'Not yet'), mi.btn('red2', 'Call Liar')), 'top:62%', mi.fig('Sanne')))))
+        save('22-menu', page('22 · Menu in the game, host', screen(M['9'][2], pg.BARS['9'], mi.DM + f'<div class="sht" role="menu" aria-label="Menu">{mi.table_menu()}</div>', 'more')))
+    if do('more'): save('23-settings', page('23 · Settings: display, Compact chosen', mi.setpage(0, mi.DISPLAY.replace(mi.TABLESET, mi.sgs(*mi.TABLESET_, 1)))))
+    for k, cap, fn, x, w, h in (('small', 'Small phone, 375 × 667', you, SHORT % .9617, 375, 667), ('smallest', 'Smallest phone, 320 × 568', you, SHORT % .8206 + TINY, 320, 568), ('large', 'Text size: Larger', you, mi.BIGP + BIG, 390, 844),
+                                ('contrast', 'High contrast', lambda: you(bar=pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), mi.HC + HC, 390, 844),
+                                ('names', 'Names of 20 letters', lambda: you(mi.longm('L'), pg.bar_says("Alexandrina Winterly's turn", pg.dots('They can call Bartholomeus Janssen, or play'))), NAMES, 390, 844)):
+        if do('aids', k): save(k, page(cap, fn(), 'jazz', x, w, h))

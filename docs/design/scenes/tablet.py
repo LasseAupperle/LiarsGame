@@ -34,7 +34,7 @@ def side(m=None, over='', on=None):
 
 CALM = lambda: gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE)
 TOUCH = lambda x: x.replace('As on phone', 'As on this tablet').replace('Click', 'Tap')
-SETS = (DISPLAY[:DISPLAY.index(sgs('Table', 'Compact leaves more room for the cards.', ('Whole table', 'Compact'), 0))], SOUND, TOUCH(ACCESS))      # no "whole table or compact": on a tablet both fit
+SETS = (DISPLAY.replace(TABLESET, ''), SOUND, TOUCH(ACCESS))      # no "whole table or compact": on a tablet both fit
 def settings(k, w):
     n = ('Display', 'Sound', 'Accessibility')
     return win('<div class="tabs0"><h1>Settings</h1>' + ''.join(f'<button class="{"on" if i == k else ""}" aria-pressed="{"true" if i == k else "false"}">{t}</button>' for i, t in enumerate(n))

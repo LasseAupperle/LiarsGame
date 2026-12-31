@@ -55,7 +55,7 @@ The old boards on the page “Exploration” still show the mistakes; they stay 
 ## C · Missing screens
 
 **Drawn on 30 December 2026** (canvas page "Missing screens", made by `scenes/missing.py`), not approved yet. 
-The last two sets were drawn on 31 December 2026: the compact table on phones (page "Compact table (phone)", three options, none chosen yet) and the other screens on tablets (page "Tablets").
+The last two sets were drawn on 31 December 2026: the compact table on phones (page "Compact table (phone)", option C chosen: a list with the played cards, on phones only, in all four rooms) and the other screens on tablets (page "Tablets").
 
 | # | Missing |
 |---|---|
