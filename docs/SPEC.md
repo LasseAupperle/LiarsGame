@@ -248,7 +248,7 @@ which receives `{ success: boolean, message?: string, ... }`.
 | `lobby:removeBot` | `botId` (host only, waiting lobby) | — (`lobby:updated` follows) |
 | `chat:send` | `text` | — (`chat:message` follows) |
 | `game:checkRejoin` | `{lobbyCode, token}` | `{canRejoin}` |
-| `game:rejoin` | `lobbyCode, token` | `playerId, chat` plus — `phase:'lobby'`: `lobbyCode, players, host, settings` · `phase:'game'`: `gameState, hand, settings, endTime` · finished: `{success:false, ended:true, winner}` |
+| `game:rejoin` | `lobbyCode, token` | `playerId, chat` plus — `phase:'lobby'`: `lobbyCode, players, host, settings, lastResult` · `phase:'game'`: `gameState, hand, settings, endTime` · finished: `{success:false, ended:true, winner}` |
 | `game:play` | `lobbyCode, cardIndices[]` | `gameState` |
 | `game:callLiar` | `lobbyCode` | `gameState` |
 
@@ -301,38 +301,47 @@ section holds behaviour only. Lines marked **(filled in)** were not in a decisio
 and were chosen to make the rest work; they are easy to change now. Decided 2026-12-31 unless
 stated otherwise.
 
-### 5.1 Phases and pauses (replaces the 3 s in §2.3)
-The server decides when the game waits, so everybody sees the same moment. `gameState.phase`:
+### 5.1 Stages and pauses (replaces the 3 s in §2.3)
+The server decides when the game waits, so everybody sees the same moment. `gameState.stage`:
 
-| Phase | What happens | Length |
+| Stage | What happens | Length |
 |---|---|---|
 | `reveal` | After a Liar call: spotlight, cards turn over, ribbon | 3.5 s |
-| `result` | New scores and "Next round in 3 s" | 3 s |
-| `seats` | Dealer's card: new round, new order, table card. Hands are dealt at the start of this phase | 2.5 s |
+| `result` | New scores and pot, and "Next round in 3 s" | 3 s |
+| `seats` | Dealer's card: new round, new order, table card. Hands are dealt at the start of this stage | 2.5 s |
 | `playing` | The current player can act; the turn timer runs | — |
+| `timeup` | Timed game with a tie: "Time's up" | 3 s |
 
 - Liar call: `reveal` → `result` → `seats` → `playing`, about 9 s together.
 - Round without a call: `result` → `seats` → `playing`.
 - First round of a game: `seats` → `playing`.
-- Last round: `reveal` → `result`, then `game:won`. The client no longer waits by itself.
+- Last round: `reveal` → `result`, then `game:won`. The client no longer waits by itself. In that
+  `result` the text is "The result follows" instead of "Next round in 3 s".
+- Scores and pot in `gameState` change at the start of `result`, not of `reveal`, so nobody sees
+  the outcome before the cards turn over. The reveal event does carry the new scores; clients
+  show them from `result` on.
 - The dealer's card replaces the round banner; there is only one notice per round.
-- Outside `playing`, `game:play` and `game:callLiar` are refused. Chat, leaving, rejoining and the
-  host tools always work.
+- Only in `playing` can someone play or call Liar; in every other stage `game:play` and
+  `game:callLiar` are refused. Chat, leaving, rejoining and the host tools always work.
 - Bots and the turn timer start at `playing`.
 - Someone who joins or rejoins during a pause sees what the others see: `gameState` carries the
   last reveal until the next round is dealt. Someone who joins before the deal is dealt in.
 - A player who leaves during a pause is removed at once; the pause is not cut short.
-- **Timed game:** the clock keeps running during the pauses. If time runs out during `reveal` or
-  `result`, that phase is finished first. If it runs out while playing, the round stops at once
-  without points, as today. With a tie, "Time's up" is shown for 3 s, then `seats`.
+  If that ends the game, a `reveal` or `result` that is showing is finished first.
+- **Timed game:** the clock keeps running during the pauses.
+  - Time runs out during `reveal` or `result`: the stage is finished, no new round is dealt.
+  - Time runs out during `seats`: the stage is finished, but the round is not played.
+  - Time runs out during `playing`: the round stops at once, without points, as today.
+  - Then a sole leader wins at once. With a tie: `timeup` → `seats` → `playing` among the leaders.
 - Reduce motion changes how a pause looks, not how long it takes.
 
 ### 5.2 Turn timer
 - Off, 30 s or 60 s per turn. The clock starts with the turn and is part of `gameState`.
 - When it runs out the server plays **one random card** for that player, as it does for a
   disconnected player. Everyone sees that it happened. Only the player sees which card it was.
-- A disconnected player's turn ends after 15 s offline or when the turn timer runs out,
-  whichever comes first. Reconnecting doesn't restart the clock.
+- A disconnected player always gets 15 s **within their turn**: counted from the start of the turn,
+  or from the moment the connection drops if that happens during the turn. If the turn timer
+  runs out earlier, that counts. Reconnecting doesn't restart the turn timer.
 - The host can change the timer during a game; it applies from the next turn. (filled in)
 - In the last 5 seconds the clock turns red and says that a random card will be played.
 - Bots have no turn timer.
@@ -345,6 +354,8 @@ The server decides when the game waits, so everybody sees the same moment. `game
 | Bots | Easy · Normal · Sharp | Normal |
 | Who can join | Open · Private · Locked | Private |
 
+- The Bots setting is only shown once the bot levels exist (step 5 in §5.17). Until then every bot
+  plays as today.
 - A new table asks for name, look and game. The rest is set in the lobby.
 - Only the host changes settings; everyone sees them. In the lobby all four can be changed,
   during a game only the turn timer and who can join.
@@ -354,13 +365,14 @@ The server decides when the game waits, so everybody sees the same moment. `game
 - **Open:** in the public list. **Private:** only with the table code or the link; never in the
   list. **Locked:** nobody new, also not with the code or the link.
 - The table code is the only key; there is no separate password.
-- Players who already have a seat can always rejoin, also at a locked table. The host can still
-  add bots there.
+- Whoever still has a seat, or whose seat is still held (§5.6), can always rejoin, also at a locked
+  table. Coming back later is covered in §5.9. The host can still add bots at a locked table.
 - The public list shows open tables only, also running and full ones: code, game, players, and
   waiting or round number. Order: waiting with a free seat, running with a free seat, full.
   The client refreshes it every 5 s while it is on screen. (filled in)
-- After 10 wrong codes within a minute a connection is refused for a minute, so private codes
-  can't be guessed. (filled in)
+- Limit on wrong codes: 10 per minute per connection and 60 per minute per network address, then
+  a minute's wait. Joining, the invite page and rejoining all count. This makes guessing a private
+  code much harder, not impossible. (filled in)
 
 ### 5.5 Host tools
 All of these work in the lobby and during a game, unless stated otherwise.
@@ -369,6 +381,8 @@ All of these work in the lobby and during a game, unless stated otherwise.
   removed them and can come back after **10 minutes** at the earliest, as a new player. This is
   checked with a random device id that the browser keeps, so it is not watertight. Bots are
   removed without a waiting time, and only in the lobby. The host can't remove themself.
+  - If removing someone during a game leaves fewer than two players, the game ends **without a
+    winner**, as with "End the game for everyone". The host can't win by removing the others.
 - **Let a bot play** (during a game, only for a human who is offline). The host gets the question
   when someone drops out, and it stays in the menu.
   - The bot plays with that player's cards, name, look and points, at the table's bot level.
@@ -379,22 +393,29 @@ All of these work in the lobby and during a game, unless stated otherwise.
     starts (§5.6).
 - **End the game for everyone:** the game stops without a winner, awards or record. Everyone goes
   back to the lobby with the same settings, bots and chat.
-- **The host changes** when the host leaves, is removed or runs out of seat time, now also during
-  a game. The next connected human in join order becomes host and is told so. (filled in: a
-  disconnected human only if nobody is connected)
-- When no human is connected and the last seat time has run out, the table closes, also when bots
-  play for absent players. (filled in)
+- **The host changes** when the host leaves, is removed, or has been offline for **30 s**, in the
+  lobby, on the result screen and during a game. The first connected human in join order becomes
+  host and is told so.
+  - The old host keeps the seat, but doesn't become host again by coming back. The new host can
+    hand the role over.
+  - If no other human is connected, the host stays host until one is.
+- **Nobody connected:** the table stays for 120 s during a game, or 3 minutes in the lobby, counted
+  from the moment the last human is gone; also when a bot plays for someone. Then it closes.
+  (filled in)
 
 ### 5.6 Seat time
 - In the lobby and on the result screen a seat is held for **3 minutes** (today 60 s).
 - During a game it stays 120 s, unless a bot plays for that player.
 - Everyone sees how much longer an offline player's seat is held.
+- An offline host loses the host role sooner than the seat (§5.5), so others can start.
 
 ### 5.7 Looks
 - A look is a hat (fedora, bowler, top hat, cloche, flat cap, boater, beret, flapper) and a colour
   (gold, red, teal, blue, green, purple, orange, cream).
 - A colour is unique at the table; hats are not. If your colour is taken by a human you get the
-  first free one and are told so. A bot gives its colour up and takes a free one.
+  first free one and are told so. In the lobby a bot gives its colour up and takes a free one.
+- During a game nobody's colour changes: someone who joins then gets a free colour, also if a bot
+  has theirs.
 - You choose your look when you create or join a table, and can change it in the lobby. It is
   remembered on the device. The first time it is random. (filled in)
 - Bots get a random hat and a free colour.
@@ -409,20 +430,33 @@ All of these work in the lobby and during a game, unless stated otherwise.
   points), **full**, **locked** (only the host's name is shown), **closed** (also for an unknown
   code), or that you were **removed** and when you can come back.
 - If this browser already has a seat at that table, the link goes straight there.
+- **A seat somewhere else:** if this browser still has a seat at another table, the page says so
+  ("You still have a seat at table K7Q2X. If you sit down here, you give it up.") and offers the
+  way back. New table and Join with a code do the same. Whoever goes on gives up the old seat,
+  also when that seat belonged to an earlier connection (`giveUp` in §5.15; adds to §2).
 - The website needs a redirect rule so that `/j/…` opens the app.
 
 ### 5.9 Returning to a game (changes the client behaviour in §2.1)
 - Reloading the page goes straight back to the table, as today.
-- Opening the app again shows the start screen with "Your game is still on" and Rejoin, if the
-  seat still exists. (filled in: the difference is whether the browser tab is the same)
+- Opening the app again shows the start screen with "Your game is still on" and Rejoin, as long as
+  you can come back. (filled in: the difference is whether the browser tab is the same)
+- **When you can come back to a running game:**
+  - your seat is still held, or a bot plays for you: always, with your cards;
+  - your seat time ran out: only while there is a free seat and the table isn't locked. You keep
+    your points and get cards from the next round (as in §2.1);
+  - you left, or the host removed you: only as a new player (§5.5).
 - If the game ended while you were away you see the result first, then the lobby or the menu.
 
 ### 5.10 Seats and turn order (adds to §2.5)
 - The next player in turn order sits on your left. From left to right the opponents sit in the
   order in which they play after you. Seats change every round, with the dealer's card.
+- If you have no turn number yourself, the opponents sit from left to right by turn number.
+- Players without a turn number always come after the others, on the right.
 - Someone who joined during a round or watches a tiebreak has no turn number and shows "next
   round" or "watching".
 - The Call Liar button shows what is at stake: right is +1 plus the pot, wrong is −1.
+  With 0 points it says "Wrong 0", because scores never go below 0. The question before a call
+  (§5.14) says the same.
 - Cards get a suit, so that a card in your hand looks the same when it is revealed. Suits are
   decoration: they never count. Six cards per rank means two suits occur twice. (filled in)
 
@@ -438,9 +472,11 @@ All levels only use what a human in that seat could know (§2.2).
 The server counts per seat, from the start of the game:
 - **Public:** cards played, times caught bluffing, right calls and all calls; for the table: rounds,
   Liar calls, and the biggest pot won with one call.
-- **Private:** your own bluffs and how many got away. Nobody else ever receives them, also not
-  after the game. A play is a bluff when it was not truthful (§1.4), also when a random card was
-  played for you.
+- **Private:** your own bluffs, how many got away, and the rows of bluffs that were not caught
+  (§5.13). Other players never receive these numbers, also not after the game. A play is a bluff
+  when it was not truthful (§1.4), also when a random card or a bot played for you.
+- Three awards do say something about bluffing, but without a number: Liar of the Night, Choirboy
+  and Poker Face. The app never shows their minimums, because those would give a number away.
 
 Game stats can be opened during the game and on the result screen. The server keeps them until
 the next game at that table starts or the table closes.
@@ -468,13 +504,19 @@ After a game with a winner four awards are shown. Players who left get none; bot
 ### 5.13 Your record
 - Kept only in the browser: games, wins, share of right calls, longest row of bluffs that were not
   caught, and how often you won each award. The server doesn't store it.
+- After a game the client reads its own numbers with `game:stats`. For the longest row it needs the
+  row at the start, the row at the end and the longest one in that game, because a row can go on
+  in the next game.
+- A game is added when you see the result. If you only come back after your seat is gone, the game,
+  the win and the awards still count, but not the calls and bluffs. `gameId` prevents counting
+  twice. (filled in)
 - Every game that ended with a winner while you had a seat counts once, also against bots only.
   Games you left, were removed from, or that the host ended don't count.
 - Only the awards that were shown count. (filled in)
 - "Erase my record" asks first and can't be undone.
 
 ### 5.14 Settings on the device
-Each player has their own; they are remembered in the browser and never sent to the server.
+Each player has their own; they are remembered in the browser. The server doesn't get them.
 
 | Setting | Values | Start |
 |---|---|---|
@@ -494,50 +536,69 @@ Each player has their own; they are remembered in the browser and never sent to 
 - "Ask before calling Liar" doesn't stop the turn timer; if time runs out the question closes.
 - Music is CC0 only.
 - Keyboard shortcuts stay as they are today; `?` opens the list.
-- Your name is remembered on the device too.
+- Your name and look are remembered on the device too; those are sent when you create or join a
+  table.
 
 ### 5.15 Protocol changes
 **Client → server**
 | Event | Arguments | Success response |
 |---|---|---|
-| `lobby:create` | `playerName, {settings, look, deviceId}` | as today, plus `look, settings` |
-| `lobby:join` | `lobbyCode, playerName, {look, deviceId}` | as today, plus `look` |
-| `lobby:preview` | `lobbyCode, {deviceId}` | `status` (`waiting`, `running`, `full`, `locked`, `closed`, `removed`), `hostName, settings, seatsFree, roundNumber, players[{name, look, isBot}], until` — only what §5.8 allows |
+| `lobby:create` | `playerName, {settings, look, deviceId, giveUp?}` | as today, plus `look, settings` |
+| `lobby:join` | `lobbyCode, playerName, {look, deviceId, giveUp?}` | as today, plus `look` |
+| `lobby:preview` | `lobbyCode, {deviceId}` | `status` (`waiting`, `running`, `full`, `locked`, `closed`, `removed`), `hostName, settings, seatsFree, roundNumber, players[{name, look, isBot}], until, serverNow` — only what §5.8 allows |
 | `lobby:settings` | `{…changed settings}` (host) | — (`lobby:updated` or `game:state` follows) |
 | `lobby:look` | `look` (waiting lobby) | `look` |
 | `lobby:makeHost` | `playerId` (host) | — |
 | `lobby:removePlayer` | `playerId` (host) | — |
 | `game:botTakeOver` | `playerId` (host) | — |
 | `game:end` | — (host) | — |
-| `game:stats` | — | `players[{id, cardsPlayed, caught, callsRight, calls}], rounds, calls, biggestPot, own{bluffs, uncaught}` |
+| `game:stats` | — | `players[{id, cardsPlayed, caught, callsRight, calls}], rounds, calls, biggestPot{playerId, points}, own{bluffs, uncaught, rowStart, rowEnd, rowLongest}` |
 
 `lobby:list` returns open tables only, and per table also `mode, timedMinutes`.
 
 **Server → client**
 | Event | Change |
 |---|---|
-| `game:state` | adds `phase, phaseEndsAt, turnEndsAt, hostId, reveal, serverNow`; players add `look, botPlaying, seatHeldUntil` |
-| `lobby:updated` | `settings` with all four settings; players add `look, seatHeldUntil` |
+| `game:state` | adds `stage, stageEndsAt, turnEndsAt, hostId, reveal, serverNow`; players add `look, botPlaying, seatHeldUntil`. Also in `game:started`, `game:timeUp` and `game:rejoin` |
+| `lobby:updated` | `settings` with all four settings, `serverNow`; players add `look, seatHeldUntil`. `lastResult` adds `gameId, awards` |
 | `game:hand` | cards are `{id, rank, suit}` instead of numbers |
-| `game:liar:revealed` | cards as above; adds `accusedId, callerId, bonusBefore, bonusAfter` |
-| `game:round:noLiar` | adds `bonusAfter` |
+| `game:liar:revealed` | cards as above; adds `accusedId, callerId, bonusBefore, bonusAfter, lastRound` |
+| `game:round:noLiar` | adds `bonusAfter, lastRound` |
 | `game:autoPlayed` | adds `reason` (`offline`, `timeout`); only the player themself also gets `card` |
-| `game:won` | adds `gameId, awards[{award, playerId, value?}]`; `value` only where a number is shown |
-| `game:ended` (new) | `{hostName, roundNumber, scores}` — the host ended the game |
+| `game:won` | adds `gameId, awards[{award, playerId, value?}]`; `value` only where a number is shown. `finalScores` adds `look` |
+| `game:rejoin`, game finished | `winner` becomes the full `game:won` payload |
+| `game:timeUp` | sent at the start of `timeup` |
+| `game:ended` (new) | `{reason, hostName, roundNumber, scores}` — no winner; `reason` is `host_ended` or `player_removed` (too few players left) |
 | `player:removed` (new) | `{lobbyCode, hostName, until}` — only to the removed player |
 
+- `giveUp` is `{lobbyCode, token}` of a seat this browser still has at another table. The server frees
+  that seat after the new one is taken.
+- `lastRound` is true when the result comes next.
+- `gameState.stage` is something else than the `phase` in the answer to `game:rejoin` (`lobby` or
+  `game`), which stays.
 - Times are server times in ms. `serverNow` lets a client correct its own clock.
 - `deviceId` is never sent to other players and is only used for §5.5.
-- Every new event is checked as in §3: type, host rights, and the phase in which it is allowed.
+- Every new event is checked as in §3: type, host rights, and the stage in which it is allowed.
 - A refused `lobby:join` also gives a `reason` (`name_taken`, `full`, `locked`, `removed`, `closed`,
   `too_many_tries`), so the client can show the right screen.
 
-### 5.16 Order of building
+### 5.16 Changes to today's rules
+- **Waiting players count** (§2.1, "≤ 1 player remains"): the game only ends when fewer than two
+  players are left at the table, including those who wait for the next round. If one player is
+  left in the round and others wait, the round stops without points and a new round starts with
+  everyone. In a tiebreak only the tied players count, as today.
+- **Names stay taken** (§2): the name of a player whose seat time ran out stays taken as long as
+  that player can still come back (§5.9), so a table never has the same name twice.
+
+### 5.17 Order of building
 Each step works on its own. Server and website of a step go live together, because the protocol
 changes; restarting the server ends running games (§2).
-1. Phases and pauses, turn timer (5.1, 5.2), on the current screens.
-2. Settings, who can join, host tools, seat time (5.3–5.6).
+1. Stages and pauses, turn timer, the changed rules, and the new host after 30 s (5.1, 5.2, 5.16,
+   part of 5.5), on the current screens.
+2. Settings without the bot levels, who can join, host tools, seat time (5.3–5.6), on the current
+   screens.
 3. Looks, seat order, suits, invite link, returning (5.7–5.10).
 4. The new screens: start, lobby and windows, then the game screen in the jazz club, then the
    other rooms and the compact table. Test motion on a real mid-range phone first.
-5. Bot levels, stats, awards, record (5.11–5.13), sound and the reading aids (5.14).
+5. Bot levels with their setting, stats, awards, record (5.11–5.13), sound and the reading aids
+   (5.14).

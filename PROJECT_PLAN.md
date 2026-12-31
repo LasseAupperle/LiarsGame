@@ -76,9 +76,11 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ## Backlog
 
 ### New design (SPEC §5, drawings on the design canvas)
-- [ ] Drawing: host tools during a game (make host, remove, who can join).
-- [ ] 1. Phases and pauses, turn timer.
-- [ ] 2. Table settings, who can join, host tools, seat time.
+- [ ] Drawings: host tools during a game (make host, remove, who can join); the notice "You still
+      have a seat at another table".
+- [ ] 1. Stages and pauses, turn timer, new host after 30 s offline, waiting players count, no
+      double names (SPEC §5.16).
+- [ ] 2. Table settings (without bot levels), who can join, host tools, seat time.
 - [ ] 3. Looks, seat order, suits, invite link, returning to a game.
 - [ ] 4. New screens: start, lobby and windows, game screen in the jazz club, other rooms, compact.
 - [ ] 5. Bot levels, stats, awards, record, sound, reading aids.
@@ -115,6 +117,11 @@ frontend/public/         manifest.json, icons/, assets/cards, assets/sounds
 ---
 
 ## Changelog
+
+### 2026-12-31 (3)
+- **18 mistakes and gaps in the new spec fixed** (SPEC §5). Among others: removing players can't
+  make the host win, a new host after 30 s offline, waiting players keep the game going, clear
+  rules for a timed game in a pause and for coming back. Text only, no code changed.
 
 ### 2026-12-31 (2)
 - **Spec for the new design** (SPEC §5, new marker **[PLANNED]**): pauses, turn timer, table
