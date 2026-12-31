@@ -48,14 +48,14 @@ CSS = '''
 .sg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;border:1px solid rgba(201,161,90,.4);border-radius:8px;background:#140B0D}.sg button{height:44px;border:0;border-radius:5px;background:none;color:#DCCDB2;font:600 14px 'DM Sans',sans-serif;padding:0}.sg .on{background:#C9A15A;color:#1E1406}
 .fld{display:flex;flex-direction:column;gap:7px;margin-bottom:15px}.fld .kk{font-size:11.500px}.stp{display:flex;align-items:center;justify-content:space-between;font-size:15px}.stp span{display:flex;align-items:center;gap:8px}.stp>span button{width:44px;height:44px;border-radius:6px;border:1px solid rgba(201,161,90,.5);background:none;color:#EFE3CC;font-size:22px;padding:0 0 3px}.stp b{font:700 22px 'Playfair Display',serif;width:36px;text-align:center}
 .it{display:flex;align-items:center;gap:15px;height:50px;width:100%;border:0;background:none;color:#EFE3CC;font:600 16px 'DM Sans',sans-serif;padding:0 4px;text-align:left;flex:none}.it svg{color:#C9A15A}.it.r{color:#FF9A8A}.it.r svg{color:#FF9A8A}.hr{height:1px;background:rgba(201,161,90,.25);margin:7px 0 12px;flex:none}
-.dlg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:7;background:#1F1215;border:1px solid #C9A15A;outline:1px solid rgba(201,161,90,.3);outline-offset:6px;padding:24px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:12px;color:#EFE3CC;box-sizing:border-box}.dlg h2{font-size:25px}.dlg .two{margin-top:8px}.avw{display:flex;align-items:center;gap:14px}
+.dlg{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);z-index:7;background:#1F1215;border:1px solid #C9A15A;outline:1px solid rgba(201,161,90,.3);outline-offset:6px;padding:24px 22px 22px;box-shadow:0 24px 60px rgba(0,0,0,.7);display:flex;flex-direction:column;gap:12px;color:#EFE3CC;box-sizing:border-box}.dlg h2{font-size:25px}.dlg .two{margin-top:8px}.dk .dlg[style*="600px"] br{display:none}.avw{display:flex;align-items:center;gap:14px}
 .inp2{height:52px;box-sizing:border-box;border-radius:6px;border:1px solid rgba(201,161,90,.5);background:#1C1013;display:flex;align-items:center;padding:0 14px;font-size:17px;width:100%;color:#EFE3CC}.inp2.code{justify-content:center;font:700 26px 'DM Sans',sans-serif;letter-spacing:.3em;padding-left:.3em;color:#EBCB8B;height:62px}.inp2.er{border:2px solid #E0604F}.err{display:flex;gap:8px;font-size:14px;line-height:1.4;color:#FF9A8A}.scr .err svg,.wn .err svg{width:18px;height:18px;margin-top:1px}
 .set{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid rgba(201,161,90,.18)}.set.col{flex-direction:column;align-items:stretch;gap:9px}.set .g{flex:1}.set b{font-size:15.500px;font-weight:600;display:block}.set small{display:block;font-size:13px;line-height:1.4;color:#C3B093;margin-top:2px}
 .sw{width:50px;height:30px;border-radius:15px;background:#4A3A30;position:relative;flex:none;border:0}.sw:before{content:"";position:absolute;left:0;top:-7px;width:50px;height:44px}.sw:after{content:"";position:absolute;left:4px;top:4px;width:22px;height:22px;border-radius:50%;background:#CDBDA2}.sw.on{background:#C9A15A}.sw.on:after{left:24px;background:#1E1406}
 .sl{display:flex;align-items:center;gap:14px;font-size:14px}.sl u{flex:1;height:5px;border-radius:3px;background:#4A3A30;position:relative;text-decoration:none}.sl u i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#C9A15A}.sl u i:after{content:"";position:absolute;right:-12px;top:-9px;width:24px;height:24px;border-radius:50%;background:#EBCB8B;box-shadow:0 1px 5px rgba(0,0,0,.6)}.sl span{width:40px;text-align:right}
 .rk{display:flex;align-items:center;gap:10px;height:46px;border-bottom:1px solid rgba(201,161,90,.18);font-weight:600;font-size:16px;width:100%;text-align:left}.rk em{font:italic 700 16px 'Playfair Display',serif;color:#C9A15A;width:24px}.rk .av{--f:34px}.rk .g{flex:1}.rk b{font:700 21px 'Playfair Display',serif;color:#EFE3CC}.rk.u .g,.rk.u b{color:#EBCB8B}.rk small{font-weight:400;font-size:13px;color:#C3B093}
 .md{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#F1D595,#C9A15A 60%,#A47C3A);color:#1E1406;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 0 0 2px #140B0D,0 0 0 3px rgba(201,161,90,.6)}.scr .md svg,.sht .md svg,.wn .md svg{width:24px;height:24px}.md.no2{background:#2A1C1A;color:#8F7C62;box-shadow:0 0 0 1px rgba(201,161,90,.35)}
-.aw{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.aw>div{display:flex;align-items:center;gap:10px;border:1px solid rgba(201,161,90,.32);border-radius:8px;padding:8px 9px;text-align:left}.aw .md{width:36px;height:36px}.scr .aw .md svg,.wn .aw .md svg{width:20px;height:20px}.aw b{display:block;font:italic 700 14.500px/1.2 'Playfair Display',serif;color:#EBCB8B}.aw small{display:block;font-size:12.500px;line-height:1.3;color:#D9CBB0;margin-top:2px}.aw small i{font-style:normal;font-weight:700;color:#EFE3CC;display:flex;align-items:center;gap:6px;font-size:13px;margin:1px 0}.aw .av{--f:21px}.aw .av.av>b{display:none}.win_{display:flex;flex-direction:column;align-items:center}.scr .win_ .crown,.wn .win_ .crown{width:38px;height:28px;margin-bottom:3px}.win_ .av.av>b{font-size:12px}
+.aw{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%}.aw>div{display:flex;align-items:center;gap:10px;border:1px solid rgba(201,161,90,.32);border-radius:8px;padding:8px 9px;text-align:left}.aw .md{width:36px;height:36px}.scr .aw .md svg,.wn .aw .md svg{width:20px;height:20px}.aw b{display:block;font:italic 700 14.500px/1.2 'Playfair Display',serif;color:#EBCB8B}.aw small{display:block;font-size:12.500px;line-height:1.3;color:#D9CBB0;margin-top:2px}.aw small i{font-style:normal;font-weight:700;color:#EFE3CC;display:flex;align-items:center;gap:6px;font-size:13px;margin:1px 0}.aw small i.yo{color:#EBCB8B}.aw s{text-decoration:none;font:700 11px/15px 'DM Sans',sans-serif;border:1px solid #6A5236;color:#D9CBB0;border-radius:3px;padding:0 4px;background:#140B0D}.aw .av{--f:21px}.aw .av.av>b{display:none}.win_{display:flex;flex-direction:column;align-items:center}.wnm{display:flex;align-items:center;justify-content:center;gap:12px}.scr .wnm .crown,.wn .wnm .crown{width:.8em;height:.6em;margin:.1em 0 0}.win_ .av.av>b{font-size:12px}
 .pill{display:flex;gap:6px;flex-wrap:wrap}.pill span{font-size:13px;font-weight:600;border:1px solid rgba(201,161,90,.5);border-radius:14px;padding:4px 10px;color:#EBCB8B}
 .fgs{display:flex;justify-content:space-around;align-items:flex-end;border:1px solid rgba(201,161,90,.3);border-radius:8px;background:#1A0E11;padding:12px 6px 10px}.fgs div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:600}.fgs .av{--f:52px}.fgs u{width:52px;height:52px}.fgs u{box-sizing:border-box;border:1.5px dashed #C9A15A;border-radius:26px 26px 6px 6px;display:flex;align-items:center;justify-content:center;text-decoration:none;color:#EBCB8B;font-size:14px}
 .st3{display:grid;grid-template-columns:1.300fr 1fr 1fr 1fr;align-items:center;gap:0 4px;border-bottom:1px solid rgba(201,161,90,.18);height:58px;font-size:16px;font-weight:600;text-align:center;margin:0 -20px;padding:0 20px}.st3 span:first-child{text-align:left;display:flex;align-items:center;gap:8px}.st3 .av{--f:34px}.st3 .yo{display:block;color:#EBCB8B}.st3.h2_{height:40px;font-size:12px;font-weight:600;color:#C3B093;line-height:1.2}
@@ -78,7 +78,8 @@ def desk_page(cap, body, extra='', w=1280, h=800):
     return s, w + 80, h + 116
 
 def fig(n, size=None, bot=None, off=False): return gs.who(n, n == 'Ada' if bot is None else bot, off, size)              # the bot in these examples is Ada
-WINNER = lambda n: f'<span class="win_">{ph.CROWN}{fig(n, 84)}</span>'
+WINNER = lambda n: f'<span class="win_">{fig(n, 104)}</span>'
+def wname(n, size): return f'<h1 class="wnm" style="font-size:{size}px;line-height:1.15">{ph.CROWN}{n}</h1>'      # the crown stands beside the name, as in the game
 btn = lambda c, t, i='': f'<button class="{c}">{I[i] if i else ""}{t}</button>'
 hd = lambda t, left='back', right='', ll='Back': f'<div class="hd2"><button class="i" aria-label="{ll}">{I[left]}</button><h1>{t}</h1>{right or "<span></span>"}</div>'
 ib = lambda i, l, c='': f'<button class="i {c}" aria-label="{l}">{I[i]}</button>'
@@ -93,19 +94,22 @@ DM = '<div class="dm"></div>'
 
 # ------------------------------------------------------------------ lobby
 ROOMTILE = f'<button class="tl"><img src="{THUMB}" alt=""><span class="g">Your room<small>Jazz club</small></span>{I["next"]}</button>'
-SETTILE = lambda guest=False: f'<{"div" if guest else "button"} class="tl">{I["gear"]}<span class="g">Table settings<small>Timed, 15 min · 30 s turns<br>Normal bots · Private</small></span>{"" if guest else I["next"]}</{"div" if guest else "button"}>'
+SETTILE = lambda guest=False: f'<{"div" if guest else "button"} class="tl">{I["gear"]}<span class="g">Table settings<small>First to 20 · 30 s turns<br>Normal bots · Private</small></span>{"" if guest else I["next"]}</{"div" if guest else "button"}>'
 def prow(n, note='', end='', off=False): return f'<div class="pr">{fig(n, off=off)}<span class="g{" yo" if note == "(you)" else ""}">{n}{f" <small>{note}</small>" if note else ""}</span>{end}</div>'
-def lobby(host=True):
+FREE = '<div class="pr"><span class="open"></span><span class="g" style="font-weight:400;color:#D9CBB0">Free seat</span><button class="sm3 l">Add a bot</button></div>'
+def lobby(host=True, full=True):
     more = lambda n: ib('dots', f'Options for {n}') if host else ''
     look = ib('hat', 'Change your look')
     rows = (prow('Lasse', '(you)' if host else '', '<span class="tag2">Host</span>' + (look if host else '')) + prow('Sanne', '' if host else '(you)', more('Sanne') or look)
-            + prow('Ada', '', '<span class="tag2 lv">Normal</span>' + (ib('close', 'Remove Ada') if host else '')) + prow('Max', '', more('Max')))
+            + prow('Ada', '', '<span class="tag2 lv">Normal</span>' + (ib('close', 'Remove Ada') if host else '')) + (prow('Max', '', more('Max')) if full else FREE))
     end = btn('big', 'Deal the cards') if host else f'<div class="tell" style="height:52px;flex:none"><span>{pg.dots("Waiting for Lasse to deal")}</span></div>'
     return (hd('The Lobby', right=ib('chat', 'Chat'), ll='Leave the lobby') + f'<div class="bod" style="padding:12px 16px 18px"><div class="codep"><span class="kk">Table code</span><span class="cod">K7Q2X</span>{two(btn("lin", "Copy", "copy"), btn("lin", "Invite", "share"))}</div>'
-            f'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 2px"><h2>At the table</h2><span class="mu" style="font-size:14px">4 of 4</span></div>{rows}<div class="fill"></div><div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px">{SETTILE(not host)}{ROOMTILE}</div>{end}</div>')
-SETTINGS = (fld('Game', seg(('Standard', 'Short', 'Timed'), 2)) + '<div class="stp" style="margin:-5px 0 15px"><span>Minutes</span><span><button aria-label="Less">−</button><b>15</b><button aria-label="More">+</button></span></div>'
-            + fld('Turn timer', seg(('Off', '30 s', '60 s'), 1) + '<span class="mu sm2">When time runs out, one card is played for that player.</span>') + fld('Bots', seg(('Easy', 'Normal', 'Sharp'), 1))
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;padding:14px 2px 2px"><h2>At the table</h2><span class="mu" style="font-size:14px">{4 if full else 3} of 4</span></div>{rows}<div class="fill"></div><div style="display:flex;flex-direction:column;gap:9px;margin-bottom:12px">{SETTILE(not host)}{ROOMTILE}</div>{end}</div>')
+SETTINGS = fld('Game', seg(('Standard', 'Short', 'Timed'), 0) + '<span class="mu sm2">The first to 20 points wins.</span>')
+TIMED = fld('Game', seg(('Standard', 'Short', 'Timed'), 2)) + '<div class="stp" style="margin:-5px 0 15px"><span>Minutes</span><span><button aria-label="Less">−</button><b>15</b><button aria-label="More">+</button></span></div>'
+REST = (fld('Turn timer', seg(('Off', '30 s', '60 s'), 1) + '<span class="mu sm2">When time runs out, one card is played for that player.</span>') + fld('Bots', seg(('Easy', 'Normal', 'Sharp'), 1))
             + fld('Who can join', seg(('Open', 'Private', 'Locked'), 1) + '<span class="mu sm2">Private: only with the table code or the link. Open tables are in the public list. Locked: nobody new.</span>'))
+SETTINGS += REST; TIMED += REST
 
 # ------------------------------------------------------------------ the game behind
 def pgame(m, bar, over='', on='', cls=''):
@@ -124,11 +128,11 @@ def botmax():
     m = Moment([('Max', 11, 3, 2), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Sanne', 'Max', hand=gs.HAND[1:4], left=gs.says('Sanne\'s turn', 'Sanne can call Max, or play', True), right=gs.says('Up next', 'You, then Ada, then Max')); m.bots = ('Ada', 'Max'); return m
 
 # ------------------------------------------------------------------ result, stats, record
-FINAL = [('I', 'Max', 18), ('II', 'Lasse', 14), ('III', 'Sanne', 12), ('IV', 'Ada', 10)]
+FINAL = [('I', 'Max', 20), ('II', 'Lasse', 16), ('III', 'Sanne', 14), ('IV', 'Ada', 12)]
 ranks = lambda a=FINAL: ''.join(f'<div class="rk{" u" if n == "Lasse" else ""}"><em>{r}</em>{fig(n)}<span class="g">{n}{" <small>(you)</small>" if n == "Lasse" else ""}</span><b>{p}</b></div>' for r, n, p in a)
 NIGHT = [('liar', 'Liar of the Night', 'Sanne', 'most bluffs nobody called'), ('eagle', 'Eagle Eye', 'Max', '2 of 2 calls right'), ('trig', 'Trigger Happy', 'Lasse', '3 Liar calls'), ('choir', 'Choirboy', 'Ada', 'most honest plays')]
-STATS = [('Max', 55, 1, '2 of 2'), ('Lasse', 52, 2, '2 of 3'), ('Sanne', 57, 0, '0 of 1'), ('Ada', 53, 1, '0 of 1')]     # possible under the rules: 14 rounds, 7 calls, 4 right, 4 caught
-def by(n): return f'<i>{fig(n)}{n}</i>'
+STATS = [('Max', 65, 1, '2 of 2'), ('Lasse', 62, 2, '2 of 3'), ('Sanne', 67, 0, '0 of 1'), ('Ada', 63, 1, '0 of 1')]     # possible under the rules: 16 rounds, 7 calls, 4 right, 4 caught
+def by(n): return f'<i{" class=yo" if n == "Lasse" else ""}>{fig(n)}{n}{"<s>bot</s>" if n == "Ada" else ""}</i>'                       # the figure is too small here for a label on it
 def stname(n): return fig(n) + (f'<span class="yo">{n} <small class="mu" style="font-weight:400">(you)</small></span>' if n == 'Lasse' else n)
 def stat(*c, cls=''): return f'<div class="st3 {cls}">' + ''.join(f'<span>{x}</span>' for x in c) + '</div>'
 def record(empty=False, w=2):
@@ -145,6 +149,8 @@ CSS += '''.ico2{color:#C9A15A;display:block;margin-bottom:16px}.scr .ico2 svg,.w
 '''
 thin = lambda s: s.replace('stroke-width="1.9"', 'stroke-width="1.2"')
 def pmsg(t): a, b = t; return framed(f'<div style="flex:1"></div>{a}<div style="flex:1.15"></div><div style="width:100%;display:flex;flex-direction:column;gap:10px">{b}</div>')
+def wh(t, extra='', mb=14): return f'<div style="display:flex;align-items:center;gap:8px;box-sizing:border-box;width:calc(100% + 10px);align-self:flex-start;margin:-8px -10px {mb}px 0"><h1 style="font-size:30px;flex:1;text-align:left">{t}</h1>{extra}{ib("close", "Close")}</div>'
+AGAIN = lambda: f'<button class="sm3 l" style="display:flex;align-items:center;gap:9px">{I["reload"].replace("<svg ", "<svg style=width:18px;height:18px ")}Look again</button>'
 def dwin(x, w=520, cls=''): return gs.TOP().replace(ph.ib('more', 'Menu'), '').replace('TABLE <b class="h" style="color:#EBCB8B;letter-spacing:.16em;font-size:16px">K7Q2X</b>', '') + f'<div class="flat"><div class="wn {cls}" style="width:{w}px">{x}</div></div>'
 def dmsg(t): a, b = t; return dwin(a + f'<div style="width:100%;display:flex;flex-direction:column;gap:10px;margin-top:26px">{b}</div>', 480, 'ctr')
 
@@ -157,8 +163,9 @@ LINKS = {'link-running': ('play', 'The game has started', '<p>Lasse\'s table is 
 NOCODE = lambda: ('<div class="fld"><span class="kk">Table code</span><div class="inp2 code er">K7Q2Z</div><span class="err">' + I['warn'] + '<span>There is no table with this code. Check the five characters, or ask for the invite link.</span></span></div>'
     '<div class="fld"><span class="kk">Your name</span><div class="inp2">Lasse</div></div>')
 EMPTY = f'<span class="ico2">{thin(I["chairs"])}</span><h2 style="font-size:26px">No open tables right now</h2>{ORN}<p>Start a table and add bots, or invite friends with a link. This list looks for new tables by itself.</p>'
-CONF_END = '<p>The game stops now, without a winner. Everyone goes back to the lobby.</p>' + two(btn('red2', 'End game'), btn('big', 'Keep playing'))
-CONF_RESET = '<p>This erases 23 games and 20 awards from this device, for good.</p>' + two(btn('red2', 'Erase'), btn('big', 'Keep it'))
+UNDER = 'top:413px;transform:none'; ABOVE = 'left:490px;right:auto;width:600px;top:168px'      # where a question covers no player: phone, computer
+CONF_END = '<p>The game stops now, without a winner. Everyone goes back to the lobby.</p>' + two(btn('big', 'Keep playing'), btn('red2', 'End game'))
+CONF_RESET = '<p>This erases 23 games and 20 awards from this device, for good.</p>' + two(btn('big', 'Keep it'), btn('red2', 'Erase'))
 
 # ------------------------------------------------------------------ settings
 sw = lambda t, d, on: f'<div class="set"><span class="g"><b>{t}</b><small>{d}</small></span><button class="sw{" on" if on else ""}" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{t}"></button></div>'
@@ -178,11 +185,13 @@ def table_menu():
 
 INVITE = (f'<p class="mu" style="text-align:center;margin-bottom:12px">Scan with a phone camera, or send the link</p><div style="align-self:center;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #C9A15A" class="qr">{QR}</div>'
           f'<div class="inp2" style="margin:16px 0 10px;font-size:15px;justify-content:space-between;padding-right:4px">liars.netlify.app/j/K7Q2X{ib("copy", "Copy the link")}</div>{btn("big", "Share the link", "share")}<p style="text-align:center;margin-top:14px" class="mu">or tell them the table code</p><span class="cod" style="align-self:center;font-size:30px;margin-top:6px">K7Q2X</span>')
+CSS += '''.sm3{height:44px;border-radius:6px;font:700 13px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:0 18px;border:0;background:#C9A15A;color:#1E1406;flex:none}.sm3.l{background:none;color:#EFE3CC;border:1.5px solid rgba(201,161,90,.65)}.open{width:38px;height:38px;border:1.5px dashed rgba(201,161,90,.7);border-radius:19px 19px 5px 5px;box-sizing:border-box;flex:none}
+'''
 CSS += '.qr svg{width:220px!important;height:220px!important;border-radius:0!important}\n'
 def joinpage():
     f = lambda n, l: f'<div>{fig(n)}{l}</div>'
-    return (f'<div class="bod" style="padding:26px 20px 18px"><span class="kk">You\'re invited</span><h1 class="bigt" style="margin:4px 0 12px">Lasse\'s table</h1><div class="pill"><span>Timed, 15 min</span><span>30 s turns</span><span>1 seat free</span></div>'
-            f'<div class="fgs" style="margin:16px 0 20px">{f("Lasse", "Lasse")}{f("Sanne", "Sanne")}{f("Ada", "Ada")}<div><u>you?</u>&nbsp;</div></div>'
+    return (f'<div class="bod" style="padding:26px 20px 18px"><span class="kk">You\'re invited</span><h1 class="bigt" style="margin:4px 0 12px">Lasse\'s table</h1><div class="pill"><span>First to 20</span><span>30 s turns</span><span>1 seat free</span></div>'
+            f'<div class="fgs" style="margin:16px 0 20px">{f("Lasse", "Lasse")}{f("Sanne", "Sanne")}{f("Ada", "Ada")}<div><u></u>You?</div></div>'
             f'<div class="fld"><span class="kk">Your name</span><div class="inp2">Max</div></div><div class="fld"><span class="kk">Your look</span><button class="tl">{fig("Max", 46)}<span class="g">Blue bowler<small>From your last game</small></span><span style="color:#EBCB8B;font-size:14px;padding-right:6px">Change</span></button></div>'
             f'<div class="fill"></div>{btn("big", "Take a seat")}{btn("txt", "Not now")}</div>')
 
@@ -190,24 +199,24 @@ S, DESK = {}, set()                                                             
 def P(name, cap, fn, **k): S[name] = lambda: phone_page(cap, fn(), **k)
 def D(name, cap, fn, **k): DESK.add(name); S[name] = lambda: desk_page(cap, fn(), **k)
 
-RESP = '.fr2{padding:16px 15px 24px}.fr2 .rk{height:43px}.fr2 .win_ .av{--f:76px!important}'
+RESP = '.fr2{padding:16px 15px 24px}.fr2 .rk{height:43px}.fr2 .win_ .av{--f:98px!important}'
 P('a1-lobby-host', 'Lobby, host', lambda: scr(lobby()))
-P('a2-settings', 'Table settings, host', lambda: scr(lobby() + DM + sheet('Table settings', SETTINGS + btn('big', 'Done'))))
+P('a2-settings', 'Table settings, host: a timed game chosen', lambda: scr(lobby() + DM + sheet('Table settings', TIMED + btn('big', 'Done'))))
 P('a3-player', 'Options for a player, host', lambda: scr(lobby() + DM + sheet('Max', f'<button class="it">{I["host"]}Make Max the host</button><button class="it r">{I["out"]}Remove from the table</button>', fig_=fig('Max'))))
-P('a4-remove', 'Remove a player', lambda: scr(lobby() + DM + dialog('Remove Max?', '<p>Max leaves the table, and can come back in 10 minutes at the earliest.</p>' + two(btn('red2', 'Remove'), btn('big', 'Cancel')), fig_=fig('Max'))))
+P('a4-remove', 'Remove a player', lambda: scr(lobby() + DM + dialog('Remove Max?', '<p>Max leaves the table, and can come back in 10 minutes at the earliest.</p>' + two(btn('big', 'Cancel'), btn('red2', 'Remove')), fig_=fig('Max'))))
 P('a5-lobby-guest', 'Lobby, guest', lambda: scr(lobby(False)))
 P('a6-menu', 'Menu in the game, host', lambda: pgame(M('9'), pg.BARS['9'], DM + f'<div class="sht" role="menu" aria-label="Menu">{table_menu()}</div>', on='more'))
-P('a7-offline', 'A player is offline, host', lambda: pgame(M('9'), pg.BARS['9'], pg.DIM + dialog('Max is offline', '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays')), 'top:62%', fig('Max'))))
-P('b1-invite', 'Invite', lambda: scr(lobby() + DM + sheet('Invite to the table', INVITE)))
+P('a7-offline', 'A player is offline, host', lambda: pgame(M('9'), pg.BARS['9'], pg.DIM + dialog('Max is offline', '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays')), 'top:62%', fig('Max', off=True))))
+P('b1-invite', 'Invite', lambda: scr(lobby(full=False) + DM + sheet('Invite to the table', INVITE)))
 P('b2-invited', 'Opening the invite link', lambda: scr(joinpage()))
 for n, k in enumerate(LINKS): P(f'b{n + 3}-{k}', LINKS[k][1], lambda k=k: pmsg(message(thin(I[LINKS[k][0]]), *LINKS[k][1:])))
 P('c1-display', 'Settings: display', lambda: setpage(0, DISPLAY))
 P('c2-sound', 'Settings: sound', lambda: setpage(1, SOUND))
 P('c3-access', 'Settings: accessibility', lambda: setpage(2, ACCESS))
 P('c4-ask', 'Asking before a Liar call', lambda: pgame(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + dialog('Call Liar on Sanne?', '<p>Sanne claims <b>2 Queens</b>.<br>Right: <b>+4</b> for you. Wrong: <b>−1</b>.</p>' + two(btn('lin', 'Not yet'), btn('red2', 'Call Liar')), 'top:62%', fig('Sanne'))))
-P('d1-result', 'Result with awards', lambda: framed(WINNER('Max') + '<span class="kk" style="margin:10px 0 0">Tonight\'s winner</span><h1 style="font-size:40px;line-height:1.1">Max</h1><p style="margin:4px 0 8px"><b>18 points</b> · you came second</p>' + ranks()
+P('d1-result', 'Result with awards', lambda: framed(WINNER('Max') + '<span class="kk" style="margin:10px 0 0">Tonight\'s winner</span>' + wname('Max', 40) + '<p style="margin:4px 0 8px"><b>20 points</b> · you came second</p>' + ranks()
     + '<h2 style="margin:18px 0 10px">Awards of the night</h2><div class="aw">' + ''.join(f'<div><span class="md">{MED[k]}</span><span><b>{t}</b><small>{by(w)}{d}</small></span></div>' for k, t, w, d in NIGHT) + f'</div><div class="fill"></div>{btn("big", "Rematch")}<div class="two" style="margin:6px 0 -14px">{btn("txt", "Game stats")}{btn("txt", "Leave")}</div>'), extra=RESP)
-P('d2-stats', 'Game stats', lambda: scr(hd('Game stats', 'close', ll='Close') + '<div class="bod"><p class="mu" style="margin-bottom:8px">Timed, 15 min · 14 rounds · 7 Liar calls</p>' + stat('', 'Cards played', 'Caught bluffing', 'Calls right', cls='h2_')
+P('d2-stats', 'Game stats', lambda: scr(hd('Game stats', 'close', ll='Close') + '<div class="bod"><p class="mu" style="margin-bottom:8px">First to 20 · 16 rounds · 7 Liar calls</p>' + stat('', 'Cards played', 'Caught bluffing', 'Calls right', cls='h2_')
     + ''.join(stat(stname(n), a, b, c) for n, a, b, c in STATS) + '<div style="border:1px solid rgba(201,161,90,.4);border-radius:8px;padding:14px 16px;margin-top:22px"><span class="kk">Biggest pot</span><p style="margin-top:4px">You won <b>5 extra points</b> with one call.</p></div>'
     f'<div style="border:1px solid rgba(201,161,90,.4);border-radius:8px;padding:14px 16px;margin-top:12px"><span class="kk" style="display:flex;align-items:center;gap:8px"><span style="flex:1">Your bluffs</span><span style="display:flex;align-items:center;gap:6px;letter-spacing:0;text-transform:none;font-weight:500">{I["lock"].replace("<svg ", "<svg style=width:15px;height:15px ")}only you see this</span></span><p style="margin-top:4px">You bluffed <b>8 times</b>, and <b>6</b> got away.</p></div>'
     '<div class="fill"></div><p class="mu sm2" style="text-align:center">Nobody sees how often someone else bluffed.</p></div>'))
@@ -224,19 +233,19 @@ P('f2-ended', 'The host ended the game', lambda: pmsg(ENDED))
 P('f3-newhost', 'You are now the host', lambda: pgame(newhost(), pg.bar_turn(27, right=gs.EYE), toast('left:60px;right:10px;top:62px', 'host', 'You are the host now', 'Max left the table. The host tools are in this menu.', '<u style="right:4px"></u>'), on='more'))
 P('f4-bot', 'A bot takes over', lambda: pgame(botmax(), pg.bar_says('Sanne\'s turn', pg.dots('Sanne can call Max, or play')), toast('left:16px;right:16px;top:66px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
 P('f5-nocode', 'Unknown table code', lambda: scr(hd('Join a table') + f'<div class="bod">{NOCODE()}<div class="fill"></div>{btn("big", "Take a seat")}{btn("txt", "Browse open tables")}</div>'))
-P('f6-notables', 'No open tables', lambda: scr(hd('Open tables', right=ib('reload', 'Look again')) + f'<div class="bod" style="align-items:center;text-align:center;padding:20px 28px"><div class="fill"></div>{EMPTY}<div style="flex:1.2"></div>{btn("big", "Start a table")}<div style="height:10px;flex:none"></div>{btn("lin", "Join with a code")}</div>'))
+P('f6-notables', 'No open tables', lambda: scr(hd('Open tables', right=ib('reload', 'Look again')) + f'<div class="bod" style="align-items:center;text-align:center"><div class="fill"></div>{EMPTY}<div style="flex:1.2"></div>{btn("big", "Start a table")}<div style="height:10px;flex:none"></div>{btn("lin", "Join with a code")}</div>'))
 P('f7-norecord', 'Your record, still empty', lambda: scr(hd('Your record') + f'<div class="bod">{rechead("Your first game is still to come")}{record(True)}<div class="fill"></div>{KEEP}<div style="height:12px;flex:none"></div>{btn("big", "Play a game")}</div>'))
 D('g1-removed-desktop', 'Removed by the host', lambda: dmsg(REMOVED))
 D('g2-ended-desktop', 'The host ended the game', lambda: dmsg(ENDED))
 D('g3-newhost-desktop', 'You are now the host', lambda: dgame(newhost(), toast('right:12px;top:66px;width:350px', 'host', 'You are the host now', 'Max left the table. The host tools are in this menu.', '<u style="right:16px"></u>')))
 D('g4-bot-desktop', 'A bot takes over', lambda: dgame(botmax(), toast('left:610px;top:76px;width:360px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
-D('g5-nocode-desktop', 'Unknown table code', lambda: dwin(f'<h1 style="font-size:30px;margin-bottom:20px">Join a table</h1>{NOCODE()}<div style="height:8px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
-D('g6-notables-desktop', 'No open tables', lambda: dwin(f'{EMPTY}<div style="height:26px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', 560, 'ctr'))
+D('g5-nocode-desktop', 'Unknown table code', lambda: dwin(f'{wh("Join a table")}{NOCODE()}<div style="height:8px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500))
+D('g6-notables-desktop', 'No open tables', lambda: dwin(f'{wh("Open tables", AGAIN(), 26)}{EMPTY}<div style="height:26px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', 560, 'ctr'))
 D('g7-norecord-desktop', 'Your record, still empty', lambda: dwin(f'{rechead("Your first game is still to come", ib("close", "Close"))}{record(True, 4)}{KEEP}<div style="height:16px"></div><div style="width:240px">{btn("big", "Play a game")}</div>', 900))
 
-P('h1-end', 'End the game for everyone?', lambda: pgame(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + dialog('End the game for everyone?', CONF_END, 'top:60%')))
+P('h1-end', 'End the game for everyone?', lambda: pgame(gs.first(sel=(), bubble=None), pg.BARS['2'], pg.DIM + dialog('End the game for everyone?', CONF_END, UNDER)))
 P('h2-reset', 'Erase my record?', lambda: scr(S['d3-record']()[0].split('<div class="scr">')[1].split('</div></div></div>\n</x-dc>')[0] + DM + dialog('Erase your record?', CONF_RESET)), extra='.r_{color:#FF9A8A;margin-bottom:-12px}')
-D('h3-end-desktop', 'End the game for everyone?', lambda: dgame(gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE), DM + dialog('End the game for everyone?', CONF_END, 'left:540px;right:auto;width:500px;top:400px')))
+D('h3-end-desktop', 'End the game for everyone?', lambda: dgame(gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE), DM + dialog('End the game for everyone?', CONF_END, ABOVE)))
 D('h4-reset-desktop', 'Erase my record?', lambda: dwin(f'{rechead("On this device since 14 November", ib("close", "Close"))}{record(w=4)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', 900) + DM + dialog('Erase your record?', CONF_RESET, 'left:420px;right:auto;width:440px'))
 
 # ------------------------------------------------------------------ reading aids: high contrast, larger text, long names
@@ -260,10 +269,10 @@ HC = """.av.av>b{border-color:#fff;color:#fff}.bt{color:#fff}.ph,.dk,.topbar,.ba
 .yes{background:#FFD97A;color:#000}.no_{background:#000;color:#fff;border:3px solid #FF7A66}.b.no_ small{color:#fff}.m{background:#000;border:2px solid #fff;color:#fff}.mine{background:#FFD97A;color:#000;border-color:#FFD97A}.wr input,.eye,.tiles div{border:2px solid #fff!important;background:#000}.wr input::placeholder{color:#fff}.eye{color:#fff}.ph .eye{border:0!important}.go{background:#FFD97A}.ct,.wr{border-top:2px solid #FFD97A}.stage_:after{background:linear-gradient(transparent,#000 62%)}.ph .tc{margin-top:16px}.sel{outline:4px solid #FFD97A}.sn em{background:#FFD97A;color:#000}.lit{display:none}
 """
 BIGP = """.bt{width:20px;height:20px}.plate{font-size:17px;height:36px;gap:6px;padding:0 8px 1px 5px}.plate .sc{font-size:22px}.cnt{font-size:16px;line-height:21px;padding:1px 7px}.no{width:22px;height:22px;font-size:14px}.crown{width:18px;height:14px}.pl[style*="324px"]{top:322px!important}.pl[style*="286px"]{top:284px!important}.pl[style*="532px"]{top:506px!important;left:236px!important}
-.clm.p2{font-size:18px;top:386px!important}.clm.p2.right{right:44px!important}.clm.p2 b{font-size:19px}.k{font-size:14px;letter-spacing:.06em}.q{font-size:31px}.pot{font-size:17px}.tc{margin-top:18px}.cd.sm{width:52px;height:72px}.cd.sm .r{font-size:19px}.cd.sm .s{font-size:27px}.code{font-size:14px;letter-spacing:.06em;gap:6px}.code b{font-size:21px;letter-spacing:.1em}.rd{font-size:16px}
+.clm.p2{font-size:18px;top:386px!important}.clm.p2.right{right:62px!important}.clm.p2 b{font-size:19px}.k{font-size:14px;letter-spacing:.06em}.q{font-size:31px}.pot{font-size:17px}.tc{margin-top:18px}.cd.sm{width:52px;height:72px}.cd.sm .r{font-size:19px}.cd.sm .s{font-size:27px}.code{font-size:14px;letter-spacing:.06em;gap:6px}.code b{font-size:21px;letter-spacing:.1em}.rd{font-size:16px}
 .bar_{height:146px;padding-top:8px}.hand{bottom:134px}.hand .cd{width:76px;height:108px;margin:0 -7px}.hand .cd .r{font-size:27px}.hand .cd .s{font-size:40px;padding-top:12px}.hand .jk .r{font-size:15px}.yt{font-size:25px}.clk{font-size:19px}.clk svg{width:22px;height:22px}.ch_{font-size:18px}.b{height:68px;font-size:17px;letter-spacing:.01em}.b small{font-size:15px}.row{height:40px}.eye svg{width:27px;height:27px}
 """
-BIGD = """.bt{width:20px;height:20px}.plate{font-size:18px;height:38px;gap:7px;padding:0 9px 1px 6px}.plate .sc{font-size:23px}.plate .crown{display:none}.cnt{font-size:16px;line-height:21px}.no{width:23px;height:23px;font-size:14px}.clm{font-size:18px;margin-top:6px}.k{font-size:14px;letter-spacing:.08em}.q{font-size:35px}.pot{font-size:17px}.tc{margin:-3px 0 0 -26px}.sh{font-size:16px;padding-top:12px}.ti{font-size:25px}.sr{height:68px;gap:9px;padding:0 14px 0 10px}.sn{font-size:19px;gap:6px}.sn small{font-size:15px}.sn em{font-size:13px;letter-spacing:.04em;padding:2px 5px}.pts_{font-size:29px;width:34px}.av.av>b{font-size:12px}.bar{margin-top:5px}
+BIGD = """.bt{width:20px;height:20px}.plate{font-size:18px;height:38px;gap:7px;padding:0 9px 1px 6px}.plate .sc{font-size:23px}.plate .crown{width:17px;height:13px;margin:0 -2px}.cnt{font-size:16px;line-height:21px}.no{width:23px;height:23px;font-size:14px}.clm{font-size:18px;margin-top:6px}.k{font-size:14px;letter-spacing:.08em}.q{font-size:35px}.pot{font-size:17px}.tc{margin:-3px 0 0 -26px}.sh{font-size:16px;padding-top:12px}.ti{font-size:25px}.sr{height:68px;gap:9px;padding:0 14px 0 10px}.sn{font-size:19px;gap:6px}.sn small{font-size:15px}.sn em{font-size:13px;letter-spacing:.04em;padding:2px 5px}.pts_{font-size:29px;width:34px}.av.av>b{font-size:12px}.bar{margin-top:5px}
 .tiles{padding:10px 14px}.tiles small{font-size:15px}.tiles b{font-size:24px}.tiles div{padding:5px 9px}.m{font-size:18px;max-width:225px}.m b{font-size:15px}.wr input{font-size:18px}.go{font-size:16px}.cth{padding-top:8px}.act{top:580px;width:240px}.act.l{left:36px}.act.r{right:36px}.ah{font-size:30px}.clk{font-size:19px}.clk svg{width:22px;height:22px}.ah2{font-size:19px}.b{height:62px;font-size:18px;letter-spacing:.03em}.as{font-size:17px;white-space:nowrap}.hand .cd{width:92px;height:132px;margin:0 -9px}.hand .cd .r{font-size:32px}.hand .cd .s{font-size:46px;padding-top:14px}.hand .jk .r{font-size:18px}.pl[style*="top:5"]{margin-left:12px}
 """
 LONG = {'Max': 'Maximilian Groenveld', 'Sanne': 'Bartholomeus Janssen', 'Ada': 'Alexandrina Winterly'}                  # 20 letters, the most a name can have
@@ -272,7 +281,7 @@ def longm(turn='You', **k):
     X, B, L = LONG['Max'], LONG['Sanne'], LONG['Ada']
     m = Moment([(X, 11, 4, 1), (B, 8, 3, 2), ('You', 9, 5, 0), (L, 6, 5, 0)], 'You', B, sel=(0, 4), **k) if turn == 'You' else Moment([(X, 11, 4, 1), (B, 8, 3, 2), (L, 6, 5, 0), ('You', 9, 5, 0)], L, B)
     m.bots = (L,); return m
-NAMES = '.plate .n{max-width:49px;overflow:hidden;text-overflow:ellipsis}.plate .n+.sc{margin-left:-1px}.sn{flex-wrap:wrap;gap:0 7px;line-height:1.3}.sr .bar{margin-top:4px}.sr{height:62px}.side_ .sn{font-size:14.500px;letter-spacing:-.01em}.side_ .sr{gap:9px;padding:0 14px 0 12px}'
+NAMES = '.plate{height:37px;gap:4px;padding-left:5px;padding-right:5px}.plate .n{max-width:92px;width:min-content;white-space:normal;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.1}.pl[style*="286px"]{top:280px!important}.pl[style*="324px"]{margin:0 -3px}.sn{flex-wrap:wrap;gap:0 7px;line-height:1.3}.sr .bar{margin-top:4px}.sr{height:62px}.side_ .sn{font-size:14.500px;letter-spacing:-.01em}.side_ .sr{gap:9px;padding:0 14px 0 12px}'
 def longchat(): return gs.CHAT.replace(gs.msgs(), gs.msgs([(LONG['Max'], 'brb, phone'), ('You', 'all Queens, promise'), (LONG['Sanne'], 'no way you have 2 👀')]))
 YOURS = lambda: gs.first(bubble=None)
 P('i1-contrast', 'High contrast', lambda: hc_phone(YOURS(), pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), extra=HC)
@@ -281,7 +290,7 @@ P('i3-names', 'Names of 20 letters', lambda: pgame(longm('L'), pg.bar_says("Alex
 P('i4-names-list', 'Names of 20 letters, turn order', lambda: pgame(longm('L'), '', pg.standings(longm('L')), on='stats'), extra=NAMES)
 D('i5-contrast-desktop', 'High contrast', lambda: hc_desk(YOURS()), extra=HC)
 D('i6-large-desktop', 'Text size: Larger', lambda: dgame(YOURS()), extra=BIGD)
-D('i7-names-desktop', 'Names of 20 letters', lambda: dgame(longm(left=gs.yours(), right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards')), chat=longchat()), extra=NAMES)
+D('i7-names-desktop', 'Names of 20 letters', lambda: dgame(longm(left=gs.yours(), right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards')), chat=longchat()).replace(' claims</span> <b>', '</span><br>claims <b>'), extra=NAMES + '.clm{margin-top:9px;text-align:center}.pl[style*="left:332px"]{margin-left:-14px}.pl[style*="left:648px"]{margin-left:16px}')
 
 # ------------------------------------------------------------------ other screens: small phones, phone on its side, tablets, large
 SHORT = '.ph{height:694px;zoom:%s;clip-path:inset(0)}.room{top:-79px;clip-path:inset(100px 0 0)}.eye{height:54px;width:54px;margin:-9px -11px -9px -4px}.ib{width:46px;height:46px}'                              # the band moves out of the picture, the table stays whole
@@ -299,19 +308,20 @@ def sideways():
     m = YOURS(); a, _ = split(m)
     return (fit(a, 548, 390, .8, -118, -164) + f'<div class="pn"><div class="pnt"><span class="code"><b>K7Q2X</b></span>{ICS(*ALLI)}</div>{pg.hand(m)}<div class="pnb">{pg.MINE}</div></div>')
 SIDE = """.pl{transform:translate(-50%,-50%) scale(1.13)}.clm{transform:translate(-50%,-50%) scale(1.13)}.tc{transform:translate(-50%,-50%) scale(1.08);margin-top:-7px}.pn{position:absolute;right:0;top:0;bottom:0;width:296px;background:#1A0E11;border-left:1px solid rgba(201,161,90,.35);overflow:hidden}.pnt{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 16px;border-bottom:1px solid rgba(201,161,90,.25)}.code b{font:700 17px 'Playfair Display',serif;letter-spacing:.14em;color:#EBCB8B}.ib{width:44px;height:44px}
-.pn .hand{left:0;right:0;top:80px;bottom:auto}.pn .hand .cd{width:62px;height:90px;margin:0 -8px}.pn .hand .cd .r{font-size:20px;top:6px;left:8px}.pn .hand .cd .s{font-size:32px}.pn .hand .jk .r{font-size:12px}.pnb{position:absolute;left:14px;right:14px;bottom:12px}.row{display:flex;align-items:center;gap:8px;height:40px;white-space:nowrap}.yt{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}.gap{flex:1}.ch_{font-size:14px;font-weight:600}.pnb .eye{flex:none;width:44px;height:44px;margin:0 -10px 0 -12px;border:0;background:none}.pnb .eye svg{width:22px;height:22px}.bts{display:flex;flex-direction:column-reverse;gap:8px}.bts .b{height:54px}.b small{display:block;font:500 12px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-top:3px}.b.no_ small{color:#E9C9BE}"""
+.pn .hand{left:0;right:0;top:80px;bottom:auto}.pn .hand .cd{width:62px;height:90px;margin:0 -8px}.pn .hand .cd .r{font-size:20px;top:6px;left:8px}.pn .hand .cd .s{font-size:32px}.pn .hand .jk .r{font-size:12px}.pnb{position:absolute;left:14px;right:14px;bottom:12px}.row{display:flex;align-items:center;gap:8px;height:40px;white-space:nowrap}.yt{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}.gap{flex:1}.ch_{font-size:14px;font-weight:600}.pnb .row{border:0}.pnb .eye{flex:none;width:44px;height:44px;margin:0 -10px 0 -12px;border:0;background:none}.pnb .eye svg{width:22px;height:22px}.bts{display:flex;flex-direction:column-reverse;gap:8px}.bts .b{height:54px}.b small{display:block;font:500 12px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-top:3px}.b.no_ small{color:#E9C9BE}"""
 D('j3-sideways', 'Phone on its side, 844 × 390', sideways, w=844, h=390, extra=SIDE)
+EYE44 = '.eye{width:44px;height:44px;margin-top:-14px;margin-bottom:4px}.eye svg{width:22px;height:22px}'
 def portrait():
     m = YOURS(); a, b = split(m); s = gs.side(m); rows = re.search(r'</div>(<div class="sr.*)<div class="tiles">', s)[1]
     return (gs.TOP().replace(ph.ib('more', 'Menu'), f'<span class="rp">Round <b>IV</b></span><span class="rp">Pot <b>3</b></span>{ph.ib("chat", "Chat")}{ph.ib("more", "Menu")}') + f'<div class="gr">{rows}</div>'
             f'<div style="position:absolute;top:176px;left:0;width:820px;height:888px;overflow:hidden" class="stage_ st2">{fit(a, 820, 888, 1.2, -178, 0)}{b}</div>'
             f'<div class="ctb">{gs.msg("Sanne", "no way you have 2 👀")}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>')
-PORT = """.gr{position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:1fr 1fr;background:#1A0E11;z-index:2}.gr .sr:nth-child(odd){border-right:1px solid rgba(201,161,90,.2)}.rp{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#C3B093;margin-right:20px;align-self:center}.rp b{font:italic 700 19px 'Playfair Display',serif;color:#EFE3CC}.st2{left:0!important}.act.l{left:20px}.act.r{right:20px}.act{top:auto;bottom:22px;width:204px}.st2 .hand{bottom:26px}.stage_:after{z-index:0}
+PORT = """.gr{position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:1fr 1fr;background:#1A0E11;z-index:2}.gr .sr:nth-child(odd){border-right:1px solid rgba(201,161,90,.2)}.rp{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#C3B093;margin-right:20px;align-self:center}.rp b{font:italic 700 19px 'Playfair Display',serif;color:#EFE3CC}.st2{left:0!important}.act.l{left:18px}.act.r{right:18px}.act{top:auto;bottom:22px;width:188px}.eye{width:44px;height:44px;margin-top:-14px;margin-bottom:4px}.eye svg{width:22px;height:22px}.st2 .hand{bottom:26px}.stage_:after{z-index:0}
 .ctb{position:absolute;left:0;right:0;bottom:0;height:116px;box-sizing:border-box;background:#1A0E11;border-top:1px solid rgba(201,161,90,.35);display:flex;align-items:center;gap:20px;padding:0 24px}.ctb .mr{align-self:center;flex:none}.ctb .m{max-width:none}"""
 D('j4-tablet', 'Tablet upright, 820 × 1180', portrait, w=820, h=1180, extra=PORT)
 def tablet2():
     m = YOURS(); a, b = split(m); return gs.TOP() + gs.side(m, gs.CHAT) + f'<div class="stage_" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>'
-D('j5-tablet-side', 'Tablet on its side, 1180 × 820', tablet2, w=1180, h=820, extra='.act.l{left:22px}.act.r{right:22px}.act{top:619px}')
+D('j5-tablet-side', 'Tablet on its side, 1180 × 820', tablet2, w=1180, h=820, extra='.act.l{left:22px}.act.r{right:22px}.act{top:619px}' + EYE44)
 def wide():
     m = YOURS(); a, b = split(m); a = a.replace('<svg class="scene"', '<svg class="scene" style="overflow:visible"', 1)
     a = re.sub(r'<rect width="980"', '<rect x="-190" width="1360"', a)

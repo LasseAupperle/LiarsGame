@@ -16,7 +16,7 @@ UPC = BASEC + PORT + '''.st0 .fr3{flex-direction:column;gap:46px}.st0 .lft{width
 .lb0{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 316px}.lb0 .ct{border-left:0;border-top:1px solid rgba(201,161,90,.35);padding:0 14px}.lb0 .wn{width:760px;grid-template-columns:minmax(0,1fr) 322px;gap:26px;padding:28px 28px 28px}.lb0 .rt{padding-left:26px}
 .talk{position:absolute;left:0;right:0;bottom:0;height:560px;z-index:7;background:#1A0E11;border-top:1px solid #C9A15A;display:flex;flex-direction:column;box-shadow:0 -18px 50px rgba(0,0,0,.6);padding:0 14px 6px}.talk .m{max-width:420px}.talk .ms{padding:12px 16px}
 .dk>.tie,.dk>.sheet_{top:560px}'''
-SIC = BASEC + '.lb0 .wn{width:846px;grid-template-columns:minmax(0,1fr) 322px;gap:26px;padding:24px 26px 26px}.lb0 .rt{padding-left:26px}.act.l{left:22px}.act.r{right:22px}.act{top:619px}'
+SIC = BASEC + EYE44 + '.lb0 .wn{width:846px;grid-template-columns:minmax(0,1fr) 322px;gap:26px;padding:24px 26px 26px}.lb0 .rt{padding-left:26px}.act.l{left:22px}.act.r{right:22px}.act{top:619px}'
 
 def up(m=None, over='', on=None):
     """The game on an upright tablet: standings on top, the table, the hand, and the newest message with the message box at the bottom."""
@@ -50,8 +50,8 @@ def rules(w): return win(f'{title("How to play")}<div class="how" style="display
 def ask(t, x, f='', y=640, x0=190, w=440): return DM + dialog(t, x, f'left:{x0}px;right:auto;width:{w}px;top:{y}px', f)
 def start(size=62): return f'<div class="st0"><div class="fr3"><div class="lft">{LOGO}<h1 class="nm" style="font-size:{size}px">Liars Game</h1>{ORN}<p style="font-size:18px">A game of bluffing and deception</p></div><div class="box">{BACKIN}{STARTB}{LNK}</div></div></div>'
 def newt(w): return dwin(f'<h1 style="font-size:30px;margin-bottom:18px">New table</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">{fld("Your name", "<div class=inp2 style=height:62px>Lasse</div>")}{fld("Your look", LOOKT())}</div>{fld("Game", f"<div class=ops role=radiogroup style=grid-template-columns:repeat(3,1fr)>{MODES}</div>")}{MINS}{LATER}{two(btn("lin", "Back"), btn("big", "Open the table"))}', w)
-def joint(): return dwin(f'<h1 style="font-size:30px;margin-bottom:20px">Join a table</h1>{JOIN()}<div style="height:20px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500)
-def browse(w): return dwin(f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><h1 style="font-size:30px">Open tables</h1><button class="sm3 l" style="display:flex;align-items:center;gap:9px">{I["reload"].replace("<svg ", "<svg style=width:18px;height:18px ")}Look again</button></div><div class="tb d hd0"><small>Table code</small><small>Game</small><small>Players</small><span></span></div>{tables(True)}<div style="height:18px"></div>{NOLIKE}<div style="height:14px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', w)
+def joint(): return dwin(f'{wh("Join a table")}{JOIN()}<div style="height:20px"></div>{two(btn("lin", "Browse open tables"), btn("big", "Take a seat"))}', 500)
+def browse(w): return dwin(f'{wh("Open tables", AGAIN(), 6)}<div class="tb d hd0"><small>Table code</small><small>Game</small><small>Players</small><span></span></div>{tables(True)}<div style="height:18px"></div>{NOLIKE}<div style="height:14px"></div>{two(btn("lin", "Join with a code"), btn("big", "Start a table"))}', w)
 def rec(w, c): return dwin(f'{rechead("On this device since 14 November", ib("close", "Close"))}{record(w=c)}{KEEP}<button class="txt" style="width:auto;align-self:flex-start;padding:0;color:#FF9A8A;margin-bottom:-14px">Erase my record</button>', w)
 OFF = '<p>The seat is held for another 1:42. Only you, the host, see this question.</p>' + two(btn('lin', 'Wait'), btn('big', 'Bot plays'))
 WONC = [(3, 9, '#EBCB8B', 24), (9, 5, '#C8414B', -30), (20, 6.5, '#F4EAD5', 60), (34, 4, '#C9A15A', 20), (50, 7, '#C8414B', -44), (66, 4, '#EBCB8B', -18), (80, 7, '#F4EAD5', 48), (91, 4, '#C9A15A', 12), (96, 11, '#C8414B', 40)]
@@ -61,20 +61,20 @@ def U_(n, cap, fn, x=''): D('1-' + n, cap + ' · tablet upright', fn, extra=UPC 
 def S_(n, cap, fn, x=''): D('2-' + n, cap + ' · tablet on its side', fn, extra=SIC + x, **SI)
 WNRES = '.lb0 .wn.res{width:752px!important}'
 U_('a1-start', 'Start screen', lambda: start(68))
-U_('a2-new', 'New table', lambda: newt(748), '.op{height:74px}')
+U_('a2-new', 'New table, a timed game chosen', lambda: newt(748), '.op{height:74px}')
 U_('a3-join', 'Join with a code, name already taken', joint)
 U_('a4-browse', 'Open tables', lambda: browse(720))
 U_('a5-invited', 'Opening the invite link', lambda: joind().replace('width:860px', 'width:748px').replace('gap:36px', 'gap:30px'))
 U_('b1-lobby', 'Lobby, host', lobbyd)
 U_('b2-guest', 'Lobby, guest', lambda: lobbyd(False))
 U_('b3-look', 'Your look', lambda: lobbyd() + looksw(760, 200, 180), '.wn .wdr svg{width:46px;height:46px}')
-U_('b4-invite', 'Invite', lambda: lobbyd() + win(title('Invite to the table') + INVITE.replace('margin-bottom:12px', 'margin:-8px 0 14px'), 480, 'padding-bottom:22px'))
+U_('b4-invite', 'Invite', lambda: lobbyd(seats='free') + win(title('Invite to the table') + INVITE.replace('margin-bottom:12px', 'margin:-8px 0 14px'), 480, 'padding-bottom:22px'))
 U_('c1-reveal', 'Caught bluffing', lambda: up(M('13')))
 U_('c2-waiting', 'Another player\'s turn', lambda: up(M('3')))
 U_('c3-seats', 'New round, new seats', lambda: up(M('16')))
 U_('c4-menu', 'Menu in the game, host', lambda: up(M('9'), MENU(), 'Menu'))
 U_('c5-chat', 'Table talk opened', lambda: up(None, DM + f'<div class="talk" role="dialog" aria-label="Table talk">{gs.head(ib("close", "Close"))}<div class="ms">{gs.msgs([("Max", "hi all 👋"), ("Sanne", "ready when you are"), ("Ada", "good luck, everyone"), *gs.TALK])}</div>{gs.box()}</div>', 'Chat'))
-U_('c6-offline', 'A player is offline, host', lambda: up(M('9'), ask('Max is offline', OFF, fig('Max'))))
+U_('c6-offline', 'A player is offline, host', lambda: up(M('9'), ask('Max is offline', OFF, fig('Max', off=True), 345)))
 U_('d1-rooms', 'Your room', lambda: up(CALM(), rooms(740)))
 U_('d2-display', 'Settings: display', lambda: up(CALM(), settings(0, 760)))
 U_('d3-sound', 'Settings: sound', lambda: up(CALM(), settings(1, 760)))
