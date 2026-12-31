@@ -58,7 +58,7 @@ def board(key):
     assert not miss, (key, miss)
     assert len(ids) == len(set(ids)), (key, 'double', {i for i in ids if ids.count(i) > 1})
     room = '<div class="room desk r-' + key + ' lv-{{ lv }}">' + room + '</div>'
-    html = gs.page(top, name, gs.TOP() + gs.side(m, gs.CHAT) + gs.room(cam, room, m))
+    html = gs.page(top, name, gs.TOP() + gs.side(m, gs.chat(m)) + gs.room(cam, room, m))
     old = '</div>\n</x-dc>'; assert html.count(old) == 1
     html = html.replace(old, '<div class="under"><span class="lb">Background motion</span>' + mo.SEG + '<div><div class="hp dyn">{{ help }}</div>' + mo.STILL + '</div></div>' + old)
     old = '  renderVals() {\n    return {};\n  }\n'; assert html.count(old) == 1

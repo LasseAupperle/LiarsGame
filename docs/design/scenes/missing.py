@@ -115,17 +115,17 @@ SETTINGS += REST; TIMED += REST
 def pgame(m, bar, over='', on='', cls=''):
     return pg.phone(CP, m, bar, over=over, on=on)
 def dgame(m, over='', top='', chat=None):
-    head, svg = gs.scene_svg(CD, m); return gs.TOP('', m.clock) + gs.side(m, chat or gs.CHAT) + gs.room(CD, svg, m) + over
+    head, svg = gs.scene_svg(CD, m); return gs.TOP('', m.clock) + gs.side(m, chat or gs.chat(m)) + gs.room(CD, svg, m) + over
 M = lambda k: next(v[1] for n, v in gs.MOMENTS.items() if n.split('-')[0] == k)
 def toast(st, i, head, body, tail=''): return f'<div class="toast" role="status" style="{st}">{tail}{I.get(i, i)}<span class="g"><b>{head}</b>{body}</span>{ib("close", "Close")}</div>'
 Moment = gs.Moment
 
 def low(): return gs.first(bubble=None, left='<div class="ah hot">Your turn ' + RED(5) + '</div><button class="b no_">Call Liar</button><div class="as">Right <b>+4</b> · Wrong <b>−1</b></div>', right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Or a random card is played'))
 def RED(sec): return gs.clock_ring(sec).replace('#EBCB8B', '#FF7A66').replace('class="clk"', 'class="clk hot2"')
-def ranout(): return Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 4, 1), ('Ada', 6, 5, 0)], 'Ada', 'You', hand=[gs.HAND[0], *gs.HAND[2:]], left=gs.says('Time ran out', 'Your K♠ was played as 1 Queen'), right=gs.says('Ada\'s turn', 'Ada can call you, or play', True))
-def newhost(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=(), left=gs.yours(27), right=gs.CHOOSE)
+def ranout(): return Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 4, 1), ('Ada', 6, 5, 0)], 'Ada', 'You', hand=[gs.HAND[0], *gs.HAND[2:]], left=gs.says('Time ran out', 'Your K♠ was played as 1 Queen'), right=gs.wait('Ada\'s turn', 'Ada can call you, or play', True))
+def newhost(): return Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=(), talk=[('Max', 'have to go, bye 👋'), ('You', 'see you, Max'), gs.TALK[-1]], left=gs.yours(27), right=gs.CHOOSE)
 def botmax():
-    m = Moment([('Max', 11, 3, 2), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Sanne', 'Max', hand=gs.HAND[1:4], left=gs.says('Sanne\'s turn', 'Sanne can call Max, or play', True), right=gs.says('Up next', 'You, then Ada, then Max')); m.bots = ('Ada', 'Max'); return m
+    m = Moment([('Max', 11, 3, 2), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Sanne', 'Max', hand=gs.HAND[1:4], talk=gs.PLAYED, left=gs.says('Sanne\'s turn', 'Sanne can call Max, or play', True), right=gs.wait('Up next', 'You, then Ada, then Max')); m.bots = ('Ada', 'Max'); return m
 
 # ------------------------------------------------------------------ result, stats, record
 FINAL = [('I', 'Max', 20), ('II', 'Lasse', 16), ('III', 'Sanne', 14), ('IV', 'Ada', 12)]
@@ -223,16 +223,16 @@ P('d2-stats', 'Game stats', lambda: scr(hd('Game stats', 'close', ll='Close') + 
     '<div class="fill"></div><p class="mu sm2" style="text-align:center">Nobody sees how often someone else bluffed.</p></div>'))
 P('d3-record', 'Your record', lambda: scr(hd('Your record') + f'<div class="bod">{rechead("On this device since 14 November")}{record()}<div class="fill"></div>{KEEP}{btn("txt", "Erase my record").replace("txt", "txt r_")}</div>'), extra='.r_{color:#FF9A8A;margin-bottom:-12px}')
 
-LOWBAR = lambda: pg.bar_turn(24, play='Play 2 as Queens', on=True).replace(gs.clock_ring(24), RED(5)).replace('<span class="gap"></span>', '<span class="gap"></span><span class="ch_" style="font-size:13px;text-align:right;line-height:1.25">or one random card<br>is played for you</span>').replace('class="row"', 'class="row hot"')
+LOWBAR = lambda: pg.bar_turn(24, play='Play 2 as Queens', on=True).replace(gs.clock_ring(24), RED(5)).replace('<span class="gap"></span>', '<span class="gap"></span><span class="ch_" style="font-size:13px;text-align:right;line-height:1.25">or one random card<br>is played for you</span>' + gs.EYE).replace('class="row"', 'class="row hot"')
 P('e1-low', 'Five seconds left', lambda: pgame(low(), '<i class="low" style="width:17%"></i>' + LOWBAR()))
-P('e2-ranout', 'Time ran out', lambda: pgame(ranout(), pg.bar_says('Time ran out', 'Your K♠ was played as 1 Queen', f'<span class="mu">{pg.dots("Ada can call you, or play")}</span>')))
+P('e2-ranout', 'Time ran out', lambda: pgame(ranout(), pg.bar_says('Time ran out', 'Your K♠ was played as 1 Queen', f'<span class="mu">{pg.dots("Ada can call you, or play")}</span>', eye=True)))
 D('e3-low-desktop', 'Five seconds left', lambda: dgame(low()))
 D('e4-ranout-desktop', 'Time ran out', lambda: dgame(ranout()))
 
 P('f1-removed', 'Removed by the host', lambda: pmsg(REMOVED))
 P('f2-ended', 'The host ended the game', lambda: pmsg(ENDED))
 P('f3-newhost', 'You are now the host', lambda: pgame(newhost(), pg.bar_turn(27, right=gs.EYE), toast('left:60px;right:10px;top:62px', 'host', 'You are the host now', 'Max left the table. The host tools are in this menu.', '<u style="right:4px"></u>'), on='more'))
-P('f4-bot', 'A bot takes over', lambda: pgame(botmax(), pg.bar_says('Sanne\'s turn', pg.dots('Sanne can call Max, or play')), toast('left:16px;right:16px;top:66px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
+P('f4-bot', 'A bot takes over', lambda: pgame(botmax(), pg.bar_says('Sanne\'s turn', pg.dots('Sanne can call Max, or play'), eye=True), toast('left:16px;right:16px;top:66px', fig('Max', bot=True), 'A bot plays for Max now', 'Max can take the seat back later.')))
 P('f5-nocode', 'Unknown table code', lambda: scr(hd('Join a table') + f'<div class="bod">{NOCODE()}<div class="fill"></div>{btn("big", "Take a seat")}{btn("txt", "Browse open tables")}</div>'))
 P('f6-notables', 'No open tables', lambda: scr(hd('Open tables', right=ib('reload', 'Look again')) + f'<div class="bod" style="align-items:center;text-align:center"><div class="fill"></div>{EMPTY}<div style="flex:1.2"></div>{btn("big", "Start a table")}<div style="height:10px;flex:none"></div>{btn("lin", "Join with a code")}</div>'))
 P('f7-norecord', 'Your record, still empty', lambda: scr(hd('Your record') + f'<div class="bod">{rechead("Your first game is still to come")}{record(True)}<div class="fill"></div>{KEEP}<div style="height:12px;flex:none"></div>{btn("big", "Play a game")}</div>'))
@@ -264,7 +264,7 @@ def hc_phone(m, bar):
     old, pg.room_svg = pg.room_svg, rs; o = pgame(m, bar); pg.room_svg = old; return o
 def hc_desk(m):
     b, d = plain_room(CD, 'hc', m); svg = f'<svg class="scene" width="980" height="740" viewBox="0 0 980 740" aria-hidden="true"><defs>{d}</defs>{sc.unlay(b)}</svg>'
-    return gs.TOP('', m.clock) + gs.side(m, gs.CHAT) + gs.room(CD, svg, m)
+    return gs.TOP('', m.clock) + gs.side(m, gs.chat(m)) + gs.room(CD, svg, m)
 HC = """.av.av>b{border-color:#fff;color:#fff}.bt{color:#fff}.ph,.dk,.topbar,.bar_,.side_,.stage_,.sr,.top{background:#000!important;color:#fff!important}.plate{background:#000;border:2px solid #FFD97A;color:#fff}.plate .sc,.code b,.q,.yt,.ti,.ah,.pts_,.tiles b{color:#FFE08F!important}.plate.me{border-color:#fff;box-shadow:0 0 0 3px #FFD97A}.plate i{height:3px;background:#FFD97A}.cnt,.cd{background:#fff;color:#000}.cd.red{color:#B00D16}.cd .s{font-weight:700}.no{border:2px solid #FFD97A;color:#FFE08F;background:#000;width:20px;height:20px}
 .k,.rd,.muted,.code,.sn small,.tiles small,.as,.sh{color:#fff!important}.pot{background:#000;border:2px solid #FFD97A;color:#FFE08F}.clm{background:#000;color:#fff;border:2px solid #fff;border-radius:5px;padding:2px 8px;text-shadow:none}.clm b{color:#FFE08F}.topbar,.top{border-bottom:2px solid #FFD97A!important}.bar_{border-top:2px solid #FFD97A;box-shadow:none}.side_{border-right:2px solid #FFD97A}.sr{border-bottom:1px solid #fff}.sr.on{background:#2B2208!important;box-shadow:inset 6px 0 0 #FFD97A}.bar{background:#555}.bar i{background:#FFD97A}
 .yes{background:#FFD97A;color:#000}.no_{background:#000;color:#fff;border:3px solid #FF7A66}.b.no_ small{color:#fff}.m{background:#000;border:2px solid #fff;color:#fff}.mine{background:#FFD97A;color:#000;border-color:#FFD97A}.wr input,.eye,.tiles div{border:2px solid #fff!important;background:#000}.wr input::placeholder{color:#fff}.eye{color:#fff}.ph .eye{border:0!important}.go{background:#FFD97A}.ct,.wr{border-top:2px solid #FFD97A}.stage_:after{background:linear-gradient(transparent,#000 62%)}.ph .tc{margin-top:16px}.sel{outline:4px solid #FFD97A}.sn em{background:#FFD97A;color:#000}.lit{display:none}
@@ -278,26 +278,27 @@ BIGD = """.bt{width:20px;height:20px}.plate{font-size:18px;height:38px;gap:7px;p
 """
 LONG = {'Max': 'Maximilian Groenveld', 'Sanne': 'Bartholomeus Janssen', 'Ada': 'Alexandrina Winterly'}                  # 20 letters, the most a name can have
 for a_, b_ in LONG.items(): gs.LOOKS[b_] = gs.LOOKS[a_]; gs.NAMEC[b_] = gs.NAMEC[a_]; assert len(b_) == 20
+gs.BOTS.add(LONG['Ada'])
 def longm(turn='You', **k):
     X, B, L = LONG['Max'], LONG['Sanne'], LONG['Ada']
-    m = Moment([(X, 11, 4, 1), (B, 8, 3, 2), ('You', 9, 5, 0), (L, 6, 5, 0)], 'You', B, sel=(0, 4), **k) if turn == 'You' else Moment([(X, 11, 4, 1), (B, 8, 3, 2), (L, 6, 5, 0), ('You', 9, 5, 0)], L, B)
+    m = Moment([(X, 11, 4, 1), (B, 8, 3, 2), ('You', 9, 5, 0), (L, 6, 5, 0)], 'You', B, sel=(0, 4), talk=[(LONG.get(w, w), t) for w, t in gs.TALK], **k) if turn == 'You' else Moment([(X, 11, 4, 1), (B, 8, 3, 2), (L, 6, 5, 0), ('You', 9, 5, 0)], L, B)
     m.bots = (L,); return m
 NAMES = '.plate{height:37px;gap:4px;padding-left:5px;padding-right:5px}.plate .n{max-width:92px;width:min-content;white-space:normal;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.1}.pl[style*="286px"]{top:280px!important}.pl[style*="324px"]{margin:0 -3px}.sn{flex-wrap:wrap;gap:0 7px;line-height:1.3}.sr .bar{margin-top:4px}.sr{height:62px}.side_ .sn{font-size:14.500px;letter-spacing:-.01em}.side_ .sr{gap:9px;padding:0 14px 0 12px}'
-def longchat(): return gs.CHAT.replace(gs.msgs(), gs.msgs([(LONG['Max'], 'brb, phone'), ('You', 'all Queens, promise'), (LONG['Sanne'], 'no way you have 2 👀')]))
+
 YOURS = lambda: gs.first(bubble=None)
 P('i1-contrast', 'High contrast', lambda: hc_phone(YOURS(), pg.MINE.replace('#5A4630', '#777').replace('#EBCB8B', '#FFD97A')), extra=HC)
 P('i2-large', 'Text size: Larger', lambda: pgame(YOURS(), pg.MINE), extra=BIGP)
-P('i3-names', 'Names of 20 letters', lambda: pgame(longm('L'), pg.bar_says("Alexandrina Winterly's turn", pg.dots('They can call Bartholomeus Janssen, or play'))), extra=NAMES)
+P('i3-names', 'Names of 20 letters', lambda: pgame(longm('L'), pg.bar_says("Alexandrina Winterly's turn", pg.dots('They can call Bartholomeus Janssen, or play'), eye=True)), extra=NAMES)
 P('i4-names-list', 'Names of 20 letters, turn order', lambda: pgame(longm('L'), '', pg.standings(longm('L')), on='stats'), extra=NAMES)
 D('i5-contrast-desktop', 'High contrast', lambda: hc_desk(YOURS()), extra=HC)
 D('i6-large-desktop', 'Text size: Larger', lambda: dgame(YOURS()), extra=BIGD)
-D('i7-names-desktop', 'Names of 20 letters', lambda: dgame(longm(left=gs.yours(), right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards')), chat=longchat()).replace(' claims</span> <b>', '</span><br>claims <b>'), extra=NAMES + '.clm{margin-top:9px;text-align:center}.pl[style*="left:332px"]{margin-left:-14px}.pl[style*="left:648px"]{margin-left:16px}')
+D('i7-names-desktop', 'Names of 20 letters', lambda: dgame(longm(left=gs.yours(), right=gs.play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))).replace(' claims</span> <b>', '</span><br>claims <b>'), extra=NAMES + '.clm{margin-top:9px;text-align:center}.pl[style*="left:332px"]{margin-left:-14px}.pl[style*="left:648px"]{margin-left:16px}')
 
 # ------------------------------------------------------------------ other screens: small phones, phone on its side, tablets, large
 SHORT = '.ph{height:694px;zoom:%s;clip-path:inset(0)}.room{top:-79px;clip-path:inset(100px 0 0)}.eye{height:54px;width:54px;margin:-9px -11px -9px -4px}.ib{width:46px;height:46px}'                              # the band moves out of the picture, the table stays whole
 P('j1-375', 'Small phone, 375 × 667', lambda: pgame(YOURS(), pg.MINE), w=375, h=667, extra=SHORT % .9617)
 P('j2-320', 'Smallest phone, 320 × 568', lambda: pgame(YOURS(), pg.MINE), w=320, h=568, extra=SHORT % .8206 + """
-.plate{font-size:15px;height:32px;gap:5px}.plate .sc{font-size:19px}.cnt{font-size:14px}.no{width:20px;height:20px;font-size:13px}.clm.p2{font-size:16px}.clm.p2 b{font-size:17px}.k{font-size:13px;letter-spacing:.06em}.q{font-size:27px}.pot{font-size:15px}.pl[style*="324px"]{top:326px!important}.pl[style*="532px"]{top:522px!important}.tc{margin-top:8px}.code{font-size:13px}.code b{font-size:20px}.rd{font-size:15px}.ib{width:54px;height:54px}.ib svg{width:25px;height:25px}.code{letter-spacing:.08em}
+.plate{font-size:15px;height:32px;gap:5px}.plate .sc{font-size:19px}.cnt{font-size:14px}.no{width:20px;height:20px;font-size:13px}.clm.p2{font-size:16px}.clm.p2 b{font-size:17px}.k{font-size:13px;letter-spacing:.06em}.q{font-size:27px}.pot{font-size:15px}.pl[style*="324px"]{top:326px!important}.pl[style*="532px"]{top:522px!important}.tc{margin-top:8px}.code{font-size:13px}.code b{font-size:20px}.rd{font-size:15px;margin-right:0}.ib{width:54px;height:54px}.ib svg{width:25px;height:25px}.code{letter-spacing:.08em}
 .yt{font-size:23px}.clk,.ch_{font-size:17px}.b{height:62px;font-size:16px;letter-spacing:.02em}.b small{font-size:14px}.bar_{height:132px}.hand{bottom:118px}""")
 def split(m, wide=0):
     """The room with everything that lies in it, and the hand with the buttons, so each screen size can place them itself."""
@@ -308,7 +309,7 @@ ALLI = (('stats', 'Standings'), ('chat', 'Chat'), ('more', 'Menu'))
 def sideways():
     m = YOURS(); a, _ = split(m)
     return (fit(a, 548, 390, .8, -118, -164) + f'<div class="pn"><div class="pnt"><span class="code"><b>K7Q2X</b></span>{ICS(*ALLI)}</div>{pg.hand(m)}<div class="pnb">{pg.MINE}</div></div>')
-SIDE = """.pl{transform:translate(-50%,-50%) scale(1.13)}.clm{transform:translate(-50%,-50%) scale(1.13)}.tc{transform:translate(-50%,-50%) scale(1.08);margin-top:-7px}.pn{position:absolute;right:0;top:0;bottom:0;width:296px;background:#1A0E11;border-left:1px solid rgba(201,161,90,.35);overflow:hidden}.pnt{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 16px;border-bottom:1px solid rgba(201,161,90,.25)}.code b{font:700 17px 'Playfair Display',serif;letter-spacing:.14em;color:#EBCB8B}.ib{width:44px;height:44px}
+SIDE = """.pl{transform:translate(-50%,-50%) scale(1.13)}.pl.you_{transform:translate(0,-50%) scale(1.13);transform-origin:0 50%}.clm{transform:translate(-50%,-50%) scale(1.13)}.tc{transform:translate(-50%,-50%) scale(1.08);margin-top:-7px}.pn{position:absolute;right:0;top:0;bottom:0;width:296px;background:#1A0E11;border-left:1px solid rgba(201,161,90,.35);overflow:hidden}.pnt{display:flex;align-items:center;justify-content:space-between;height:48px;padding:0 4px 0 16px;border-bottom:1px solid rgba(201,161,90,.25)}.code b{font:700 17px 'Playfair Display',serif;letter-spacing:.14em;color:#EBCB8B}.ib{width:44px;height:44px}
 .pn .hand{left:0;right:0;top:80px;bottom:auto}.pn .hand .cd{width:62px;height:90px;margin:0 -8px}.pn .hand .cd .r{font-size:20px;top:6px;left:8px}.pn .hand .cd .s{font-size:32px}.pn .hand .jk .r{font-size:12px}.pnb{position:absolute;left:14px;right:14px;bottom:12px}.row{display:flex;align-items:center;gap:8px;height:40px;white-space:nowrap}.yt{font:italic 700 20px 'Playfair Display',serif;color:#EBCB8B}.gap{flex:1}.ch_{font-size:14px;font-weight:600}.pnb .row{border:0}.pnb .eye{flex:none;width:44px;height:44px;margin:0 -10px 0 -12px;border:0;background:none}.pnb .eye svg{width:22px;height:22px}.bts{display:flex;flex-direction:column-reverse;gap:8px}.bts .b{height:54px}.b small{display:block;font:500 12px 'DM Sans',sans-serif;letter-spacing:0;text-transform:none;margin-top:3px}.b.no_ small{color:#E9C9BE}"""
 D('j3-sideways', 'Phone on its side, 844 × 390', sideways, w=844, h=390, extra=SIDE)
 EYE44 = '.eye{width:44px;height:44px;margin-top:-14px;margin-bottom:4px}.eye svg{width:22px;height:22px}'
@@ -316,19 +317,19 @@ def portrait():
     m = YOURS(); a, b = split(m); s = gs.side(m); rows = re.search(r'</div>(<div class="sr.*)<div class="tiles">', s)[1]
     return (gs.TOP().replace(ph.ib('more', 'Menu'), f'<span class="rp">Round <b>IV</b></span><span class="rp">Pot <b>3</b></span>{ph.ib("chat", "Chat")}{ph.ib("more", "Menu")}') + f'<div class="gr">{rows}</div>'
             f'<div style="position:absolute;top:176px;left:0;width:820px;height:888px;overflow:hidden" class="stage_ st2">{fit(a, 820, 888, 1.2, -178, 0)}{b}</div>'
-            f'<div class="ctb">{gs.msg("Sanne", "no way you have 2 👀")}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>')
+            f'<div class="ctb">{gs.msg(*m.talk[-1])}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>')
 PORT = """.gr{position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:1fr 1fr;background:#1A0E11;z-index:2}.gr .sr:nth-child(odd){border-right:1px solid rgba(201,161,90,.2)}.rp{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#C3B093;margin-right:20px;align-self:center}.rp b{font:italic 700 19px 'Playfair Display',serif;color:#EFE3CC}.st2{left:0!important}.act.l{left:18px}.act.r{right:18px}.act{top:auto;bottom:22px;width:188px}.eye{width:44px;height:44px;margin-top:-14px;margin-bottom:4px}.eye svg{width:22px;height:22px}.st2 .hand{bottom:26px}.stage_:after{z-index:0}
 .ctb{position:absolute;left:0;right:0;bottom:0;height:116px;box-sizing:border-box;background:#1A0E11;border-top:1px solid rgba(201,161,90,.35);display:flex;align-items:center;gap:20px;padding:0 24px}.ctb .mr{align-self:center;flex:none}.ctb .m{max-width:none}"""
 D('j4-tablet', 'Tablet upright, 820 × 1180', portrait, w=820, h=1180, extra=PORT)
 def tablet2():
-    m = YOURS(); a, b = split(m); return gs.TOP() + gs.side(m, gs.CHAT) + f'<div class="stage_" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>'
+    m = YOURS(); a, b = split(m); return gs.TOP() + gs.side(m, gs.chat(m)) + f'<div class="stage_" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>'
 D('j5-tablet-side', 'Tablet on its side, 1180 × 820', tablet2, w=1180, h=820, extra='.act.l{left:22px}.act.r{right:22px}.act{top:619px}' + EYE44)
 def wide():
     m = YOURS(); a, b = split(m); a = a.replace('<svg class="scene"', '<svg class="scene" style="overflow:visible"', 1)
     a = re.sub(r'<rect width="980"', '<rect x="-190" width="1360"', a)
     i = a.index('fill="url(#r9fold'); i = a.rindex('<polygon', 0, i); e = a.index('/>', a.rindex('fill="#3E0C1C"')) + 2; cur = a[i:e]          # the curtain runs on to both sides
     a = a[:i] + ''.join(f'<g transform="translate({d})">{cur}</g>' for d in (-951.8, 951.8)) + a[i:]
-    return '<div class="zm">' + gs.TOP() + gs.side(m, gs.CHAT) + f'<div class="stage_" style="left:300px;width:1122px;height:740px">{fit(a, 1122, 740, 1, 71, 0)}{b}</div></div>'
+    return '<div class="zm">' + gs.TOP() + gs.side(m, gs.chat(m)) + f'<div class="stage_" style="left:300px;width:1122px;height:740px">{fit(a, 1122, 740, 1, 71, 0)}{b}</div></div>'
 D('j6-large', 'Large screen, 1920 × 1080', wide, w=1920, h=1080, extra='.zm{position:absolute;left:0;top:0;width:1422px;height:800px;zoom:1.35}.act.l{left:137px}.act.r{right:137px}')
 
 def main(pre):

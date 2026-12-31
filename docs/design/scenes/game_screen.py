@@ -7,17 +7,20 @@ import scene as sc
 from scene import *  # noqa
 
 LOOKS = {'Max': ('#4A78E0', 'bowler'), 'Sanne': ('#C8414B', 'cloche'), 'You': ('#D4A93E', 'fedora'), 'Ada': ('#2E9C93', 'top')}
-TALK = [('Max', 'brb, phone'), ('You', 'all Queens, promise'), ('Sanne', 'no way you have 2 👀')]
+TALK = [('Ada', 'Told you so'), ('Max', 'lucky bot 😄'), ('Sanne', '2 real Queens 👀')]      # Sanne has just played; a bot only speaks after a Liar call it was part of
+PLAYED = [*TALK[1:], ('You', 'all Queens, promise'), ('Sanne', 'no way you have 2 👀')]   # you have played too
+CAUGHT = [*TALK[1:], ('Max', 'busted 😂'), ('Sanne', 'ok, you got me')]
 NAMEC = {'Max': '#8FB0FF', 'Sanne': '#FF8F92', 'Ada': '#6CCFC6', 'You': '#1E1406'}       # chat names: light enough on the dark bubble
 SUIT = {'Queen': ('Q', '♥', 'red'), 'King': ('K', '♠', '')}
 HAND = [('Q', '♥', 'red'), ('K', '♠', ''), ('A', '♦', 'red'), ('JKR', '★', 'jk'), ('Q', '♣', '')]
 
 class Moment:
     """One moment of play. order: (name, score, cards left, cards played this round), first player first; out: players who only watch."""
-    def __init__(self, order, turn, last=None, table='Queen', pot=3, round_='IV', hand=HAND, sel=(), hidden=False, goal='first to 20', clock='', out=(), offline=None, bubble=None, left='', right='', over='', cls='', reveal=None, verdict='', gain=None, slump=(), spot=(), called=False, newpot=None):
+    def __init__(self, order, turn, last=None, table='Queen', pot=3, round_='IV', hand=HAND, sel=(), hidden=False, goal='first to 20', clock='', out=(), offline=None, bubble=None, left='', right='', over='', cls='', reveal=None, verdict='', gain=None, slump=(), spot=(), called=False, newpot=None, talk=None):
         self.order, self.turn, self.last, self.table, self.pot, self.round, self.hand, self.sel, self.hidden = order, turn, last, table, pot, round_, hand, sel, hidden
         self.goal, self.clock, self.out, self.offline, self.bubble, self.left, self.right, self.over, self.cls = goal, clock, list(out), offline, bubble, left, right, over, cls
         self.reveal, self.verdict, self.gain, self.slump, self.spot, self.called, self.newpot = reveal, verdict, gain or {}, slump, spot, called, newpot
+        self.talk = talk or TALK                                               # what was said at the table up to this moment
         names = [o[0] for o in order]
         if 'You' in names: k = names.index('You'); ring = names[k + 1:] + names[:k]           # the next player sits on your left
         else: ring = names
@@ -38,7 +41,7 @@ def flat_card(cam, rid, x, z, ang):
     for r in (.33, .2): s += f'<polygon points="{P([at(0, r), at(r, 0), at(0, -r), at(-r, 0)])}" fill="none" stroke="#D9A95C" stroke-width=".9"/>'
     return s
 
-ZONE = {'left': (-1.2, .15), 'far': (-.06, .24), 'right': (1.2, .15), 'you': (-1.2, -.43)}
+ZONE = {'left': (-1.2, .15), 'far': (0, .225), 'right': (1.2, .15), 'you': (-1.2, -.43)}
 def zones(cam, rid, m):
     """Each player's cards of this round in front of them; the last play, the one that can be called, stands out."""
     s = ''
@@ -46,7 +49,8 @@ def zones(cam, rid, m):
         x, z = ZONE[m.seat[name]]; last = name == m.last; step = CARD[0]*(1 if n < 4 else CARD[2])
         if last and m.reveal: continue                                       # the turned cards are drawn on top
         if last:
-            c = [cam.pt(x + u, TY + .003, z + v) for u, v in ((-CARD[3], .21), (CARD[3], .21), (CARD[3], -.21), (-CARD[3], -.21))]
+            d = .18 if m.seat[name] == 'far' and CARD[0] == .2 else .21         # on the wide table little room is left between the name plate and the table card
+            c = [cam.pt(x + u, TY + .003, z + v) for u, v in ((-CARD[3], d), (CARD[3], d), (CARD[3], -d), (-CARD[3], -d))]
             s += f'<polygon points="{P(c)}" fill="#EBCB8B" fill-opacity=".1" stroke="#EBCB8B" stroke-opacity=".9" stroke-width="1.6" stroke-linejoin="round"/>'
         cards = ''.join(flat_card(cam, rid, x + (i - (n - 1)/2)*step, z, (i - (n - 1)/2)*(-10 if n < 4 else -6) + (6 if n == 1 else 0)) for i in range(n))
         s += cards if last else f'<g opacity=".55">{cards}</g>'
@@ -85,7 +89,8 @@ def plate(m, name, x, y):
     if m.gain: tail = gained(m, name)
     if k is None: tail = f'<span class="nt">{o[3]}</span>'
     if off: no += '<svg class="wf" viewBox="0 0 20 16" aria-hidden="true"><path d="M3 6a10 10 0 0 1 14 0M6 9.4a5.6 5.6 0 0 1 8 0M10 13h.01M3 1l14 14" fill="none" stroke="#FF9A8A" stroke-width="1.9" stroke-linecap="round"/></svg>'
-    return (f'<div class="pl" style="left:{x:.0f}px;top:{y:.0f}px"><span class="plate{" me" if on else ""}{" yo" if name == "You" else ""}{" dim" if k is None else ""}">{no}{BOT if name in m.bots and not off else ""}{ph.CROWN if name in m.leads else ""}<span class="n">{name}</span><span class="sc">{o[1]}</span>{tail}'
+    lit = '' if not m.spot else ' lt_' if name in m.spot else ' dk_'                 # in a Liar call a plate is lit or dark as a whole
+    return (f'<div class="pl{" you_" if name == "You" else ""}{lit}" style="left:{x:.0f}px;top:{y:.0f}px"><span class="plate{" me" if on else ""}{" yo" if name == "You" else ""}{" dim" if k is None else ""}">{no}{BOT if name in m.bots and not off else ""}{ph.CROWN if name in m.leads else ""}<span class="n">{name}</span><span class="sc">{o[1]}</span>{tail}'
             f'<i style="width:{m.pct(o[1])}%"></i></span></div>')
 
 def gained(m, name):
@@ -114,13 +119,14 @@ def side(m, chat=''):
         rows += (f'<div class="sr{" on" if on else ""}{"" if playing else " dim"}"><b class="no{"" if playing else " non"}">{i + 1 if playing else "–"}</b>{who(name, name in m.bots, name == m.offline)}<div class="sm_"><div class="sn{" yo" if name == "You" else ""}">{name}{ph.CROWN if name in m.leads else ""}{"<em>Turn</em>" if on else ""}<small>{sub}</small></div>'
                  f'<div class="bar"><i style="width:{m.pct(score)}%"></i></div></div><span class="pts_">{score}</span></div>')
     return (f'<div class="side_"><div class="sh"><span class="ti">Turn order</span><span class="muted">{m.goal}</span></div>{rows}'
-            f'<div class="tiles"><div><small>Round</small><b>{m.round}</b></div><div><small>{'Bonus pot' if m.newpot is None else 'Pot'}</small><b{"" if m.newpot is None else " class=ch"}>{pot(m)}</b></div></div>{chat}</div>')
+            f'<div class="tiles"><div><small>Round</small><b>{m.round}</b></div><div><small>Bonus pot</small><b>{pot(m)}</b></div></div>{chat}</div>')
 
 def msg(w, t, bot=False):
     """One chat message, with the sender's figure beside it (your own stands on the right, without a figure)."""
     m = f'<div class="m{" mine" if w == "You" else ""}"><b style="color:{NAMEC[w]}">{w}</b>{t}</div>'
     return m if w == 'You' else f'<div class="mr">{who(w, bot, size=36)}{m}</div>'
-def msgs(talk=TALK): return ''.join(msg(w, t, w == 'Ada') for w, t in talk)          # the bot in these examples is Ada
+BOTS = {'Ada'}
+def msgs(talk=TALK): return ''.join(msg(w, t, w in BOTS) for w, t in talk)
 def box(n=''): return f'<div class="wr"><input aria-label="Message" placeholder="Message…"><button class="go">Send</button></div>'
 
 def hand(m):
@@ -138,6 +144,9 @@ def yours(sec=24, call='<button class="b no_">Call Liar</button>', note='Right <
     return f'<div class="ah">Your turn {clock_ring(sec) if sec else ""}</div>{call}<div class="as">{note}</div>'
 def play(head, label, note, on=True, eye=True):
     return f'<div class="ah2">{head}{EYE if eye else ""}</div><button class="b {"yes" if on else "wait"}"{"" if on else " disabled"}>{label}</button><div class="as">{note}</div>'
+def wait(head, body, dots=False):
+    """Not your turn: your cards can still be hidden, with the button in the same place as in your turn."""
+    return f'<div class="ah2">Your cards{EYE}</div>' + says(head, body, dots).replace('class="say"', 'class="say lo"')
 def says(head, body, dots=False):
     return f'<div class="say"><b>{head}</b><span>{"<i class=dots><u></u><u></u><u></u></i>" if dots else ""}{body}</span></div>'
 
@@ -146,16 +155,16 @@ def room(cam, svg, m):
     if m.turn and m.turn != 'You':                                              # the lamp falls on whoever has the turn
         X, Y, Z = SEATS_BEHIND[m.seat[m.turn]]; x, y = cam.pt(X, Y, Z); o += f'<div class="lit" style="left:{x:.0f}px;top:{y - 40:.0f}px"></div>'
     for name in [*[p[0] for p in m.order], *[p[0] for p in m.out]]:
-        if name == 'You': x, y = cam.pt(.6 if any(p[0] == 'You' for p in m.order) else .78, TY + .045, -z + .02)
-        else: X, Y, Z = SEATS_BEHIND[m.seat[name]]; x, y = cam.pt(X, TY + .045, z); y += 27; x = cam.pt(X, Y, Z)[0]
+        if name == 'You': x, y = 556, cam.pt(0, TY + .045, -z + .02)[1]                    # from its left edge, so a longer plate stays clear of the hat
+        else: X, Y, Z = SEATS_BEHIND[m.seat[name]]; x, y = cam.pt(X, TY + .045, z); y += 24; x = cam.pt(X, Y, Z)[0]
         o += plate(m, name, x, y)
     x, y = cam.pt(0, TY, -.2); r, su, red = SUIT[m.table]
     o += (f'<div class="tc" style="left:{x - 34:.0f}px;top:{y + 9:.0f}px"><div class="cd sm {red}"><span class="r">{r}</span><span class="s">{su}</span></div><div><span class="k">Table card</span><span class="q">{m.table}s</span><span class="pot">Pot {pot(m)}</span></div></div>')
     if m.last and not m.reveal:
-        n = next(p[3] for p in m.order if p[0] == m.last); seat = m.seat[m.last]; X, Z = ZONE[seat]; beside = seat == 'far'
+        n = next(p[3] for p in m.order if p[0] == m.last); seat = m.seat[m.last]; X, Z = ZONE[seat]; beside = seat == 'far'                                       # no room below the cards of the middle seat
         x, y = cam.pt(X + .36, TY, Z) if beside else cam.pt(X, TY, Z + (.21 if seat == 'you' else -.21))
         if seat == 'you': y -= 26
-        o += f'<div class="clm{" asd" if beside else ""}" style="left:{x + 4*beside:.0f}px;top:{y + (9 if beside else 13):.0f}px"><span>{m.last} claim{"" if m.last == "You" else "s"}</span> <b>{n} {m.table}{"" if n == 1 else "s"}</b></div>'
+        o += f'<div class="clm{" asd" if beside else ""}{" lt_" if m.spot else ""}" style="left:{x + 6*beside:.0f}px;top:{y + (2 if beside else 13):.0f}px"><span>{m.last} claim{"" if m.last == "You" else "s"}</span> <b>{n} {m.table}{"" if n == 1 else "s"}</b></div>'
     if m.spot:                                                                  # the lamps light only these players
         holes = []
         for n in m.spot:
@@ -186,8 +195,8 @@ CSS = '''
 .av{position:relative;display:inline-block;width:var(--f,38px);height:var(--f,38px);flex:none}.av>svg.fig{display:block;width:100%;height:100%;margin:0}.av.av>b{margin:0;position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:700 10px/14px 'DM Sans',sans-serif;background:#140B0D;border:1px solid #6A5236;color:#D9CBB0;border-radius:3px;padding:0 4px}.av.av>b.bad{color:#FF9A8A;border-color:#A04438}.sn small{white-space:nowrap}.sm_{flex:1;min-width:0}.sn{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}.sn small{font-weight:400;font-size:12px;color:#BBA98E}.sn em{font:800 10px 'DM Sans',sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#1E1406;background:#C9A15A;border-radius:3px;padding:2px 6px}
 .bar{height:5px;border-radius:3px;background:#3A2A20;margin-top:7px;overflow:hidden}.bar i{display:block;height:100%;background:#C9A15A;border-radius:3px}.pts_{font:700 23px 'Playfair Display',serif;width:30px;text-align:right}
 .crown{width:16px;height:12px;flex:none}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px 20px}.tiles div{border:1px solid rgba(201,161,90,.35);border-radius:6px;padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between}.tiles small{font-size:12px;color:#BBA98E}.tiles b{font:italic 700 20px 'Playfair Display',serif;white-space:nowrap}.tiles small{white-space:nowrap}.tiles .ch{font-size:17px}
-.pl{position:absolute;transform:translate(-50%,-50%);z-index:1}.plate{position:relative;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;background:rgba(20,11,13,.94);padding:0 8px 1px 5px;border-radius:5px;border:1px solid rgba(201,161,90,.5);white-space:nowrap;font-size:14px}
+.tiles{display:grid;grid-template-columns:1fr 1.32fr;gap:10px;padding:14px 20px}.tiles div{border:1px solid rgba(201,161,90,.35);border-radius:6px;padding:7px 10px;display:flex;align-items:baseline;justify-content:space-between}.tiles small{font-size:12px;color:#BBA98E}.tiles b{font:italic 700 20px 'Playfair Display',serif;white-space:nowrap}.tiles small{white-space:nowrap}
+.pl{position:absolute;transform:translate(-50%,-50%);z-index:1}.pl.you_{transform:translate(0,-50%)}.pl.lt_,.pl.dk_,.clm.lt_{z-index:2}.pl.dk_{filter:brightness(.38) saturate(.8)}.deal .pl.you_{visibility:hidden}.plate{position:relative;display:flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;background:rgba(20,11,13,.94);padding:0 8px 1px 5px;border-radius:5px;border:1px solid rgba(201,161,90,.5);white-space:nowrap;font-size:14px}
 .plate i{position:absolute;left:0;bottom:0;height:2px;background:#C9A15A;border-radius:0 0 0 4px}.plate .n{font-weight:600}.plate .sc{font:700 18px/1 'Playfair Display',serif;color:#EBCB8B}.cnt{background:#F4EAD5;color:#1D1410;font-size:12px;font-weight:700;border-radius:3px;padding:1px 6px;line-height:16px}
 .plate.me{border-color:#EBCB8B;box-shadow:0 0 0 2px rgba(235,203,139,.35),0 0 22px rgba(235,203,139,.45)}.plate.yo .n,.sn.yo{color:#EBCB8B}.bt{width:16px;height:16px;flex:none;color:#D9CBB0;margin:0 -2px}
 .cd{width:78px;height:112px;border-radius:9px;background:#F4EAD5;color:#1D1410;box-shadow:0 6px 16px rgba(0,0,0,.6);position:relative;flex:none;font-family:'Playfair Display',serif;box-sizing:border-box}.cd .r{position:absolute;top:7px;left:9px;font-weight:700;font-size:23px;line-height:1}.cd .s{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:38px}
@@ -196,7 +205,7 @@ CSS = '''
 .act{position:absolute;top:599px;width:214px;text-align:center;z-index:2}.act.l{left:66px}.act.r{right:66px}.b{width:100%;height:54px;border-radius:6px;font:700 14px 'DM Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;padding:0 6px}.yes{background:#C9A15A;color:#1E1406;border:0}.no_{background:rgba(20,11,13,.88);color:#FF9A8A;border:2px solid #E0604F}
 .ah{font:italic 700 25px 'Playfair Display',serif;color:#EBCB8B;height:36px;display:flex;align-items:center;justify-content:center;gap:12px;white-space:nowrap;text-shadow:0 1px 6px #000}.clk{font:700 14px 'DM Sans',sans-serif;color:#EFE3CC;display:inline-flex;align-items:center;gap:6px}.clk svg{width:18px;height:18px}
 .ah2{height:36px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#F1E4CD;text-shadow:0 1px 6px #000}.as{font-size:13px;color:#D9CBB0;margin-top:9px;text-shadow:0 1px 4px #000}.as b{color:#F1E4CD}
-.tc{position:absolute;transform:translate(-50%,-50%) scaleY(.92);display:flex;align-items:center;gap:12px}.tc span{display:block}.tc .r,.tc .s{display:flex}.k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#EAD6B6}.q{font:italic 700 28px/1.05 'Playfair Display',serif;color:#F6EBD6}.pot{margin-top:3px;width:max-content;padding:1px 9px 2px;border-radius:4px;background:rgba(20,11,13,.6);border:1px solid #C9A15A;font-weight:700;font-size:13px;color:#EBCB8B}
+.tc{position:absolute;transform:translate(-50%,-50%) scaleY(.92);display:flex;align-items:center;gap:12px}.tc span{display:block}.tc .r,.tc .s{display:flex}.k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#EAD6B6}.q{font:italic 700 26px/1.05 'Playfair Display',serif;color:#F6EBD6}.pot{margin-top:6px;width:max-content;padding:1px 9px 2px;border-radius:4px;background:rgba(20,11,13,.6);border:1px solid #C9A15A;font-weight:700;font-size:13px;color:#EBCB8B}
 .clm{position:absolute;transform:translate(-50%,-50%);font-size:14px;color:#F1E4CD;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.6)}.clm b{color:#FFE2A0}.clm.asd{transform:translate(0,-50%);line-height:1.3}.clm.asd b{display:block}
 .bub{position:absolute;transform:translate(-50%,-100%);background:#F4EAD5;color:#1D1410;font-size:14px;font-weight:500;padding:7px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.55);z-index:2}.bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#F4EAD5;border-bottom:0}
 .m{align-self:flex-start;max-width:210px;padding:7px 11px;border-radius:10px;background:#2B1D1F;font-size:14px;line-height:1.35}.m b{display:block;font-size:12px}.mr{align-self:flex-start;display:flex;align-items:flex-end;gap:9px;max-width:100%}.mr .m{align-self:auto;border-bottom-left-radius:3px}.mine{align-self:flex-end;background:#C9A15A;color:#1E1406}
@@ -207,6 +216,7 @@ CSS = '''
 .cd.bk{background:repeating-linear-gradient(45deg,rgba(201,161,90,.5) 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,rgba(201,161,90,.5) 0 1px,transparent 1px 9px),#5A1A25;border:5px solid #F4EAD5}.show{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:3;height:44px;padding:0 18px;border-radius:22px;border:1px solid #C9A15A;background:#140B0D;color:#EBCB8B;font:700 14px 'DM Sans',sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.6)}
 .b.wait{background:#33251B;color:#D9C3A0;border:1px solid #6A5236}.eye{width:32px;height:32px;margin-left:10px;border-radius:8px;border:1px solid rgba(201,161,90,.5);background:rgba(20,11,13,.8);color:#EBCB8B;padding:0;display:flex;align-items:center;justify-content:center}.eye svg{width:18px;height:18px}
 .say{height:118px;display:flex;flex-direction:column;justify-content:center;gap:9px;text-shadow:0 1px 6px #000}.say b{font:italic 700 24px 'Playfair Display',serif;color:#EBCB8B}.say span{font-size:14px;line-height:1.4;color:#EFE3CC;white-space:nowrap}
+.say.lo{height:80px;gap:5px}.say.lo b{font-size:20px}
 .dots{display:inline-flex;gap:4px;margin-right:9px;vertical-align:middle}.dots u{width:6px;height:6px;border-radius:50%;background:#EBCB8B}.dots u:nth-child(2){opacity:.65}.dots u:nth-child(3){opacity:.35}
 .lit{position:absolute;width:260px;height:260px;margin:-130px 0 0 -130px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,150,.17),rgba(255,214,150,.08) 45%,transparent 70%)}
 .plate.dim{border-color:rgba(201,161,90,.3)}.plate.dim .n,.plate.dim .sc{color:#CDBBA0}.plate.dim{padding-left:9px}.nt{font-size:12px;color:#CDBBA0}.wf{width:17px;height:14px;flex:none}.sr.dim .sn,.sr.dim .pts_{color:#B8A78D}.sr.dim svg{opacity:.7}.non{border-color:#5A4630;color:#B8A78D}.bad{color:#FF9A8A;font-weight:600}
@@ -224,7 +234,7 @@ CSS = '''
 '''
 TALKB = f'<div class="ms">{msgs()}</div>{box()}'
 def head(x=''): return f'<div class="cth"><span class="ti">Table talk</span>{x}</div>'
-CHAT = f'<div class="ct">{head()}{TALKB}</div>'
+def chat(m): return f'<div class="ct">{head()}<div class="ms">{msgs(m.talk)}</div>{box()}</div>'
 
 BASIC = [('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)]
 def first(**k):
@@ -233,48 +243,48 @@ WIFI = '<svg class="wf" viewBox="0 0 20 16" aria-hidden="true"><path d="M3 6a10 
 AFTER = [('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 5, 0)]
 CHOOSE = play('Your cards', 'Choose cards', '1 to 3 cards, played as Queens', on=False)
 
-def nxt(n, body): return f'<div class="say"><b>Next round in {n}</b><span>{body}</span><div class="nx"><i style="width:{100 - n*25}%"></i></div></div>'
+def nxt(n, body): return f'<div class="say"><b>Next round in {n} s</b><span>{body}</span><div class="nx"><i style="width:{100 - n*25}%"></i></div></div>'
 def seating(m):
     rows = ''.join(f'<div><b class="no">{i + 1}</b>{who(o[0], o[0] in m.bots)}{o[0]}<small>{"starts" if i == 0 else ""}</small></div>' for i, o in enumerate(m.order))
     return f'<div class="dimmer"></div><div class="seating"><h3>Round {m.round}</h3>{rows}<p>Table card: <b>{m.table}s</b></p></div>'
 CALLED = dict(order=BASIC, turn=None, last='Sanne', cls='over_')
 BLUFF = [('Q', '♠', '', True), ('K', '♦', 'red', False)]
 NEXT = [('You', 13, 5, 0), ('Ada', 7, 5, 0), ('Sanne', 7, 5, 0), ('Max', 12, 5, 0)]
-DEAL = Moment(NEXT, None, None, table='King', pot=2, round_='V', hidden=True, cls='deal'); DEAL.over = seating(DEAL)
+DEAL = Moment(NEXT, None, None, table='King', pot=2, round_='V', talk=CAUGHT, hidden=True, cls='deal'); DEAL.over = seating(DEAL)
 
 MOMENTS = {
     '1-turn': ('1 · Your turn, cards chosen', first()),
     '2-choose': ('2 · Your turn, nothing chosen yet', first(sel=(), bubble=None, left=yours(28), right=CHOOSE)),
-    '3-waiting': ('3 · Another player\'s turn', Moment(AFTER, 'Ada', 'You', hand=HAND[1:4], left=says('Ada\'s turn', 'Ada can call you, or play', True), right=says('Up next', 'Max, then Sanne, then you'))),
-    '4-first': ('4 · New round: you start', Moment([('You', 13, 5, 0), ('Ada', 7, 5, 0), ('Sanne', 7, 5, 0), ('Max', 12, 5, 0)], 'You', None, table='King', pot=2, round_='V', hand=[('K', '♥', 'red'), ('A', '♣', ''), ('Q', '♠', ''), ('Q', '♦', 'red'), ('K', '♣', '')], sel=(0,),
+    '3-waiting': ('3 · Another player\'s turn', Moment(AFTER, 'Ada', 'You', hand=HAND[1:4], left=says('Ada\'s turn', 'Ada can call you, or play', True), talk=PLAYED, right=wait('Up next', 'Max, then Sanne, then you'))),
+    '4-first': ('4 · New round: you start', Moment([('You', 13, 5, 0), ('Ada', 7, 5, 0), ('Sanne', 7, 5, 0), ('Max', 12, 5, 0)], 'You', None, table='King', pot=2, round_='V', talk=CAUGHT, hand=[('K', '♥', 'red'), ('A', '♣', ''), ('Q', '♠', ''), ('Q', '♦', 'red'), ('K', '♣', '')], sel=(0,),
                 left=yours(30, '', 'You start this round.<br>There is nothing to call yet.'), right=play('1 card chosen', 'Play 1 as King', 'Choose 1 to 3 cards'))),
     '5-hidden': ('5 · Your cards hidden', first(sel=(), hidden=True, bubble=None, left=yours(19), right=play('Your cards are hidden', 'Choose cards', 'Show your cards to play', on=False, eye=False))),
-    '6-joined': ('6 · You joined during a round', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('Ada', 6, 5, 0)], 'Ada', 'Sanne', hand=[], out=[('You', 0, 0, 'next round')], left=says('Welcome', 'You get cards in the next round'), right=says('Ada\'s turn', 'Watch and chat meanwhile', True))),
+    '6-joined': ('6 · You joined during a round', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('Ada', 6, 5, 0)], 'Ada', 'Sanne', talk=[('Sanne', '2 real Queens 👀'), ('You', 'hi all 👋'), ('Max', 'welcome!')], hand=[], out=[('You', 0, 0, 'next round')], left=says('Welcome', 'You get cards in the next round'), right=says('Ada\'s turn', 'Watch and chat meanwhile', True))),
     '7-timed': ('7 · Timed game', first(goal='most points wins', clock='2:41', bubble=None)),
-    '8-tie': ('8 · Time is up: tiebreak', Moment([('Sanne', 14, 5, 0), ('Max', 14, 5, 0)], None, None, pot=1, round_='IX', hand=[], goal='most points wins', clock='0:00', out=[('You', 12, 0, 'watching'), ('Ada', 10, 0, 'watching')],
+    '8-tie': ('8 · Time is up: tiebreak', Moment([('Sanne', 14, 5, 0), ('Max', 14, 5, 0)], None, None, pot=1, round_='IX', talk=[('Max', '14 each!'), ('You', 'good luck, you two'), ('Sanne', 'bring it on 😏')], hand=[], goal='most points wins', clock='0:00', out=[('You', 12, 0, 'watching'), ('Ada', 10, 0, 'watching')],
                 over='<div class="dimmer"></div><div class="tie"><div class="rib">Time\'s up</div><h3>Sanne and Max are tied on 14</h3><p>They play on until one of them leads.<br>You can watch and chat.</p></div>')),
-    '9-offline': ('9 · A player is offline', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Max', 'Ada', hand=HAND[1:4], offline='Max', left=says('Max is offline', 'A card is played for Max in 12 s'), right=says('Seat held', 'for another 1:42'))),
+    '9-offline': ('9 · A player is offline', Moment([('Max', 11, 4, 1), ('Sanne', 8, 3, 2), ('You', 9, 3, 2), ('Ada', 6, 4, 1)], 'Max', 'Ada', hand=HAND[1:4], offline='Max', talk=[*PLAYED[2:], ('Max', 'brb, phone')], left=says('Max is offline', 'A card is played for Max in 12 s'), right=wait('Seat held', 'for another 1:42'))),
     '10-you-offline': ('10 · You are offline', first(sel=(), bubble=None, cls='gone', left=yours(0, '<button class="b wait" disabled>Call Liar</button>', 'After 15 s offline, a random card<br>is played for you'), right=play('Your cards', 'Choose cards', 'Waiting for the connection', on=False, eye=False),
                 over=f'<div class="lost">{WIFI}<b>Connection lost.</b> Reconnecting…</div>')),
     '11-call': ('11 · You call Liar', Moment(**CALLED, called=True, spot=('Sanne', 'You'), left=says('You call Sanne', 'The table goes quiet'), right=says('Cards up', 'Sanne claimed 2 Queens'))),
     '12-flip': ('12 · The cards turn over', Moment(**CALLED, spot=('Sanne',), reveal=BLUFF, left=says('Let\'s see…', 'Sanne claimed 2 Queens'), right=says('One is a King', 'That was a bluff'))),
-    '13-caught': ('13 · Caught bluffing, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 7, 3, 2), ('You', 13, 5, 0), ('Ada', 7, 5, 0)]}, reveal=BLUFF, verdict='Caught bluffing', gain={'Max': 1, 'Sanne': -1, 'You': 4, 'Ada': 1}, slump=('Sanne',), newpot=2,
+    '13-caught': ('13 · Caught bluffing, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 7, 3, 2), ('You', 13, 5, 0), ('Ada', 7, 5, 0)]}, reveal=BLUFF, verdict='Caught bluffing', gain={'Max': 1, 'Sanne': -1, 'You': 4, 'Ada': 1}, slump=('Sanne',), newpot=2, talk=CAUGHT,
                 left=says('+4 for you', '1 point and the pot of 3'), right=nxt(3, 'New seats, new cards'))),
-    '14-honest': ('14 · Told the truth, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 9, 3, 2), ('You', 8, 5, 0), ('Ada', 7, 5, 0)]}, reveal=[('Q', '♠', '', True), ('JKR', '★', 'jk', True)], verdict='Told the truth', gain={'Max': 1, 'Sanne': 1, 'You': -1, 'Ada': 1}, slump=('You',), newpot=2,
+    '14-honest': ('14 · Told the truth, new scores', Moment(**{**CALLED, 'order': [('Max', 12, 4, 1), ('Sanne', 9, 3, 2), ('You', 8, 5, 0), ('Ada', 7, 5, 0)]}, reveal=[('Q', '♠', '', True), ('JKR', '★', 'jk', True)], verdict='Told the truth', gain={'Max': 1, 'Sanne': 1, 'You': -1, 'Ada': 1}, slump=('You',), newpot=2, talk=[*TALK[1:], ('Max', 'told the truth 😮'), ('Sanne', 'told you 😏')],
                 left=says('−1 for you', 'A Joker counts as a Queen'), right=nxt(3, 'New seats, new cards'))),
-    '15-nocall': ('15 · Round without a call', Moment([('Max', 12, 0, 5), ('Sanne', 9, 0, 5), ('You', 10, 0, 5), ('Ada', 7, 0, 5)], None, None, hand=[], newpot=4, gain={'Max': 1, 'Sanne': 1, 'You': 1, 'Ada': 1},
+    '15-nocall': ('15 · Round without a call', Moment([('Max', 12, 0, 5), ('Sanne', 9, 0, 5), ('You', 10, 0, 5), ('Ada', 7, 0, 5)], None, None, hand=[], newpot=4, talk=[*PLAYED[2:], ('Max', 'nobody dares? 😄')], gain={'Max': 1, 'Sanne': 1, 'You': 1, 'Ada': 1},
                 left=says('Nobody called', 'Everyone gets 1 point'), right=nxt(3, 'The pot grows to 4'))),
     '16-seats': ('16 · Dealer\'s card: new order', DEAL),
-    '17-three': ('17 · Table with 3 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
-    '18-two': ('18 · Table with 2 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0)], 'You', 'Sanne', sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
+    '17-three': ('17 · Table with 3 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0), ('Ada', 6, 5, 0)], 'You', 'Sanne', talk=[TALK[0], ('You', 'we get you next time'), TALK[-1]], sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
+    '18-two': ('18 · Table with 2 players', Moment([('Sanne', 8, 3, 2), ('You', 9, 5, 0)], 'You', 'Sanne', talk=[('Sanne', 'just the two of us'), ('You', 'no mercy 😏'), TALK[-1]], sel=(0, 4), left=yours(), right=play('2 cards chosen', 'Play 2 as Queens', 'Choose 1 to 3 cards'))),
 }
 
 def options(cam):
-    m = first(); top, svg = scene_svg(cam, m); chat = ph.ib('chat', 'Chat'); r = room(cam, svg, m)
+    m = first(); top, svg = scene_svg(cam, m); icon = ph.ib('chat', 'Chat'); r = room(cam, svg, m)
     narrow = '<style>.nar .act{width:150px}.nar .act.l{left:158px}.nar .act.r{right:158px}.nar .b{font-size:12px;letter-spacing:.03em}.nar .ah{font-size:20px;gap:7px;white-space:nowrap}.nar .clk{font-size:13px}.nar .act.l,.nar .act.r{width:154px}.nar .hand .cd{margin:0 -7px}</style>'
     return top, {
-        'a': ('A · Chat under the turn order, always open', TOP('') + side(m, CHAT) + r),
-        'b': ('B · Chat behind the icon: whole room when closed, looks like D when open', TOP(chat.replace('class="ib"', 'class="ib bdg"')) + side(m) + r),
+        'a': ('A · Chat under the turn order, always open', TOP('') + side(m, chat(m)) + r),
+        'b': ('B · Chat behind the icon: whole room when closed, looks like D when open', TOP(icon.replace('class="ib"', 'class="ib bdg"')) + side(m) + r),
         'c': ('C · Small chat window in the corner of the room', TOP('') + side(m) + r.replace('<div class="hand">', f'<div class="flo">{TALKB}</div><div class="hand">')),
         'd': ('D · Chat column on the right, room cut narrower', TOP('') + side(m) + f'<div class="nar">{narrow}<div style="position:absolute;left:300px;top:0;width:680px;height:800px;overflow:hidden">{r.replace("left:300px", "left:-150px")}</div></div><div class="pan" style="background:#1A0E11;box-shadow:none">{head()}{TALKB}</div>'),
     }
@@ -300,5 +310,5 @@ if __name__ == '__main__':
         for k, (cap, body) in o.items(): save('chat-' + k, top, cap, body)
     for k, (cap, m) in MOMENTS.items():
         if want and k.split('-')[0] not in want: continue
-        top, svg = scene_svg(cam, m, look); save(pre + k, top, cap, TOP('', m.clock) + side(m, CHAT) + room(cam, svg, m))
+        top, svg = scene_svg(cam, m, look); save(pre + k, top, cap, TOP('', m.clock) + side(m, chat(m)) + room(cam, svg, m))
     print('ok')

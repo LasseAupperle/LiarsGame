@@ -12,7 +12,7 @@ if __name__ == '__main__':
         cam = Cam(**CAMP); m = gs.first(); start = gs.first(order=[(n, 0, 5, 0) for n, *_ in m.order], last=None)
         for k, name in NAMES.items():
             for pre, mo in (('final', m), ('pic', start)):
-                top, svg = gs.scene_svg(cam, mo, k); gs.save('x', top, name, gs.TOP() + gs.side(m, gs.CHAT) + gs.room(cam, svg, m))
+                top, svg = gs.scene_svg(cam, mo, k); gs.save('x', top, name, gs.TOP() + gs.side(m, gs.chat(m)) + gs.room(cam, svg, m))
                 os.replace(os.path.join(ph.BASE, 'out', 'gs-x.dc.html'), os.path.join(ph.BASE, 'out', f'{pre}-{k}.dc.html'))
         os._exit(0)
     ph.setup(ph.hb, pr.sp, pr.tr, pr.jb); cam = pr.camera(); m = gs.first()

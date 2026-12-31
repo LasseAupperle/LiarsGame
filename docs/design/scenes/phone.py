@@ -149,7 +149,8 @@ def club_chair_arm(cam, rid, k):
     return s
 
 # ---------------------------------------------------------------- the phone screen around it (approved phone design)
-ICON = {'stats': '<path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ICON = {'close': '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+        'stats': '<path d="M4 20V11h5v9M9.5 20V5h5v15M15 20v-6h5v6M3 20h18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
         'chat': '<path d="M12 4a8 8 0 1 1-3.6 15.1L4 20l1.1-4A8 8 0 0 1 12 4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
         'more': '<g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g>'}
 def ib(n, l): return f'<button class="ib" aria-label="{l}"><svg viewBox="0 0 24 24" aria-hidden="true">{ICON[n]}</svg></button>'

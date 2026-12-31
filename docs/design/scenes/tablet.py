@@ -28,11 +28,11 @@ def up(m=None, over='', on=None):
     top = gs.TOP('', m.clock).replace(menu, f'<span class="rp">Round <b>{m.round}</b></span><span class="rp">Pot <b>{gs.pot(m)}</b></span>{chat}{menu}')
     if on: top = top.replace(f'aria-label="{on}">', f'aria-label="{on}" style="background:rgba(201,161,90,.2);border-radius:8px">', 1)
     return (top + f'<div class="gr">{rows}</div><div style="position:absolute;top:176px;left:0;width:820px;height:888px;overflow:hidden" class="stage_ st2 {m.cls}">{fit(a, 820, 888, 1.2, -178, 0)}{b}</div>'
-            f'<div class="ctb">{gs.msg("Sanne", "no way you have 2 👀")}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>') + m.over + over
+            f'<div class="ctb">{gs.msg(*m.talk[-1])}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>') + m.over + over
 def side(m=None, over='', on=None):
     m = m or YOURS(); a, b = split(m); top = gs.TOP('', m.clock)
     if on: top = top.replace(f'aria-label="{on}">', f'aria-label="{on}" style="background:rgba(201,161,90,.2);border-radius:8px">', 1)
-    return top + gs.side(m, gs.CHAT) + f'<div class="stage_ {m.cls}" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>' + over
+    return top + gs.side(m, gs.chat(m)) + f'<div class="stage_ {m.cls}" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>' + over
 
 CALM = lambda: gs.first(sel=(), bubble=None, left=gs.yours(28), right=gs.CHOOSE)
 TOUCH = lambda x: x.replace('As on phone', 'As on this tablet').replace('Click', 'Tap')
@@ -75,7 +75,7 @@ U_('c1-reveal', 'Caught bluffing', lambda: up(M('13')))
 U_('c2-waiting', 'Another player\'s turn', lambda: up(M('3')))
 U_('c3-seats', 'New round, new seats', lambda: up(M('16')))
 U_('c4-menu', 'Menu in the game, host', lambda: up(M('9'), MENU(), 'Menu'))
-U_('c5-chat', 'Table talk opened', lambda: up(None, DM + f'<div class="talk" role="dialog" aria-label="Table talk">{gs.head(ib("close", "Close"))}<div class="ms">{gs.msgs([("Max", "hi all 👋"), ("Sanne", "ready when you are"), ("Ada", "good luck, everyone"), *gs.TALK])}</div>{gs.box()}</div>', 'Chat'))
+U_('c5-chat', 'Table talk opened', lambda: up(None, DM + f'<div class="talk" role="dialog" aria-label="Table talk">{gs.head(ib("close", "Close"))}<div class="ms">{gs.msgs([("Max", "hi all 👋"), ("Sanne", "ready when you are"), ("You", "good luck, everyone"), *gs.TALK])}</div>{gs.box()}</div>', 'Chat'))
 U_('c6-offline', 'A player is offline, host', lambda: up(M('9'), ask('Max is offline', OFF, fig('Max', off=True), 345)))
 U_('d1-rooms', 'Your room', lambda: up(CALM(), rooms(740)))
 U_('d2-display', 'Settings: display', lambda: up(CALM(), settings(0, 760)))
