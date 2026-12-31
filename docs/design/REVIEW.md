@@ -62,7 +62,7 @@ Same pages, second check on 31 December 2026: 11 more mistakes found and fixed, 
 
 The last two sets were drawn on 31 December 2026: the compact table on phones (page "Compact table (phone)", option C chosen: a list with the played cards, on phones only, in all four rooms) and the other screens on tablets (page "Tablets", approved on 31 December 2026). The pages "Game screen" and "Game in the other rooms" were approved on 31 December 2026, after both checks.
 
-The host tools during a game, the notice about a seat at another table, and the screens for small phones and phones on their side (bottom of "All other screens" and "Compact table") were drawn on 31 December 2026, checked in five rounds, and approved the same day. The rules from it are in `docs/SPEC.md` §5.14, "On every screen size". With this all pages are approved.
+The host tools during a game, the notice about a seat at another table, and the screens for small phones and phones on their side (bottom of "All other screens" and "Compact table") were drawn on 31 December 2026, checked in four rounds, and approved the same day. The rules from it are in `docs/SPEC.md` §5.14, "On every screen size". With this all pages are approved.
 
 | # | Missing |
 |---|---|
