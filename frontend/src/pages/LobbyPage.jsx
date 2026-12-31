@@ -2,7 +2,7 @@
  * LobbyPage.jsx - Choose between creating, joining, or browsing lobbies
  */
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import LobbyCreate from '../components/Lobby/LobbyCreate';
 import LobbyJoin from '../components/Lobby/LobbyJoin';
 import LobbyBrowse from '../components/Lobby/LobbyBrowse';
@@ -13,6 +13,11 @@ export default function LobbyPage() {
   const [mode, setMode] = useState(null); // null | create | join | browse
   const [prefilledCode, setPrefilledCode] = useState('');
   const { gameCode } = useGame();
+
+  // Seated: after leaving the table you come back to the menu, not to the form
+  useEffect(() => {
+    if (gameCode) { setMode(null); setPrefilledCode(''); }
+  }, [gameCode]);
 
   if (gameCode) {
     return <LobbyRoom />;

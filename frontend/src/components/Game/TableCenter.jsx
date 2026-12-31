@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import useGame from '../../hooks/useGame';
+import useUIStore from '../../store/uiStore';
 import DiscardPile from './DiscardPile';
 
 const CARD_IMAGES = {
@@ -57,7 +58,11 @@ export default function TableCenter() {
   // Trigger round transition overlay when round number increments
   useEffect(() => {
     if (roundNumber > 0 && roundNumber !== prevRoundRef.current && prevRoundRef.current > 0) {
-      setRoundTransition({ roundNumber, lastResult: tableDisplay });
+      // "Time's up" announces this round already: don't replace it (SPEC §2.5)
+      const shown = useUIStore.getState().roundTransition;
+      if (!(shown?.timeUp && shown.roundNumber === roundNumber)) {
+        setRoundTransition({ roundNumber, lastResult: tableDisplay });
+      }
     }
     prevRoundRef.current = roundNumber;
   }, [roundNumber]);

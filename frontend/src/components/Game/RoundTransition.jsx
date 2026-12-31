@@ -1,10 +1,15 @@
 import { useEffect } from 'react';
 import useGame from '../../hooks/useGame';
+import useGameStore from '../../store/gameStore';
 
 export default function RoundTransition() {
   const { roundTransition, clearRoundTransition, clearTableDisplay } = useGame();
 
-  const dismiss = () => { clearRoundTransition(); clearTableDisplay(); };
+  const dismiss = () => {
+    clearRoundTransition();
+    // Clear the old round, never a play that was already made in the new one (SPEC §2.5)
+    if (useGameStore.getState().history.length === 0) clearTableDisplay();
+  };
 
   useEffect(() => {
     if (!roundTransition) return;

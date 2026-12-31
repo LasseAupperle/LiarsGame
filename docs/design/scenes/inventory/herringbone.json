@@ -1,0 +1,290 @@
+{
+ "frame": 0,
+ "classes": [
+  {
+   "name": "people",
+   "expect": [
+    "same head size at same distance",
+    "neck",
+    "two arms or hidden",
+    "hands",
+    "feet on floor + contact shadow",
+    "rim light toward nearest light",
+    "lit fill",
+    "shoes"
+   ],
+   "items": [
+    {
+     "name": "Sanne",
+     "box": [
+      575,
+      280,
+      115,
+      125
+     ]
+    },
+    {
+     "name": "Ada",
+     "box": [
+      735,
+      270,
+      115,
+      135
+     ]
+    },
+    {
+     "name": "Max",
+     "box": [
+      890,
+      280,
+      115,
+      125
+     ]
+    },
+    {
+     "name": "woman at gramophone",
+     "box": [
+      498,
+      185,
+      70,
+      180
+     ]
+    },
+    {
+     "name": "butler",
+     "box": [
+      1150,
+      180,
+      100,
+      190
+     ]
+    },
+    {
+     "name": "You",
+     "box": [
+      700,
+      540,
+      200,
+      150
+     ]
+    }
+   ]
+  },
+  {
+   "name": "furniture-and-props",
+   "expect": [
+    "stands on floor",
+    "contact shadow",
+    "perspective",
+    "materials read",
+    "nothing floating",
+    "every side the camera can see is drawn"
+   ],
+   "items": [
+    {
+     "name": "gramophone + cabinet",
+     "box": [
+      380,
+      165,
+      150,
+      200
+     ]
+    },
+    {
+     "name": "floor lamp",
+     "box": [
+      300,
+      170,
+      90,
+      210
+     ]
+    },
+    {
+     "name": "fireplace",
+     "box": [
+      1000,
+      195,
+      160,
+      160
+     ]
+    },
+    {
+     "name": "drinks trolley",
+     "box": [
+      1125,
+      325,
+      140,
+      160
+     ]
+    },
+    {
+     "name": "rug",
+     "box": [
+      350,
+      470,
+      880,
+      330
+     ]
+    },
+    {
+     "name": "poker table",
+     "box": [
+      445,
+      385,
+      690,
+      245
+     ]
+    },
+    {
+     "name": "record sleeves",
+     "box": [
+      380,
+      320,
+      60,
+      50
+     ]
+    }
+   ]
+  },
+  {
+   "name": "walls",
+   "expect": [
+    "wallpaper scale consistent",
+    "wainscot trim",
+    "mirror hangs on wall",
+    "sconces mounted"
+   ],
+   "items": [
+    {
+     "name": "mirror",
+     "box": [
+      720,
+      75,
+      140,
+      120
+     ]
+    },
+    {
+     "name": "sconces",
+     "box": [
+      600,
+      150,
+      380,
+      40
+     ]
+    },
+    {
+     "name": "wainscot",
+     "box": [
+      300,
+      230,
+      700,
+      110
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lights",
+   "expect": [
+    "visible source",
+    "glow",
+    "light lands somewhere",
+    "shadows point away"
+   ],
+   "items": [
+    {
+     "name": "pendants",
+     "box": [
+      670,
+      295,
+      220,
+      75
+     ]
+    },
+    {
+     "name": "fire + candles",
+     "box": [
+      1000,
+      195,
+      150,
+      155
+     ]
+    },
+    {
+     "name": "floor lamp",
+     "box": [
+      300,
+      170,
+      90,
+      210
+     ]
+    },
+    {
+     "name": "sconce L",
+     "box": [
+      610,
+      150,
+      45,
+      40
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drinks",
+   "expect": [
+    "glass + highlight",
+    "liquid",
+    "stands on a surface or held"
+   ],
+   "items": [
+    {
+     "name": "rail drinks",
+     "box": [
+      560,
+      365,
+      380,
+      45
+     ]
+    },
+    {
+     "name": "your drink",
+     "box": [
+      660,
+      555,
+      260,
+      45
+     ]
+    },
+    {
+     "name": "trolley",
+     "box": [
+      1150,
+      330,
+      100,
+      60
+     ]
+    },
+    {
+     "name": "butler tray",
+     "box": [
+      1205,
+      218,
+      45,
+      55
+     ]
+    },
+    {
+     "name": "woman's coupe",
+     "box": [
+      500,
+      230,
+      24,
+      28
+     ]
+    }
+   ]
+  }
+ ]
+}

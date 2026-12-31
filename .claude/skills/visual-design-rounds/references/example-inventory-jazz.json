@@ -1,0 +1,58 @@
+{
+  "frame": 1,
+  "classes": [
+    { "name": "people-seated-players",
+      "expect": ["same head size", "neck", "shoulders into table (no gap, no stripe)", "colour outline + hat", "lower body hidden by table", "chair behind", "lamp light on top"],
+      "items": [
+        { "name": "Sanne", "box": [575, 280, 115, 125] },
+        { "name": "Ada", "box": [735, 270, 115, 135] },
+        { "name": "Max", "box": [890, 280, 115, 125] },
+        { "name": "You (foreground)", "box": [720, 540, 160, 120] } ] },
+    { "name": "people-standing-npc",
+      "expect": ["same head size", "neck", "two arms (or one hidden behind something)", "hands", "legs + feet on floor or hidden by counter", "contact shadow", "rim light on the side of the nearest light", "lit gradient fill (not flat black)"],
+      "items": [
+        { "name": "waiter", "box": [480, 180, 90, 200] },
+        { "name": "woman at bar", "box": [985, 215, 70, 195] },
+        { "name": "man at bar", "box": [1050, 230, 80, 245] },
+        { "name": "bartender", "box": [1160, 210, 110, 110] } ] },
+    { "name": "people-band",
+      "expect": ["same head size", "neck", "arms on the instrument", "feet on stage or seated on stool/bench", "stage contact shadow", "curtain shadow offset the same way", "warm rim light from the spots"],
+      "items": [
+        { "name": "bassist", "box": [555, 120, 75, 180] },
+        { "name": "sax", "box": [655, 140, 75, 160] },
+        { "name": "drummer", "box": [820, 160, 90, 130] },
+        { "name": "pianist", "box": [895, 165, 60, 105] } ] },
+    { "name": "seating-and-tables",
+      "expect": ["every leg/base reaches the floor", "contact shadow", "same camera perspective", "nothing floating", "wood/brass/leather materials"],
+      "items": [
+        { "name": "poker table", "box": [445, 385, 690, 245] },
+        { "name": "cafe table + chairs", "box": [375, 270, 150, 160] },
+        { "name": "bar stools", "box": [1030, 270, 160, 260] },
+        { "name": "sax stool + mic", "box": [655, 230, 85, 75] },
+        { "name": "piano + bench", "box": [895, 140, 200, 150] },
+        { "name": "your chair", "box": [720, 620, 160, 180] } ] },
+    { "name": "drinks-and-glassware",
+      "expect": ["glass outline + rim highlight", "liquid with surface", "stands on a surface (rail, counter, table, tray)", "size matches distance"],
+      "items": [
+        { "name": "rail drinks (players)", "box": [560, 365, 380, 45] },
+        { "name": "your drink + chips", "box": [660, 555, 260, 45] },
+        { "name": "bar counter", "box": [1100, 240, 130, 120] },
+        { "name": "waiter tray", "box": [480, 230, 60, 45] },
+        { "name": "guests' drinks", "box": [980, 265, 80, 140] },
+        { "name": "cafe glass", "box": [430, 305, 50, 40] } ] },
+    { "name": "lights",
+      "expect": ["visible source", "glow around source", "light pool where it lands", "shadows point away from it"],
+      "items": [
+        { "name": "pendant lamps", "box": [670, 290, 220, 70] },
+        { "name": "candelabra", "box": [1020, 180, 50, 50] },
+        { "name": "cafe candle", "box": [415, 300, 50, 45] },
+        { "name": "neon sign + back bar", "box": [1140, 90, 140, 130] },
+        { "name": "footlights + stage edge", "box": [300, 290, 980, 40] } ] },
+    { "name": "labels-and-ui",
+      "expect": ["readable", "no overlap with art or each other", "same style"],
+      "items": [
+        { "name": "player plaques", "box": [560, 385, 450, 25] },
+        { "name": "your plaque", "box": [820, 570, 100, 30] },
+        { "name": "sidebar edge", "box": [270, 60, 80, 400] } ] }
+  ]
+}

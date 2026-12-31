@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import useGame from '../../hooks/useGame';
+import useUIStore, { toast } from '../../store/uiStore';
 
 const SESSION_KEY = 'lg_session';
 
@@ -7,8 +8,8 @@ export default function LobbyBrowse({ onBack, onJoinWithCode }) {
   const [lobbies, setLobbies] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-  const [rejoinable, setRejoinable] = useState(null); // { lobbyCode, playerId, playerName } | null
-  const { emit, connected, setPlayerId, setPlayerName, setGameCode, acceptGameState, setStatus, setMyHand, saveSession } = useGame();
+  const [rejoinable, setRejoinable] = useState(null); // stored session { gameCode, sessionToken, playerName } | null
+  const { emit, connected, setPlayerId, setSessionToken, setPlayerName, setGameCode, acceptGameState, setStatus, setMyHand, saveSession, setPlayers, setGameSettings, setHostId } = useGame();
   const timeoutRef = useRef(null);
 
   const fetchLobbies = () => {
@@ -40,7 +41,7 @@ export default function LobbyBrowse({ onBack, onJoinWithCode }) {
       const raw = localStorage.getItem(SESSION_KEY);
       if (raw) {
         const session = JSON.parse(raw);
-        emit('game:checkRejoin', { lobbyCode: session.gameCode, playerId: session.playerId }, (res) => {
+        emit('game:checkRejoin', { lobbyCode: session.gameCode, token: session.sessionToken }, (res) => {
           if (res?.canRejoin) setRejoinable(session);
           else localStorage.removeItem(SESSION_KEY);
         });
@@ -55,19 +56,28 @@ export default function LobbyBrowse({ onBack, onJoinWithCode }) {
 
   const handleRejoin = () => {
     if (!rejoinable) return;
-    emit('game:rejoin', rejoinable.gameCode, rejoinable.playerId, (res) => {
+    emit('game:rejoin', rejoinable.gameCode, rejoinable.sessionToken, (res) => {
       if (res.success) {
         setPlayerName(rejoinable.playerName);
-        setPlayerId(rejoinable.playerId);
+        setPlayerId(res.playerId);
+        setSessionToken(rejoinable.sessionToken);
+        useUIStore.getState().setChat(rejoinable.gameCode, res.chat);
         setGameCode(rejoinable.gameCode);
-        acceptGameState(res.gameState);
-        if (res.hand) setMyHand(res.hand);
-        setStatus('playing');
+        if (res.phase === 'lobby') {
+          setPlayers(res.players || []);
+          setHostId(res.host || null);
+          setStatus('lobby');
+        } else {
+          acceptGameState(res.gameState);
+          if (res.hand) setMyHand(res.hand);
+          if (res.settings) setGameSettings(res.settings, res.endTime || null);
+          setStatus('playing');
+        }
         saveSession();
       } else {
         localStorage.removeItem(SESSION_KEY);
         setRejoinable(null);
-        alert('Could not rejoin: ' + res.message);
+        toast('Could not rejoin: ' + res.message, 'error');
       }
     });
   };

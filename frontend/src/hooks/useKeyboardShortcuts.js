@@ -9,6 +9,7 @@
 import { useEffect } from 'react';
 import useGame from './useGame';
 import useSound from './useSound';
+import { toast } from '../store/uiStore';
 
 const useKeyboardShortcuts = () => {
   const {
@@ -21,7 +22,7 @@ const useKeyboardShortcuts = () => {
     myHand,
     toggleSound,
     toggleCardsHidden,
-    history
+    canCallLiar
   } = useGame();
   const { playSound } = useSound();
 
@@ -34,6 +35,9 @@ const useKeyboardShortcuts = () => {
       ) {
         return;
       }
+
+      // Ctrl+L, Cmd+C and so on belong to the browser (SPEC §2.5)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       // Number keys 1-9: Select card by position
       if (e.key >= '1' && e.key <= '9') {
@@ -51,18 +55,18 @@ const useKeyboardShortcuts = () => {
           if (response.success) {
             clearSelection();
           } else {
-            alert('Error: ' + response.message);
+            toast(response.message, 'error');
           }
         });
         e.preventDefault();
       }
 
-      // L: Call Liar (only when it's your turn AND there's a previous play)
-      if ((e.key === 'l' || e.key === 'L') && isYourTurn && history.length > 0) {
+      // L: Call Liar (only when it's allowed: your turn, on someone else's play)
+      if ((e.key === 'l' || e.key === 'L') && canCallLiar) {
         playSound('liar-call');
         emit('game:callLiar', gameCode, (response) => {
           if (!response.success) {
-            alert('Error: ' + response.message);
+            toast(response.message, 'error');
           }
         });
         e.preventDefault();
@@ -71,8 +75,9 @@ const useKeyboardShortcuts = () => {
       // C: Copy lobby code
       if (e.key === 'c' || e.key === 'C') {
         if (gameCode) {
-          navigator.clipboard.writeText(gameCode);
-          alert('Lobby code copied!');
+          navigator.clipboard?.writeText(gameCode)
+            .then(() => toast('Lobby code copied', 'success', 2000))
+            .catch(() => toast(`Lobby code: ${gameCode}`, 'info'));
         }
         e.preventDefault();
       }
@@ -102,7 +107,7 @@ const useKeyboardShortcuts = () => {
     myHand,
     toggleSound,
     toggleCardsHidden,
-    history,
+    canCallLiar,
     playSound
   ]);
 };

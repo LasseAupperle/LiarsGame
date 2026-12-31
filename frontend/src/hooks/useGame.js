@@ -11,6 +11,9 @@ const useGame = () => {
   const uiStore = useUIStore();
   const socketHook = useSocket();
 
+  const isYourTurn = !!gameStore.playerId && gameStore.currentPlayerId === gameStore.playerId;
+  const lastPlay = gameStore.history[gameStore.history.length - 1];
+
   return {
     // Game state
     gameCode: gameStore.gameCode,
@@ -22,7 +25,9 @@ const useGame = () => {
     currentPlayerId: gameStore.currentPlayerId,
     history: gameStore.history,
     roundNumber: gameStore.roundNumber,
-    isYourTurn: gameStore.currentPlayerId === gameStore.playerId,
+    isYourTurn,
+    // Never on your own play, e.g. when everyone else is out of cards (SPEC §1.4)
+    canCallLiar: isYourTurn && !!lastPlay && lastPlay.playerId !== gameStore.playerId,
 
     // Game actions
     ...gameStore,

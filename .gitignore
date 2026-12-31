@@ -38,5 +38,8 @@ coverage/
 temp/
 cache/
 
-# Redis
-dump.rdb
+
+
+e2e-dist/
+test-results/
+playwright-report/

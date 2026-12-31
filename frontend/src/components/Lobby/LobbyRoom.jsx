@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import useGame from '../../hooks/useGame';
+import useGameStore from '../../store/gameStore';
+import useUIStore, { toast } from '../../store/uiStore';
 
 const AVATAR_COLORS = ['#6c5ce7', '#00b894', '#e17055', '#0984e3', '#fd79a8', '#fdcb6e'];
 
@@ -16,10 +18,11 @@ export default function LobbyRoom() {
     gameCode,
     playerId,
     players,
+    hostId,
+    setHostId,
     setPlayers,
     setStatus,
     acceptGameState,
-    setMyHand,
     setGameSettings,
     gameSettings,
     emit,
@@ -37,44 +40,46 @@ export default function LobbyRoom() {
     const handleLobbyUpdate = (data) => {
       if (data.lobbyCode === gameCode) {
         setPlayers(data.players);
+        if (data.host) setHostId(data.host);
+        if (data.settings) setGameSettings(data.settings);
       }
-    };
-
-    const handleGameStart = (data) => {
-      if (data.gameState) {
-        acceptGameState(data.gameState);
-        if (data.settings) setGameSettings(data.settings, data.endTime || null);
-        setStatus('playing');
-      }
-    };
-
-    const handleHand = (hand) => {
-      setMyHand(hand);
     };
 
     on('lobby:updated', handleLobbyUpdate);
-    on('game:started', handleGameStart);
-    on('game:hand', handleHand);
 
     return () => {
       off('lobby:updated', handleLobbyUpdate);
-      off('game:started', handleGameStart);
-      off('game:hand', handleHand);
     };
-  }, [connected, gameCode, setPlayers, setStatus, acceptGameState, setMyHand, on, off]);
+  }, [connected, gameCode, setPlayers, setHostId, setGameSettings, on, off]);
+
+  const hostPlayerId = hostId ?? players.find(p => !p.isBot)?.id;
+  const isHost = hostPlayerId === playerId;
 
   useEffect(() => {
-    const isHost = players.length > 0 && players[0].id === playerId;
     setCanStart(isHost && players.length >= 2 && players.length <= 4);
-  }, [players, playerId]);
+  }, [players, isHost]);
+
+  const handleAddBot = () => {
+    emit('lobby:addBot', (res) => {
+      if (!res?.success) toast(res?.message || 'Could not add bot', 'error');
+    });
+  };
+
+  const handleRemoveBot = (botId) => {
+    emit('lobby:removeBot', botId, (res) => {
+      if (!res?.success) toast(res?.message || 'Could not remove bot', 'error');
+    });
+  };
 
   const handleStartGame = () => {
     emit('lobby:start', (response) => {
       if (response.success && response.gameState) {
+        // useGlobalGameEvents handles game:started; this covers a missed event
         acceptGameState(response.gameState);
+        if (response.settings) setGameSettings(response.settings, response.endTime || null);
         setStatus('playing');
       } else if (!response.success) {
-        alert('Error starting game: ' + response.message);
+        toast('Could not start: ' + response.message, 'error');
       }
     });
   };
@@ -82,7 +87,9 @@ export default function LobbyRoom() {
   const handleLeaveLobby = () => {
     emit('lobby:leave', (response) => {
       if (response.success) {
-        window.location.href = '/';
+        // No page reload: that would also reset the sound settings
+        useGameStore.getState().reset();
+        useUIStore.getState().reset();
       }
     });
   };
@@ -93,8 +100,6 @@ export default function LobbyRoom() {
       setTimeout(() => setCopied(false), 2000);
     });
   };
-
-  const isHost = players.length > 0 && players[0].id === playerId;
 
   const modeBadgeText = gameSettings?.mode === 'short'
     ? 'Short Game — 10 pts'
@@ -118,32 +123,49 @@ export default function LobbyRoom() {
       <div className="lobby-players-section">
         <h3>Players ({players.length}/4)</h3>
         <div className="lobby-avatars">
-          {players.map((player, index) => (
-            <div key={player.id} className="player-avatar-wrap">
-              {index === 0 && <span className="host-crown">👑</span>}
+          {players.map((player) => (
+            <div key={player.id} className={`player-avatar-wrap${player.connected === false ? ' avatar-offline' : ''}`}>
+              {player.id === hostPlayerId && <span className="host-crown">👑</span>}
+              {isHost && player.isBot && (
+                <button className="bot-remove" onClick={() => handleRemoveBot(player.id)} title={`Remove ${player.name}`} aria-label={`Remove ${player.name}`}>×</button>
+              )}
               <div
-                className="player-avatar"
+                className={`player-avatar${player.isBot ? ' player-avatar-bot' : ''}`}
                 style={{ backgroundColor: getAvatarColor(player.name) }}
               >
-                {getInitials(player.name)}
+                {player.isBot ? '🤖' : getInitials(player.name)}
               </div>
               <span className="avatar-name">
                 {player.name}
                 {player.id === playerId && ' (You)'}
+                {player.connected === false && ' ⚡'}
               </span>
             </div>
           ))}
           {Array.from({ length: 4 - players.length }).map((_, i) => (
             <div key={`empty-${i}`} className="player-avatar-wrap">
-              <div className="player-avatar player-avatar-empty">+</div>
-              <span className="avatar-name">Waiting...</span>
+              {isHost && i === 0 ? (
+                <>
+                  <button className="player-avatar player-avatar-empty add-bot-slot" onClick={handleAddBot} title="Add a bot">🤖</button>
+                  <span className="avatar-name">Add bot</span>
+                </>
+              ) : (
+                <>
+                  <div className="player-avatar player-avatar-empty">+</div>
+                  <span className="avatar-name">Waiting...</span>
+                </>
+              )}
             </div>
           ))}
         </div>
       </div>
 
       <div className="lobby-status">
-        {players.length < 2 && <p className="waiting-text">Need at least 2 players to start</p>}
+        {players.length < 2 && (
+          <p className="waiting-text">
+            Need at least 2 players to start{isHost ? ' — share the code or add a bot' : ''}
+          </p>
+        )}
         {players.length >= 2 && !isHost && <p className="waiting-text">Waiting for host to start...</p>}
       </div>
 

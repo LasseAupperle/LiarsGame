@@ -3,14 +3,17 @@
  */
 
 class Player {
-  constructor(id, name) {
+  constructor(id, name, { isBot = false } = {}) {
     this.id = id;
     this.name = name;
+    this.isBot = isBot;          // Server-controlled player (SPEC §2.2)
     this.hand = [];              // Cards in hand
     this.mainScore = 0;          // Primary score (round wins)
-    this.bonusModifier = 0;      // Liar bonus tracker
     this.spectator = false;      // True if in tie-break and not top scorer
     this.cardsPlayedCount = 0;   // Cards played in current turn
+    this.connected = true;       // Has a live socket (SPEC §2.1)
+    this.left = false;           // Removed after grace period / left the game
+    this.outOfTiebreak = false;  // Was gone when a timed game ran out (SPEC §1.7)
   }
 
   addCard(card) {
@@ -29,8 +32,13 @@ class Player {
   }
 
   removeCards(cardIndices) {
-    // Sort indices in reverse to avoid shifting issues
-    const sorted = cardIndices.sort((a, b) => b - a);
+    // Validate everything first so a bad request never leaves the hand half-modified
+    const valid = cardIndices.every(i => Number.isInteger(i) && i >= 0 && i < this.hand.length);
+    if (!valid || new Set(cardIndices).size !== cardIndices.length) {
+      throw new Error('Invalid card index');
+    }
+    // Remove in descending order to avoid index shifting; don't mutate the caller's array
+    const sorted = [...cardIndices].sort((a, b) => b - a);
     return sorted.map(idx => this.removeCard(idx));
   }
 
@@ -42,17 +50,15 @@ class Player {
     this.mainScore = Math.max(0, this.mainScore + delta);
   }
 
-  updateBonusModifier(delta) {
-    this.bonusModifier = Math.max(0, this.bonusModifier + delta);
-  }
-
   getState() {
     return {
       id: this.id,
       name: this.name,
+      isBot: this.isBot,
       mainScore: this.mainScore,
-      bonusModifier: this.bonusModifier,
       spectator: this.spectator,
+      left: this.left,
+      connected: this.connected,
       cardsLeft: this.hand.length,
       cardsPlayedCount: this.cardsPlayedCount
     };

@@ -1,0 +1,312 @@
+{
+ "frame": 0,
+ "classes": [
+  {
+   "name": "people-seated-players",
+   "expect": [
+    "same head size",
+    "neck",
+    "body runs into table (no gap/stripe)",
+    "colour outline + hat",
+    "chair behind",
+    "lamp light on top"
+   ],
+   "items": [
+    {
+     "name": "Sanne",
+     "box": [
+      575,
+      280,
+      115,
+      125
+     ]
+    },
+    {
+     "name": "Ada",
+     "box": [
+      735,
+      270,
+      115,
+      135
+     ]
+    },
+    {
+     "name": "Max",
+     "box": [
+      890,
+      280,
+      115,
+      125
+     ]
+    },
+    {
+     "name": "You",
+     "box": [
+      700,
+      540,
+      200,
+      150
+     ]
+    }
+   ]
+  },
+  {
+   "name": "people-standing",
+   "expect": [
+    "same head size at same distance",
+    "neck",
+    "two arms (or hidden)",
+    "hands",
+    "legs+feet on floor or hidden by counter/table",
+    "contact shadow",
+    "rim light toward nearest light",
+    "lit gradient fill"
+   ],
+   "items": [
+    {
+     "name": "doorman",
+     "box": [
+      975,
+      135,
+      95,
+      200
+     ]
+    },
+    {
+     "name": "flapper",
+     "box": [
+      1060,
+      175,
+      60,
+      155
+     ]
+    },
+    {
+     "name": "suit guest",
+     "box": [
+      1110,
+      165,
+      70,
+      140
+     ]
+    },
+    {
+     "name": "barman",
+     "box": [
+      315,
+      210,
+      100,
+      100
+     ]
+    }
+   ]
+  },
+  {
+   "name": "furniture",
+   "expect": [
+    "every leg/base reaches the floor",
+    "contact shadow",
+    "same perspective",
+    "nothing floating",
+    "materials read"
+   ],
+   "items": [
+    {
+     "name": "poker table",
+     "box": [
+      445,
+      385,
+      690,
+      245
+     ]
+    },
+    {
+     "name": "barrel table",
+     "box": [
+      1075,
+      230,
+      110,
+      150
+     ]
+    },
+    {
+     "name": "bar stools",
+     "box": [
+      395,
+      275,
+      150,
+      245
+     ]
+    },
+    {
+     "name": "bar counter + end",
+     "box": [
+      300,
+      235,
+      215,
+      340
+     ]
+    },
+    {
+     "name": "your chair",
+     "box": [
+      710,
+      620,
+      180,
+      180
+     ]
+    }
+   ]
+  },
+  {
+   "name": "props-and-walls",
+   "expect": [
+    "sits on something / mounted on wall",
+    "contact shadow where on floor",
+    "readable text",
+    "consistent brick scale"
+   ],
+   "items": [
+    {
+     "name": "barrels + crates",
+     "box": [
+      470,
+      200,
+      230,
+      120
+     ]
+    },
+    {
+     "name": "door + stencil",
+     "box": [
+      895,
+      55,
+      110,
+      250
+     ]
+    },
+    {
+     "name": "chalkboard",
+     "box": [
+      725,
+      100,
+      130,
+      95
+     ]
+    },
+    {
+     "name": "bar shelves",
+     "box": [
+      300,
+      130,
+      140,
+      160
+     ]
+    }
+   ]
+  },
+  {
+   "name": "drinks",
+   "expect": [
+    "glass + rim highlight",
+    "liquid with surface",
+    "stands on a surface",
+    "size matches distance"
+   ],
+   "items": [
+    {
+     "name": "rail drinks",
+     "box": [
+      560,
+      365,
+      380,
+      45
+     ]
+    },
+    {
+     "name": "your drink + chips",
+     "box": [
+      660,
+      555,
+      260,
+      45
+     ]
+    },
+    {
+     "name": "bar drinks + jug",
+     "box": [
+      330,
+      230,
+      160,
+      130
+     ]
+    },
+    {
+     "name": "barrel table",
+     "box": [
+      1095,
+      235,
+      85,
+      40
+     ]
+    },
+    {
+     "name": "guests' drinks",
+     "box": [
+      1050,
+      215,
+      130,
+      45
+     ]
+    }
+   ]
+  },
+  {
+   "name": "lights",
+   "expect": [
+    "visible source",
+    "glow",
+    "light lands somewhere (pool)",
+    "shadows point away"
+   ],
+   "items": [
+    {
+     "name": "pendants",
+     "box": [
+      670,
+      295,
+      220,
+      70
+     ]
+    },
+    {
+     "name": "door bulb",
+     "box": [
+      915,
+      80,
+      70,
+      70
+     ]
+    },
+    {
+     "name": "candle in bottle",
+     "box": [
+      1105,
+      225,
+      45,
+      45
+     ]
+    },
+    {
+     "name": "peephole slot",
+     "box": [
+      920,
+      160,
+      60,
+      40
+     ]
+    }
+   ]
+  }
+ ]
+}

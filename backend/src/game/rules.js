@@ -13,10 +13,9 @@ function isTruthful(cards, winningCard) {
 }
 
 /**
- * Calculate score changes after liar resolution
+ * Calculate score changes after liar resolution (SPEC §1.4)
  * @param {boolean} isLiarCorrect - Was the liar call correct?
- * @param {boolean} wasCallerCorrect - Did the caller call the right player?
- * @param {number} bonusModifier - Current bonus modifier
+ * @param {number} bonusModifier - Current shared bonus pot
  * @returns {{ liarScore: number, callerScore: number, othersScore: number }}
  */
 function calculateScoreChange(isLiarCorrect, bonusModifier) {
@@ -38,13 +37,21 @@ function calculateScoreChange(isLiarCorrect, bonusModifier) {
 }
 
 /**
+ * Can this player still win? Not when they left or were removed, or were gone when a
+ * timed game ran out (SPEC §1.7).
+ */
+function inContention(player) {
+  return !player.left && !player.outOfTiebreak;
+}
+
+/**
  * Check if any player has reached tie-break condition
  * @param {Player[]} players
  * @param {number} threshold - score threshold (default 20)
  * @returns {boolean}
  */
 function shouldEnterTiebreak(players, threshold = 20) {
-  return players.some(p => p.mainScore >= threshold);
+  return players.some(p => inContention(p) && p.mainScore >= threshold);
 }
 
 /**
@@ -55,10 +62,11 @@ function shouldEnterTiebreak(players, threshold = 20) {
  */
 function getActivePlayers(players, threshold = 20) {
   if (!shouldEnterTiebreak(players, threshold)) {
-    return players.filter(p => !p.spectator);
+    return players.filter(p => inContention(p) && !p.spectator);
   }
-  const maxScore = Math.max(...players.map(p => p.mainScore));
-  return players.filter(p => p.mainScore === maxScore);
+  const contenders = players.filter(inContention);
+  const maxScore = Math.max(...contenders.map(p => p.mainScore));
+  return contenders.filter(p => p.mainScore === maxScore);
 }
 
 /**
@@ -76,6 +84,7 @@ function getWinner(players, threshold = 20) {
 }
 
 module.exports = {
+  inContention,
   isTruthful,
   calculateScoreChange,
   shouldEnterTiebreak,

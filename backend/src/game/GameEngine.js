@@ -4,8 +4,19 @@
 
 const Deck = require('./Deck');
 const Player = require('./Player');
-const { isTruthful, calculateScoreChange, shouldEnterTiebreak, getActivePlayers, getWinner } = require('./rules');
+const { isTruthful, calculateScoreChange, shouldEnterTiebreak, getActivePlayers, getWinner, inContention } = require('./rules');
 const logger = require('../utils/logger');
+const { cardIndices: isValidCardIndices } = require('../utils/validate');
+
+/** Unbiased Fisher-Yates shuffle (returns a new array). */
+function shuffle(items) {
+  const a = [...items];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
 
 class GameEngine {
   constructor(players, settings = {}) {
@@ -16,6 +27,8 @@ class GameEngine {
     this.turnOrder = [];
     this.playHistory = []; // { playerId, playerName, cardsPlayed: N, claim: "3 Kings" }
     this.roundPlays = {}; // { playerId: { cardsPlayed[], truthful: bool } }
+    this.participants = new Set(); // ids dealt into the current round (SPEC §1.2)
+    this.playedThisRound = {}; // { playerId: number[] } every card each player played this round
     this.deck = null;
     this.settings = {
       mode: settings.mode || 'standard', // standard | short | timed
@@ -23,6 +36,7 @@ class GameEngine {
       timedMinutes: settings.timedMinutes || null,
     };
     this.timedThreshold = null; // set when timer fires
+    this.bonus = 0; // shared bonus pot (SPEC §1.6)
   }
 
   /**
@@ -51,10 +65,12 @@ class GameEngine {
     });
 
     // Randomize turn order for active players
-    this.turnOrder = activePlayers.map(p => p.id).sort(() => Math.random() - 0.5);
+    this.turnOrder = shuffle(activePlayers.map(p => p.id));
+    this.participants = new Set(this.turnOrder);
     this.currentPlayerIndex = 0;
 
     this.roundPlays = {};
+    this.playedThisRound = {};
     this.playHistory = [];
   }
 
@@ -74,8 +90,16 @@ class GameEngine {
       return { success: false, message: 'Player not found' };
     }
 
+    if (player.spectator) {
+      return { success: false, message: 'Spectators cannot play' };
+    }
+
     if (playerId !== this.turnOrder[this.currentPlayerIndex]) {
       return { success: false, message: 'Not your turn' };
+    }
+
+    if (!isValidCardIndices(cardsPlayed, player.hand.length)) {
+      return { success: false, message: 'Invalid card selection' };
     }
 
     try {
@@ -89,6 +113,7 @@ class GameEngine {
         cardsPlayed: playedCards,
         truthful
       };
+      this.playedThisRound[playerId] = [...(this.playedThisRound[playerId] || []), ...playedCards];
 
       const claimName = `${playedCards.length} ${Deck.getCardName(this.winningCard)}${playedCards.length > 1 ? 's' : ''}`;
       this.playHistory.push({
@@ -132,25 +157,41 @@ class GameEngine {
       return { success: false, message: 'Player not found' };
     }
 
+    if (caller.spectator) {
+      return { success: false, message: 'Spectators cannot call liar' };
+    }
+
+    // Only the current player (the one after the accused) may call liar
+    if (callerId !== this.turnOrder[this.currentPlayerIndex]) {
+      return { success: false, message: 'Not your turn' };
+    }
+
     const play = this.roundPlays[accusedId];
     if (!play) {
       return { success: false, message: 'No play to call liar on' };
     }
 
     const isLiarCorrect = !play.truthful;
-    const scoreChange = calculateScoreChange(isLiarCorrect, accusedPlayer.bonusModifier);
+    const bonusPaid = isLiarCorrect ? this.bonus : 0;
+    const scoreChange = calculateScoreChange(isLiarCorrect, this.bonus);
 
-    accusedPlayer.updateScore(scoreChange.liarScore);
-    caller.updateScore(scoreChange.callerScore);
+    // Record the actual change per player (scores are clamped at 0)
+    const scoreDeltas = {};
+    const applyScore = (p, delta) => {
+      const before = p.mainScore;
+      p.updateScore(delta);
+      if (p.mainScore !== before) scoreDeltas[p.id] = p.mainScore - before;
+    };
 
-    const newBonus = isLiarCorrect ? 0 : Math.max(0, accusedPlayer.bonusModifier - 1);
-    accusedPlayer.updateBonusModifier(newBonus - accusedPlayer.bonusModifier);
-
+    applyScore(accusedPlayer, scoreChange.liarScore);
+    applyScore(caller, scoreChange.callerScore);
     this.players.forEach(p => {
-      if (p.id !== accusedId && p.id !== callerId && !p.spectator) {
-        p.updateScore(scoreChange.othersScore);
+      if (p.id !== accusedId && p.id !== callerId && this.isActiveInRound(p)) {
+        applyScore(p, scoreChange.othersScore);
       }
     });
+
+    this.bonus = Math.max(0, this.bonus - 1);
 
     logger.log(`Liar call by ${caller.name} on ${accusedPlayer.name}: ${isLiarCorrect ? 'CORRECT' : 'WRONG'}`);
 
@@ -161,38 +202,85 @@ class GameEngine {
         truthful: play.truthful,
         isLiarCorrect,
         cardsPlayed: play.cardsPlayed,
-        scoreDeltas: {
-          [accusedId]: scoreChange.liarScore,
-          [callerId]: scoreChange.callerScore
-        }
+        accusedId,
+        callerId,
+        bonusPaid,
+        scoreDeltas
       }
     };
   }
 
   /**
    * Resolve a round where all players played out their cards with no liar call.
-   * All active players gain +1 point and +1 bonus modifier.
+   * All active players gain +1 point; the shared bonus pot grows by 1.
+   * @returns {Object<string, number>} scoreDeltas
    */
   resolveNoLiarCall() {
-    const active = this.players.filter(p => !p.spectator);
-    active.forEach(p => {
+    const scoreDeltas = {};
+    this.players.filter(p => this.isActiveInRound(p)).forEach(p => {
       p.updateScore(1);
-      p.updateBonusModifier(1);
+      scoreDeltas[p.id] = 1;
     });
-    logger.log('Round resolved: no liar call — all players +1 pt, bonus +1');
+    this.bonus++;
+    logger.log(`Round resolved: no liar call — all players +1 pt, bonus pot now ${this.bonus}`);
+    return scoreDeltas;
   }
 
   /**
-   * Remove a player mid-game (disconnect timeout)
+   * Remove a player mid-game (grace period expired or left) — SPEC §2.1.
+   * They become a spectator and keep their score. The current turn stays with the
+   * same player, or passes to the next player holding cards if the removed player
+   * was current.
    * @param {string} playerId
    */
   removePlayer(playerId) {
     const player = this.players.find(p => p.id === playerId);
-    if (player) player.spectator = true;
-    this.turnOrder = this.turnOrder.filter(id => id !== playerId);
-    if (this.currentPlayerIndex >= this.turnOrder.length) {
-      this.currentPlayerIndex = 0;
+    if (player) {
+      player.spectator = true;
+      player.left = true;
     }
+    const idx = this.turnOrder.indexOf(playerId);
+    if (idx === -1) return;
+
+    const wasCurrent = idx === this.currentPlayerIndex;
+    this.turnOrder.splice(idx, 1);
+    if (idx < this.currentPlayerIndex) this.currentPlayerIndex--;
+    if (this.currentPlayerIndex >= this.turnOrder.length) this.currentPlayerIndex = 0;
+
+    // After the splice the index already points at the following player
+    if (wasCurrent && this.turnOrder.length > 0 && !this.currentHasCards()) {
+      this.nextTurn();
+    }
+  }
+
+  /**
+   * Bring a removed player back (rejoin after grace period). They sit out the
+   * current round and are dealt in from the next one, like a mid-game join.
+   */
+  restorePlayer(playerId) {
+    const player = this.players.find(p => p.id === playerId);
+    if (!player || !player.left) return;
+    player.left = false;
+    player.clearHand();
+    // In a tiebreak only the top scorers play; everyone else keeps watching
+    const threshold = this.timedThreshold ?? this.settings.scoreThreshold;
+    const tiebreak = this.timedThreshold !== null || shouldEnterTiebreak(this.players, threshold);
+    player.spectator = tiebreak && !getActivePlayers(this.players, threshold).includes(player);
+  }
+
+  currentHasCards() {
+    const current = this.players.find(p => p.id === this.turnOrder[this.currentPlayerIndex]);
+    return !!current && current.hand.length > 0;
+  }
+
+  /** True when no active player holds cards (round over without a liar call). */
+  allHandsEmpty() {
+    return this.players.filter(p => this.isActiveInRound(p)).every(p => p.hand.length === 0);
+  }
+
+  /** Dealt into this round and not removed/spectating since (SPEC §1.2). */
+  isActiveInRound(player) {
+    return this.participants.has(player.id) && !player.spectator && !player.left;
   }
 
   /**
@@ -232,11 +320,14 @@ class GameEngine {
    * @returns {{ winner: Player|null }} winner if solo leader, null if tiebreak needed
    */
   resolveTimedGame() {
-    const maxScore = Math.max(...this.players.map(p => p.mainScore));
+    // Whoever is gone now can't win any more, also not by coming back later (SPEC §1.7)
+    this.players.filter(p => p.left).forEach(p => { p.outOfTiebreak = true; });
+    const contenders = this.players.filter(inContention);
+    const maxScore = Math.max(...contenders.map(p => p.mainScore));
     this.timedThreshold = maxScore;
 
-    const leaders = this.players.filter(p => p.mainScore === maxScore);
-    this.players.forEach(p => { p.spectator = p.mainScore < maxScore; });
+    const leaders = contenders.filter(p => p.mainScore === maxScore);
+    this.players.forEach(p => { p.spectator = !leaders.includes(p); });
 
     if (leaders.length === 1) {
       return { winner: leaders[0] };
@@ -251,6 +342,7 @@ class GameEngine {
   getGameState() {
     return {
       roundNumber: this.roundNumber,
+      bonus: this.bonus,
       winningCard: this.winningCard,
       currentPlayerId: this.turnOrder[this.currentPlayerIndex],
       players: this.players.map(p => p.getState()),

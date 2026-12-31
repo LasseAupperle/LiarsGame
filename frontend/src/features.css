@@ -1,0 +1,201 @@
+/*
+ * features.css - Styles for toasts, chat, bots and rematch.
+ * Kept separate from AppStyles.css; uses the tokens defined there.
+ */
+
+/* ---------- Toasts ---------- */
+.toast-stack {
+  position: fixed;
+  left: 50%;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 3000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(92vw, 420px);
+  pointer-events: none;
+}
+.toast {
+  pointer-events: auto;
+  width: 100%;
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #26263d;
+  color: var(--text-on-dark);
+  font-size: 0.92rem;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+  animation: toast-in 0.18s ease-out;
+}
+.toast-error { border-left: 4px solid var(--red); }
+.toast-success { border-left: 4px solid var(--green); }
+.toast-info { border-left: 4px solid var(--accent); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+}
+
+/* ---------- Bots (lobby) ---------- */
+.player-avatar-wrap { position: relative; }
+.player-avatar-bot { font-size: 1.4rem; }
+.add-bot-slot {
+  cursor: pointer;
+  font-size: 1.3rem;
+  padding: 0;
+  border-style: dashed;
+}
+.add-bot-slot:hover { border-color: var(--accent); }
+.bot-remove {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: none;
+  background: var(--red);
+  color: #fff;
+  font-size: 14px;
+  line-height: 22px;
+  z-index: 2;
+  cursor: pointer;
+}
+.avatar-offline .player-avatar { opacity: 0.45; }
+
+/* ---------- Rematch ---------- */
+.game-won-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.game-won-actions button { min-width: 130px; }
+.rematch-hint {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+
+/* ---------- Chat ---------- */
+.chat-fab {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 2500;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: var(--accent);
+  color: #fff;
+  font-size: 1.3rem;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.chat-fab:hover { background: var(--accent-hover); }
+.chat-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 20px;
+}
+.chat-panel {
+  position: fixed;
+  right: calc(16px + env(safe-area-inset-right));
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 2500;
+  width: min(360px, calc(100vw - 32px));
+  height: min(460px, calc(100dvh - 120px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #1f1f33;
+  color: var(--text-on-dark);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.chat-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+.chat-close {
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--text-on-dark-muted);
+}
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.chat-empty { opacity: 0.6; font-size: 0.9rem; text-align: center; margin: auto 0; }
+.chat-msg {
+  max-width: 85%;
+  align-self: flex-start;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+.chat-msg.mine { align-self: flex-end; background: var(--accent); color: #fff; }
+.chat-msg.bot { background: rgba(243, 156, 18, 0.15); }
+.chat-author { display: block; font-size: 0.72rem; font-weight: 600; opacity: 0.75; }
+.chat-text { white-space: pre-wrap; }
+.chat-quick {
+  display: flex;
+  gap: 4px;
+  padding: 6px 10px 0;
+}
+.chat-quick button {
+  flex: 1;
+  padding: 4px 0;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: 1.05rem;
+}
+.chat-panel form.chat-input-row {
+  display: flex;
+  flex-direction: row; /* override the global column form layout */
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+.chat-panel .chat-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text-on-dark);
+  font-size: 16px; /* prevents iOS zoom on focus */
+}
+.chat-panel .chat-input-row button[type='submit'] {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  background: var(--accent);
+  color: #fff;
+}
+.chat-input-row button:disabled { opacity: 0.5; }

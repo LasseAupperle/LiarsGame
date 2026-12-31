@@ -4,12 +4,13 @@
 
 import { useState } from 'react';
 import useGame from '../../hooks/useGame';
+import useUIStore, { toast } from '../../store/uiStore';
 
 export default function LobbyJoin({ onBack, initialCode = '' }) {
   const [lobbyCode, setLobbyCode] = useState(initialCode);
   const [playerName, setPlayerName] = useState('');
   const [loading, setLoading] = useState(false);
-  const { emit, setPlayerId, setPlayerName: setGamePlayerName, setGameCode, setStatus, setPlayers, saveSession, acceptGameState, setMyHand } = useGame();
+  const { emit, setHostId, setPlayerId, setSessionToken, setPlayerName: setGamePlayerName, setGameCode, setStatus, setPlayers, saveSession, acceptGameState, setMyHand, setGameSettings } = useGame();
 
   const handleJoinLobby = (e) => {
     e.preventDefault();
@@ -19,20 +20,23 @@ export default function LobbyJoin({ onBack, initialCode = '' }) {
     emit('lobby:join', lobbyCode.toUpperCase(), playerName, (response) => {
       setLoading(false);
       if (!response.success) {
-        alert('Error joining lobby: ' + response.message);
+        toast('Could not join: ' + response.message, 'error');
         return;
       }
 
       setGamePlayerName(playerName);
       setPlayerId(response.playerId);
+      setSessionToken(response.token);
+      useUIStore.getState().setChat(response.lobbyCode, response.chat);
       setGameCode(response.lobbyCode);
 
       if (response.joinedRunning) {
         // Mid-game join: fetch current state via rejoin
-        emit('game:rejoin', response.lobbyCode, response.playerId, (rejoinRes) => {
+        emit('game:rejoin', response.lobbyCode, response.token, (rejoinRes) => {
           if (rejoinRes.success) {
             acceptGameState(rejoinRes.gameState);
             if (rejoinRes.hand) setMyHand(rejoinRes.hand);
+            if (rejoinRes.settings) setGameSettings(rejoinRes.settings, rejoinRes.endTime || null);
             setStatus('playing');
             saveSession();
           } else {
@@ -41,6 +45,8 @@ export default function LobbyJoin({ onBack, initialCode = '' }) {
         });
       } else {
         setPlayers(response.players);
+        setHostId(response.host);
+        if (response.settings) setGameSettings(response.settings);
         setStatus('lobby');
         saveSession();
       }

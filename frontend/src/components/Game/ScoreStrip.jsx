@@ -4,7 +4,7 @@ import GameTimer from './GameTimer';
 export default function ScoreStrip() {
   const { players, playerId: myId, currentPlayerId, roundNumber, gameSettings } = useGame();
 
-  const sorted = [...(players || [])].sort((a, b) => (b.mainScore ?? 0) - (a.mainScore ?? 0));
+  const sorted = (players || []).filter(p => !p.left).sort((a, b) => (b.mainScore ?? 0) - (a.mainScore ?? 0));
 
   const modeLabel = gameSettings?.mode === 'short'
     ? 'SHORT'
