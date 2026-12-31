@@ -69,7 +69,7 @@ The old boards on the page “Exploration” still show the mistakes; they stay 
 
 | # | Improvement | Work | Done |
 |---|---|---|---|
-| D1 | One look per player everywhere: hat figures instead of letters and dots. The chat still waits for a choice (A, B or C) | medium | ✓ |
+| D1 | One look per player everywhere: hat figures instead of letters and dots. In the chat the figure stands beside the message | medium | ✓ |
 | D2 | One name plate (the phone one), one ⋯ menu, one lobby. Now there are three or four versions of each | medium | ✓ |
 | D3 | One word: "table code" everywhere, not also "password" | small | ✓ |
 | D4 | Show the risk beside Call Liar: "Right +4 · Wrong −1" | small | ✓ |

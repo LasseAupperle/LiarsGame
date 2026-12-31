@@ -304,9 +304,9 @@ def portrait():
     m = YOURS(); a, b = split(m); s = gs.side(m); rows = re.search(r'</div>(<div class="sr.*)<div class="tiles">', s)[1]
     return (gs.TOP().replace(ph.ib('more', 'Menu'), f'<span class="rp">Round <b>IV</b></span><span class="rp">Pot <b>3</b></span>{ph.ib("chat", "Chat")}{ph.ib("more", "Menu")}') + f'<div class="gr">{rows}</div>'
             f'<div style="position:absolute;top:176px;left:0;width:820px;height:888px;overflow:hidden" class="stage_ st2">{fit(a, 820, 888, 1.2, -178, 0)}{b}</div>'
-            f'<div class="ctb"><div class="m"><b style="color:{gs.NAMEC["Sanne"]}">Sanne</b>no way you have 2 👀</div><div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>')
+            f'<div class="ctb">{gs.msg("Sanne", "no way you have 2 👀")}<div class="wr" style="border:0;flex:1;padding:0">{gs.box()[16:-6]}</div></div>')
 PORT = """.gr{position:absolute;left:0;right:0;top:60px;display:grid;grid-template-columns:1fr 1fr;background:#1A0E11;z-index:2}.gr .sr:nth-child(odd){border-right:1px solid rgba(201,161,90,.2)}.rp{display:flex;align-items:baseline;gap:7px;font-size:13px;color:#C3B093;margin-right:20px;align-self:center}.rp b{font:italic 700 19px 'Playfair Display',serif;color:#EFE3CC}.st2{left:0!important}.act.l{left:20px}.act.r{right:20px}.act{top:auto;bottom:22px;width:204px}.st2 .hand{bottom:26px}.stage_:after{z-index:0}
-.ctb{position:absolute;left:0;right:0;bottom:0;height:116px;box-sizing:border-box;background:#1A0E11;border-top:1px solid rgba(201,161,90,.35);display:flex;align-items:center;gap:20px;padding:0 24px}.ctb .m{align-self:center;max-width:none}"""
+.ctb{position:absolute;left:0;right:0;bottom:0;height:116px;box-sizing:border-box;background:#1A0E11;border-top:1px solid rgba(201,161,90,.35);display:flex;align-items:center;gap:20px;padding:0 24px}.ctb .mr{align-self:center;flex:none}.ctb .m{max-width:none}"""
 D('j4-tablet', 'Tablet upright, 820 × 1180', portrait, w=820, h=1180, extra=PORT)
 def tablet2():
     m = YOURS(); a, b = split(m); return gs.TOP() + gs.side(m, gs.CHAT) + f'<div class="stage_" style="left:300px;width:880px;height:760px">{fit(a, 880, 760, 1.027, -63, 0)}{b}</div>'

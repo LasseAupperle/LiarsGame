@@ -116,8 +116,11 @@ def side(m, chat=''):
     return (f'<div class="side_"><div class="sh"><span class="ti">Turn order</span><span class="muted">{m.goal}</span></div>{rows}'
             f'<div class="tiles"><div><small>Round</small><b>{m.round}</b></div><div><small>{'Bonus pot' if m.newpot is None else 'Pot'}</small><b{"" if m.newpot is None else " class=ch"}>{pot(m)}</b></div></div>{chat}</div>')
 
-def msgs(talk=TALK):
-    return ''.join(f'<div class="m{" mine" if w == "You" else ""}"><b style="color:{NAMEC[w]}">{w}</b>{t}</div>' for w, t in talk)
+def msg(w, t, bot=False):
+    """One chat message, with the sender's figure beside it (your own stands on the right, without a figure)."""
+    m = f'<div class="m{" mine" if w == "You" else ""}"><b style="color:{NAMEC[w]}">{w}</b>{t}</div>'
+    return m if w == 'You' else f'<div class="mr">{who(w, bot, size=36)}{m}</div>'
+def msgs(talk=TALK): return ''.join(msg(w, t, w == 'Ada') for w, t in talk)          # the bot in these examples is Ada
 def box(n=''): return f'<div class="wr"><input aria-label="Message" placeholder="Message…"><button class="go">Send</button></div>'
 
 def hand(m):
@@ -196,7 +199,7 @@ CSS = '''
 .tc{position:absolute;transform:translate(-50%,-50%) scaleY(.92);display:flex;align-items:center;gap:12px}.tc span{display:block}.tc .r,.tc .s{display:flex}.k{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#EAD6B6}.q{font:italic 700 28px/1.05 'Playfair Display',serif;color:#F6EBD6}.pot{margin-top:3px;width:max-content;padding:1px 9px 2px;border-radius:4px;background:rgba(20,11,13,.6);border:1px solid #C9A15A;font-weight:700;font-size:13px;color:#EBCB8B}
 .clm{position:absolute;transform:translate(-50%,-50%);font-size:14px;color:#F1E4CD;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 8px rgba(0,0,0,.6)}.clm b{color:#FFE2A0}.clm.asd{transform:translate(0,-50%);line-height:1.3}.clm.asd b{display:block}
 .bub{position:absolute;transform:translate(-50%,-100%);background:#F4EAD5;color:#1D1410;font-size:14px;font-weight:500;padding:7px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.55);z-index:2}.bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:#F4EAD5;border-bottom:0}
-.m{align-self:flex-start;max-width:210px;padding:7px 11px;border-radius:10px;background:#2B1D1F;font-size:14px;line-height:1.35}.m b{display:block;font-size:12px}.mine{align-self:flex-end;background:#C9A15A;color:#1E1406}
+.m{align-self:flex-start;max-width:210px;padding:7px 11px;border-radius:10px;background:#2B1D1F;font-size:14px;line-height:1.35}.m b{display:block;font-size:12px}.mr{align-self:flex-start;display:flex;align-items:flex-end;gap:9px;max-width:100%}.mr .m{align-self:auto;border-bottom-left-radius:3px}.mine{align-self:flex-end;background:#C9A15A;color:#1E1406}
 .ms{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;padding:10px 16px;overflow:hidden}.wr{display:flex;gap:8px;padding:10px 16px 14px;border-top:1px solid rgba(201,161,90,.2)}.wr input{flex:1;min-width:0;height:44px;box-sizing:border-box;border-radius:6px;border:1px solid rgba(201,161,90,.4);background:#140B0D;color:#EFE3CC;padding:0 12px;font:15px 'DM Sans',sans-serif}.wr input::placeholder{color:#BBA98E}.go{height:44px;padding:0 14px;border:0;border-radius:6px;background:#C9A15A;color:#1E1406;font:700 13px 'DM Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase}
 .ct{display:flex;flex-direction:column;flex:1;min-height:0;border-top:1px solid rgba(201,161,90,.3)}.cth{display:flex;align-items:center;justify-content:space-between;padding:12px 20px 0}
 .pan{position:absolute;right:0;top:60px;bottom:0;width:300px;box-sizing:border-box;background:rgba(26,14,17,.96);border-left:1px solid rgba(201,161,90,.4);box-shadow:-18px 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column;z-index:4}

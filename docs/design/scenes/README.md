@@ -76,5 +76,5 @@ other screen sizes) into `out/ms-<name>.dc.html`; give name beginnings to draw a
 They replace the rows D and E and the chosen windows of row H on the canvas page Exploration. It takes its parts from `missing.py` and has its own list of screens.
 
 Every player is drawn by the same three functions of `game_screen.py`: `avatar` (the hat figure), `who` (the figure with the label "bot" or "offline") and `plate` (the name plate, with an icon for a bot
-or a lost connection). `fig` in `missing.py` is `who` with this file's example players. The rules are on one board: `python3 players.py` draws `out/pl-rules.dc.html` and the three chat options
-`out/pl-chat-{a,b,c}[-desktop].dc.html`.
+or a lost connection). `fig` in `missing.py` is `who` with this file's example players. The rules are on one board: `python3 players.py` draws `out/pl-rules.dc.html`.
+`msg` draws one chat message with the sender's figure beside it (option A; the three options were drawn by `players.py` at commit fb8257d).
